@@ -4,7 +4,7 @@ import asyncio
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from typing import Deque, Dict, Set
-from app.configuraciones.general_config import get_settings
+from app.core.config import get_settings
 from fastapi import FastAPI, Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 

@@ -1,6 +1,6 @@
 import firebase_admin
 from firebase_admin import credentials, initialize_app
-from app.configuraciones.general_config import get_settings
+from app.core.config import get_settings
 
 settings = get_settings()
 

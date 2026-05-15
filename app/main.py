@@ -10,7 +10,7 @@ from slowapi import _rate_limit_exceeded_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_router
-from app.configuraciones.general_config import get_settings
+from app.core.config import get_settings
 from app.database.mongodb import close_mongodb, connect_mongodb
 from app.middlewares.BloqueoIP.anti_abuse import AbuseGuard, GuardConfig
 from app.middlewares.logs.errors import http_exception_handler, validation_exception_handler

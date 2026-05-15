@@ -1,7 +1,7 @@
 import time, uuid, structlog, jwt
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
-from app.configuraciones.general_config import get_settings
+from app.core.config import get_settings
 from app.middlewares.logs.logger_app import registrar_peticion_http
 
 settings = get_settings()

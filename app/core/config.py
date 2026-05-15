@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Any
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """
+    Central application configuration.
+
+    Values are loaded from real environment variables first and from `.env`
+    afterwards. Real environment variables have priority over `.env`.
+
+    This file replaces the old `general_config.py` approach.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    # Application
+    app_name: str = Field(default="News Social API", alias="APP_NAME")
+    app_version: str = Field(default="0.1.0", alias="APP_VERSION")
+    environment: str = Field(default="development", alias="ENVIRONMENT")
+    debug: bool = Field(default=True, alias="DEBUG")
+
+    # Server
+    app_host: str = Field(default="0.0.0.0", alias="APP_HOST")
+    app_port: int = Field(default=8000, alias="APP_PORT")
+    app_reload: bool = Field(default=True, alias="APP_RELOAD")
+
+    # API
+    api_v1_prefix: str = Field(default="/api/v1", alias="API_V1_PREFIX")
+
+    # MongoDB
+    mongo_uri: str = Field(default="mongodb://localhost:27017", alias="MONGO_URI")
+    mongo_db_name: str = Field(default="news_social_app", alias="MONGO_DB_NAME")
+    mongo_users_collection: str = Field(default="users", alias="MONGO_USERS_COLLECTION")
+
+    # JWT
+    jwt_secret_key: SecretStr = Field(
+        default=SecretStr("change_me_with_a_secure_random_secret"),
+        alias="JWT_SECRET_KEY",
+    )
+    jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
+    access_token_expire_minutes: int = Field(default=60, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
+
+    # CORS
+    cors_allowed_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost:5173",
+            "http://localhost:3000",
+            "http://127.0.0.1:5173",
+            "http://127.0.0.1:3000",
+        ],
+        alias="CORS_ALLOWED_ORIGINS",
+    )
+
+    # Anti-abuse middleware
+    abuse_window: int = Field(default=60, alias="ABUSE_WINDOW")
+    abuse_threshold: int = Field(default=100, alias="ABUSE_THRESHOLD")
+    abuse_base_ban: int = Field(default=300, alias="ABUSE_BASE_BAN")
+    abuse_ban_factor: int = Field(default=2, alias="ABUSE_BAN_FACTOR")
+
+    # External services
+    firebase_enabled: bool = Field(default=False, alias="FIREBASE_ENABLED")
+
+    @field_validator("cors_allowed_origins", mode="before")
+    @classmethod
+    def parse_cors_allowed_origins(cls, value: Any) -> list[str]:
+        if value is None:
+            return []
+
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+
+        if isinstance(value, list):
+            return [str(origin).strip() for origin in value if str(origin).strip()]
+
+        if isinstance(value, tuple):
+            return [str(origin).strip() for origin in value if str(origin).strip()]
+
+        raise TypeError("CORS_ALLOWED_ORIGINS must be a comma-separated string or a list.")
+
+    @property
+    def is_development(self) -> bool:
+        return self.environment.lower() in {"dev", "development", "local"}
+
+    @property
+    def jwt_secret(self) -> str:
+        return self.jwt_secret_key.get_secret_value()
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
