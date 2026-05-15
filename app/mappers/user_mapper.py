@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+from typing import Any
+
+from app.models.user import PublicUserProfile
+
+
+def _safe_int(value: Any, default: int = 0) -> int:
+    try:
+        parsed_value = int(value)
+    except (TypeError, ValueError):
+        return default
+
+    return max(parsed_value, 0)
+
+
+def _safe_str_or_none(value: Any) -> str | None:
+    if value is None:
+        return None
+
+    parsed_value = str(value).strip()
+
+    if not parsed_value:
+        return None
+
+    return parsed_value
+
+
+def _safe_list_of_strings(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+
+    return [str(item) for item in value if item is not None]
+
+
+def _build_initials(display_name: str) -> str:
+    clean_name = display_name.replace("@", " ").strip()
+    parts = [part for part in clean_name.split() if part]
+
+    if not parts:
+        return "U"
+
+    if len(parts) == 1:
+        return parts[0][:2].upper()
+
+    return f"{parts[0][0]}{parts[1][0]}".upper()
+
+
+def _normalize_visible_handle(user_doc: dict[str, Any]) -> str:
+    handle = user_doc.get("handle")
+
+    if not handle:
+        handle_normalized = (
+            user_doc.get("handleNormalized")
+            or user_doc.get("handle_normalized")
+            or str(user_doc.get("_id", "user"))[-8:]
+        )
+
+        handle = f"@{handle_normalized}"
+
+    handle = str(handle).strip()
+
+    if not handle.startswith("@"):
+        handle = f"@{handle}"
+
+    return handle
+
+
+def build_public_user_profile(user_doc: dict[str, Any]) -> PublicUserProfile:
+    display_name = (
+        user_doc.get("displayName")
+        or user_doc.get("username")
+        or user_doc.get("name")
+        or user_doc.get("handle")
+        or "Usuario"
+    )
+
+    display_name = str(display_name)
+    stats = user_doc.get("stats")
+
+    if not isinstance(stats, dict):
+        stats = {}
+
+    public_user = {
+        "_id": str(user_doc.get("_id")),
+        "displayName": display_name,
+        "handle": _normalize_visible_handle(user_doc),
+        "initials": str(user_doc.get("initials") or _build_initials(display_name)),
+        "avatarUrl": _safe_str_or_none(user_doc.get("avatarUrl")),
+        "isVerified": bool(user_doc.get("isVerified", False)),
+        "avatarColor": str(user_doc.get("avatarColor") or "#2563eb"),
+        "coverImage": _safe_str_or_none(user_doc.get("coverImage")),
+        "coverAlt": _safe_str_or_none(user_doc.get("coverAlt")),
+        "bio": _safe_str_or_none(user_doc.get("bio")),
+        "location": _safe_str_or_none(user_doc.get("location")),
+        "website": _safe_str_or_none(user_doc.get("website")),
+        "joined": _safe_str_or_none(user_doc.get("joined")),
+        "stats": {
+            "following": _safe_int(stats.get("following")),
+            "followers": _safe_int(stats.get("followers")),
+            "news": _safe_int(stats.get("news")),
+            "highlights": _safe_int(stats.get("highlights")),
+        },
+        "reputation": _safe_int(user_doc.get("reputation")),
+        "highlights": _safe_list_of_strings(user_doc.get("highlights")),
+        "tags": _safe_list_of_strings(user_doc.get("tags")),
+    }
+
+    return PublicUserProfile.model_validate(public_user)

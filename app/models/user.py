@@ -1,0 +1,32 @@
+from __future__ import annotations
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class ProfileStats(BaseModel):
+    following: int = Field(default=0, ge=0)
+    followers: int = Field(default=0, ge=0)
+    news: int = Field(default=0, ge=0)
+    highlights: int = Field(default=0, ge=0)
+
+
+class PublicUserProfile(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: str = Field(alias="_id")
+    displayName: str
+    handle: str
+    initials: str
+    avatarUrl: str | None = None
+    isVerified: bool = False
+    avatarColor: str = "#2563eb"
+    coverImage: str | None = None
+    coverAlt: str | None = None
+    bio: str | None = None
+    location: str | None = None
+    website: str | None = None
+    joined: str | None = None
+    stats: ProfileStats = Field(default_factory=ProfileStats)
+    reputation: int = 0
+    highlights: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
