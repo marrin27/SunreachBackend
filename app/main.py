@@ -58,7 +58,8 @@ async def lifespan(app: FastAPI):
 
     # Si Firebase sigue siendo necesario en este backend, déjalo aquí.
     # Si este proyecto ya no usa Firebase, elimina esta línea.
-    init_firebase()
+    if settings.firebase_enabled:
+        init_firebase()
 
     try:
         yield
@@ -67,8 +68,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title=getattr(settings, "APP_NAME", "News Social API"),
-    version=getattr(settings, "APP_VERSION", "0.1.0"),
+    title=settings.app_name,
+    version=settings.app_version,
     lifespan=lifespan,
 )
 
@@ -76,13 +77,7 @@ app.state.limiter = limiter
 app.add_exception_handler(429, _rate_limit_exceeded_handler)
 
 
-cors_origins = _split_csv(
-    getattr(
-        settings,
-        "CORS_ALLOWED_ORIGINS",
-        "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000",
-    )
-)
+cors_origins = _split_csv(settings.cors_allowed_origins)
 
 app.add_middleware(
     CORSMiddleware,
@@ -93,10 +88,10 @@ app.add_middleware(
 )
 
 abuse_config = GuardConfig(
-    window=settings.ABUSE_WINDOW,
-    threshold=settings.ABUSE_THRESHOLD,
-    base_ban=settings.ABUSE_BASE_BAN,
-    ban_factor=settings.ABUSE_BAN_FACTOR,
+    window=settings.abuse_window,
+    threshold=settings.abuse_threshold,
+    base_ban=settings.abuse_base_ban,
+    ban_factor=settings.abuse_ban_factor,
 )
 
 app.add_middleware(AbuseGuard, config=abuse_config)
@@ -113,7 +108,7 @@ if __name__ == "__main__":
 
     uvicorn.run(
         "app.main:app",
-        host=getattr(settings, "APP_HOST", "0.0.0.0"),
-        port=int(getattr(settings, "APP_PORT", 8000)),
-        reload=_as_bool(getattr(settings, "APP_RELOAD", True), default=True),
+        host=settings.app_host,
+        port=settings.app_port,
+        reload=_as_bool(settings.app_reload, default=True),
     )

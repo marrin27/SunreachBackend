@@ -15,10 +15,10 @@ settings = get_settings()
 
 @dataclass(slots=True)
 class GuardConfig:
-    window: int = int(settings.ABUSE_WINDOW)
-    threshold: int = int(settings.ABUSE_THRESHOLD)
-    base_ban: int = int(settings.ABUSE_BASE_BAN)
-    ban_factor: float = float(settings.ABUSE_BAN_FACTOR)
+    window: int = int(settings.abuse_window)
+    threshold: int = int(settings.abuse_threshold)
+    base_ban: int = int(settings.abuse_base_ban)
+    ban_factor: float = float(settings.abuse_ban_factor)
     exclude_paths: Set[str] = field(default_factory=lambda: {"/health"})
 
 # Error policy defines how many events trigger a ban per status code.

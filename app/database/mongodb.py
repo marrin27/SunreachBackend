@@ -25,13 +25,13 @@ def _get_required_setting(name: str) -> str:
 
 def get_users_collection_name() -> str:
     """Return the configured MongoDB collection name for users."""
-    return str(getattr(settings, "MONGO_USERS_COLLECTION", "users"))
+    return settings.mongo_users_collection
 
 
 async def connect_mongodb(app: FastAPI) -> None:
     """Create an async MongoDB client and connect it to the FastAPI app state."""
-    mongo_uri = _get_required_setting("MONGO_URI")
-    mongo_db_name = _get_required_setting("MONGO_DB_NAME")
+    mongo_uri = _get_required_setting("mongo_uri")
+    mongo_db_name = _get_required_setting("mongo_db_name")
 
     client = AsyncMongoClient(mongo_uri)
 

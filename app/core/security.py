@@ -31,27 +31,27 @@ def _get_setting_value(*names: str, default: Any = None) -> Any:
 def get_jwt_secret_key() -> str:
     """Return the secret key used to sign JWT access tokens."""
     secret_key = _get_setting_value(
-        "JWT_SECRET_KEY",
-        "SECRET_KEY",
-        "APP_SECRET_KEY",
+        "jwt_secret_key",
     )
 
     if not secret_key:
         raise RuntimeError("JWT_SECRET_KEY is not configured.")
+
+    if hasattr(secret_key, "get_secret_value"):
+        return str(secret_key.get_secret_value())
 
     return str(secret_key)
 
 
 def get_jwt_algorithm() -> str:
     """Return the JWT signing algorithm configured for the application."""
-    return str(_get_setting_value("JWT_ALGORITHM", default="HS256"))
+    return str(_get_setting_value("jwt_algorithm", default="HS256"))
 
 
 def get_access_token_expire_minutes() -> int:
     """Return the configured expiration time for access tokens in minutes."""
     value = _get_setting_value(
-        "ACCESS_TOKEN_EXPIRE_MINUTES",
-        "JWT_ACCESS_TOKEN_EXPIRE_MINUTES",
+        "access_token_expire_minutes",
         default=60,
     )
 

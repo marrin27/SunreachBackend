@@ -3,10 +3,10 @@ from __future__ import annotations
 """Application settings and configuration helpers."""
 
 from functools import lru_cache
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=60, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
 
     # CORS
-    cors_allowed_origins: list[str] = Field(
+    cors_allowed_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: [
             "http://localhost:5173",
             "http://localhost:3000",
@@ -69,9 +69,29 @@ class Settings(BaseSettings):
     abuse_threshold: int = Field(default=100, alias="ABUSE_THRESHOLD")
     abuse_base_ban: int = Field(default=300, alias="ABUSE_BASE_BAN")
     abuse_ban_factor: int = Field(default=2, alias="ABUSE_BAN_FACTOR")
+    rate_limit: str = Field(default="100/minute", alias="RATE_LIMIT")
 
     # External services
     firebase_enabled: bool = Field(default=False, alias="FIREBASE_ENABLED")
+    google_application_credentials: str | None = Field(
+        default=None,
+        alias="GOOGLE_APPLICATION_CREDENTIALS",
+    )
+
+    @field_validator("debug", "app_reload", "firebase_enabled", mode="before")
+    @classmethod
+    def parse_bool(cls, value: Any) -> bool:
+        if isinstance(value, bool):
+            return value
+
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in {"1", "true", "yes", "y", "on", "debug", "development"}:
+                return True
+            if normalized in {"0", "false", "no", "n", "off", "release", "production"}:
+                return False
+
+        return value
 
     @field_validator("cors_allowed_origins", mode="before")
     @classmethod

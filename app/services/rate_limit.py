@@ -7,5 +7,5 @@ from app.core.config import get_settings
 settings = get_settings()
 limiter = Limiter(
     key_func=get_remote_address,
-    default_limits=[getattr(settings, "RATE_LIMIT", "100/minute")],
+    default_limits=[settings.rate_limit],
 )
