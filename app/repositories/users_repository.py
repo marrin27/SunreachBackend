@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Repository layer for user lookup against MongoDB."""
+
 from typing import Any
 
 from bson import ObjectId
@@ -12,6 +14,7 @@ class UsersRepository:
         self.users_collection = users_collection
 
     async def find_by_identifier(self, identifier: str) -> dict[str, Any] | None:
+        """Find a user document by normalized email or handle."""
         email_normalized = normalize_email(identifier)
         handle_normalized = normalize_handle(identifier)
 
@@ -25,6 +28,7 @@ class UsersRepository:
         )
 
     async def find_by_id(self, user_id: str) -> dict[str, Any] | None:
+        """Find a user document by its string or ObjectId identifier."""
         filters: list[dict[str, Any]] = [{"_id": user_id}]
 
         if ObjectId.is_valid(user_id):

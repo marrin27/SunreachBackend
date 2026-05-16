@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+"""Public user profile models used by the API responses."""
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProfileStats(BaseModel):
+    """Public-facing counts of user relationships and content statistics."""
+
     following: int = Field(default=0, ge=0)
     followers: int = Field(default=0, ge=0)
     news: int = Field(default=0, ge=0)
@@ -11,6 +15,8 @@ class ProfileStats(BaseModel):
 
 
 class PublicUserProfile(BaseModel):
+    """Schema for the public user profile returned by the API."""
+
     model_config = ConfigDict(populate_by_name=True)
 
     id: str = Field(alias="_id")

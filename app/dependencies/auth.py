@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Authentication dependency providers for verifying bearer tokens and users."""
+
 from typing import Any
 
 from fastapi import Depends, HTTPException, status
@@ -17,9 +19,10 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def _credentials_exception() -> HTTPException:
+    """Return a generic HTTPException for credential validation failures."""
     return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="No se pudieron validar las credenciales.",
+        detail="Could not validate credentials.",
         headers={"WWW-Authenticate": "Bearer"},
     )
 
@@ -28,6 +31,7 @@ async def get_current_user_document(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     users_repository: UsersRepository = Depends(get_users_repository),
 ) -> dict[str, Any]:
+    """Validate bearer token credentials and return the authenticated user document."""
     if credentials is None:
         raise _credentials_exception()
 
@@ -55,7 +59,7 @@ async def get_current_user_document(
     if not user_doc.get("isActive", True):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="La cuenta está desactivada.",
+            detail="The account is disabled.",
         )
 
     return user_doc

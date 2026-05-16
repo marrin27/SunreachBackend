@@ -1,26 +1,27 @@
-# gunicorn_conf.py
+"""Gunicorn worker configuration for the FastAPI application."""
+
 import multiprocessing
 
-# 2 × núcleos + 1  → regla habitual de Gunicorn
+# 2 × cores + 1 is the common Gunicorn worker formula.
 workers = (multiprocessing.cpu_count() * 2) + 1
 
-# Uvicorn en modo worker ASGI
+# Uvicorn ASGI worker class
 worker_class = "uvicorn.workers.UvicornWorker"
 
 bind = "0.0.0.0:8000"
 
-# Mantiene la conexión viva con el cliente
+# Keep connections alive with the client
 keepalive = 5                 # s
 
-# --timeout mata el worker si la petición excede este límite duro
+# Hard timeout for worker requests
 timeout = 60                  # s
 
-# Tiempo extra para que el worker cierre peticiones en curso
+# Extra grace time for workers to finish in-flight requests
 graceful_timeout = 30         # s
 
-# Carga la app una sola vez (menos RAM, arranque más rápido)
+# Load the app once for faster startup and lower memory use
 preload_app = True
 
-# Logs a STDOUT/STDERR -» los recogerá Docker / journalctl
+# Log to STDOUT/STDERR for Docker or system journals
 accesslog = "-"
 errorlog  = "-"

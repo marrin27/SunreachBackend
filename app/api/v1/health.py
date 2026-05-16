@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Health and readiness probes for the API service."""
+
 from fastapi import APIRouter, Request, status
 
 from app.database.mongodb import ping_mongodb

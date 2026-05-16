@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Authentication request and response models."""
+
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -12,7 +14,7 @@ class LoginRequest(BaseModel):
         ...,
         min_length=3,
         max_length=150,
-        description="Email, handle sin @ o handle con @.",
+        description="Email address, handle without @, or handle with @.",
         examples=["@BilbaoVigilante"],
     )
 
@@ -20,7 +22,7 @@ class LoginRequest(BaseModel):
         ...,
         min_length=8,
         max_length=256,
-        description="Contraseña del usuario.",
+        description="User password.",
     )
 
 

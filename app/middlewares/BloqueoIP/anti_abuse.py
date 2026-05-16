@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+"""Middleware that guards against abusive request patterns by tracking failed events per IP."""
+
 import time
 import asyncio
 from collections import defaultdict, deque
@@ -9,7 +12,6 @@ from fastapi import FastAPI, Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 settings = get_settings()
-# ---------- CONFIGURACIÓN ----------
 
 @dataclass(slots=True)
 class GuardConfig:
@@ -19,7 +21,7 @@ class GuardConfig:
     ban_factor: float = float(settings.ABUSE_BAN_FACTOR)
     exclude_paths: Set[str] = field(default_factory=lambda: {"/health"})
 
-# ---------- TOLERANCIA POR CÓDIGO ----------
+# Error policy defines how many events trigger a ban per status code.
 
 ERROR_POLICY = {
     401: (5, True),
@@ -31,6 +33,8 @@ ERROR_POLICY = {
 }
 
 class AbuseGuard(BaseHTTPMiddleware):
+    """A middleware that tracks error events per IP and bans abusive clients."""
+
     def __init__(self, app: FastAPI, config: GuardConfig | None = None) -> None:
         super().__init__(app)
         self.cfg = config or GuardConfig()
@@ -40,6 +44,7 @@ class AbuseGuard(BaseHTTPMiddleware):
         self._lock = asyncio.Lock()
 
     async def dispatch(self, request: Request, call_next):
+        """Inspect requests and potentially ban clients that exceed error thresholds."""
         ip = request.client.host
         path = request.url.path
         now = time.monotonic()
@@ -47,7 +52,7 @@ class AbuseGuard(BaseHTTPMiddleware):
         ban = self._bans.get(ip)
         if ban and ban[0] > now:
             return Response(
-                "Demasiados intentos fallidos. Vuelve más tarde.",
+                "Too many failed attempts. Try again later.",
                 status_code=403,
             )
 
@@ -55,7 +60,7 @@ class AbuseGuard(BaseHTTPMiddleware):
             ban = self._bans.get(ip)
             if ban and ban[0] > now:
                 return Response(
-                    "Demasiados intentos fallidos. Vuelve más tarde.",
+                    "Too many failed attempts. Try again later.",
                     status_code=403,
                 )
             self._prune(ip, now)
@@ -82,15 +87,15 @@ class AbuseGuard(BaseHTTPMiddleware):
                 while dq and now - dq[0] > self.cfg.window:
                     dq.popleft()
 
-                # --- Lógica de strike con "memoria" proporcional al último baneo ---
+                # --- Strike logic with memory proportional to the last ban duration ---
                 strikes = 1
                 last_ban_info = self._last_ban.get(ip)
                 if last_ban_info:
                     fin_ban, duracion_ban = last_ban_info
                     tiempo_desde_ban = now - fin_ban
-                    # Si no ha reincidido antes de que pase el tiempo de castigo, reset a strike 1
+                    # If the client has not relapsed before the previous ban duration expired, reset to strike 1
                     if tiempo_desde_ban < duracion_ban:
-                        # Reincidió antes de "redimirse": castigo escalado
+                        # Relapsed before the ban penalty period expired: increase severity
                         _, prev_strikes = self._bans.get(ip, (now, 0))
                         strikes = prev_strikes + 1
 
@@ -104,6 +109,7 @@ class AbuseGuard(BaseHTTPMiddleware):
         return response
 
     def _prune(self, ip: str, now: float) -> None:
+        """Remove old error records and expired bans from internal state."""
         dq = self._errors.get(ip)
         if dq:
             while dq and now - dq[0] > self.cfg.window:
@@ -113,7 +119,7 @@ class AbuseGuard(BaseHTTPMiddleware):
         for banned_ip, (until, _) in list(self._bans.items()):
             if until <= now:
                 self._bans.pop(banned_ip, None)
-        # Limpia también la "memoria" de IPs que ya llevan mucho portándose bien (opcional)
+        # Clean up memory for IPs that have behaved well for a long time (optional)
         for mem_ip, (fin_ban, duracion) in list(self._last_ban.items()):
             if now - fin_ban > duracion:
                 self._last_ban.pop(mem_ip, None)

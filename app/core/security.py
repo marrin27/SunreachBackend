@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Security utilities for password hashing and JWT token handling."""
+
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -27,6 +29,7 @@ def _get_setting_value(*names: str, default: Any = None) -> Any:
 
 
 def get_jwt_secret_key() -> str:
+    """Return the secret key used to sign JWT access tokens."""
     secret_key = _get_setting_value(
         "JWT_SECRET_KEY",
         "SECRET_KEY",
@@ -34,16 +37,18 @@ def get_jwt_secret_key() -> str:
     )
 
     if not secret_key:
-        raise RuntimeError("JWT_SECRET_KEY no está configurada.")
+        raise RuntimeError("JWT_SECRET_KEY is not configured.")
 
     return str(secret_key)
 
 
 def get_jwt_algorithm() -> str:
+    """Return the JWT signing algorithm configured for the application."""
     return str(_get_setting_value("JWT_ALGORITHM", default="HS256"))
 
 
 def get_access_token_expire_minutes() -> int:
+    """Return the configured expiration time for access tokens in minutes."""
     value = _get_setting_value(
         "ACCESS_TOKEN_EXPIRE_MINUTES",
         "JWT_ACCESS_TOKEN_EXPIRE_MINUTES",
@@ -54,14 +59,17 @@ def get_access_token_expire_minutes() -> int:
 
 
 def get_access_token_expire_seconds() -> int:
+    """Return the configured access token expiration time in seconds."""
     return get_access_token_expire_minutes() * 60
 
 
 def hash_password(plain_password: str) -> str:
+    """Hash a plain password using the configured password hashing scheme."""
     return password_hash.hash(plain_password)
 
 
 def verify_password(plain_password: str, hashed_password: str | None) -> bool:
+    """Verify a plain password against a stored hashed password."""
     if not hashed_password:
         return False
 
@@ -76,6 +84,7 @@ def create_access_token(
     user_id: str,
     handle: str | None = None,
 ) -> str:
+    """Create a signed JWT access token for the authenticated user."""
     now = datetime.now(timezone.utc)
     expires_at = now + timedelta(minutes=get_access_token_expire_minutes())
 

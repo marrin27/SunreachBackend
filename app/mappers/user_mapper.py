@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+"""Utilities for converting raw user documents into public API profiles."""
+
 from typing import Any
 
 from app.models.user import PublicUserProfile
 
 
 def _safe_int(value: Any, default: int = 0) -> int:
+    """Safely parse an integer value, returning the default if parsing fails."""
     try:
         parsed_value = int(value)
     except (TypeError, ValueError):
@@ -15,6 +18,7 @@ def _safe_int(value: Any, default: int = 0) -> int:
 
 
 def _safe_str_or_none(value: Any) -> str | None:
+    """Return a trimmed string or None if the value is missing or empty."""
     if value is None:
         return None
 
@@ -27,6 +31,7 @@ def _safe_str_or_none(value: Any) -> str | None:
 
 
 def _safe_list_of_strings(value: Any) -> list[str]:
+    """Return a list of strings from a raw list-like value."""
     if not isinstance(value, list):
         return []
 
@@ -34,6 +39,7 @@ def _safe_list_of_strings(value: Any) -> list[str]:
 
 
 def _build_initials(display_name: str) -> str:
+    """Build fallback initials from the display name."""
     clean_name = display_name.replace("@", " ").strip()
     parts = [part for part in clean_name.split() if part]
 
@@ -47,6 +53,7 @@ def _build_initials(display_name: str) -> str:
 
 
 def _normalize_visible_handle(user_doc: dict[str, Any]) -> str:
+    """Ensure the visible handle starts with @ and fallback to a normalized identifier."""
     handle = user_doc.get("handle")
 
     if not handle:
@@ -67,12 +74,13 @@ def _normalize_visible_handle(user_doc: dict[str, Any]) -> str:
 
 
 def build_public_user_profile(user_doc: dict[str, Any]) -> PublicUserProfile:
+    """Convert a raw user document into the public profile schema."""
     display_name = (
         user_doc.get("displayName")
         or user_doc.get("username")
         or user_doc.get("name")
         or user_doc.get("handle")
-        or "Usuario"
+        or "User"
     )
 
     display_name = str(display_name)

@@ -1,109 +1,73 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+"""Authentication service layer for validating users and issuing access tokens."""
+
 from typing import Any
 
-import jwt
-from jwt.exceptions import InvalidTokenError
-from pwdlib import PasswordHash
+from fastapi import HTTPException, status
 
-from app.core.config import get_settings
-
-
-settings = get_settings()
-
-password_hash = PasswordHash.recommended()
-DUMMY_PASSWORD_HASH = password_hash.hash("dummy-password-never-used")
-
-
-def _get_setting_value(*names: str, default: Any = None) -> Any:
-    for name in names:
-        value = getattr(settings, name, None)
-
-        if value is not None:
-            return value
-
-    return default
+from app.core.security import (
+    DUMMY_PASSWORD_HASH,
+    create_access_token,
+    get_access_token_expire_seconds,
+    verify_password,
+)
+from app.mappers.user_mapper import build_public_user_profile
+from app.models.auth import LoginRequest, LoginResponse
+from app.repositories.users_repository import UsersRepository
 
 
-def get_jwt_secret_key() -> str:
-    secret_key = _get_setting_value(
-        "JWT_SECRET_KEY",
-        "SECRET_KEY",
-        "APP_SECRET_KEY",
-    )
+class AuthService:
+    """Service responsible for authenticating users with email or handle."""
 
-    if not secret_key:
-        raise RuntimeError("JWT_SECRET_KEY no está configurada.")
+    def __init__(self, users_repository: UsersRepository) -> None:
+        self.users_repository = users_repository
 
-    return str(secret_key)
+    async def login(self, payload: LoginRequest) -> LoginResponse:
+        """Validate credentials and return an access token with public user profile."""
+        user_doc = await self.users_repository.find_by_identifier(payload.identifier)
 
+        if user_doc is None:
+            verify_password(payload.password, DUMMY_PASSWORD_HASH)
+            raise self._invalid_credentials_exception()
 
-def get_jwt_algorithm() -> str:
-    return str(_get_setting_value("JWT_ALGORITHM", default="HS256"))
+        stored_hash = self._get_password_hash(user_doc)
 
+        if not verify_password(payload.password, stored_hash):
+            raise self._invalid_credentials_exception()
 
-def get_access_token_expire_minutes() -> int:
-    value = _get_setting_value(
-        "ACCESS_TOKEN_EXPIRE_MINUTES",
-        "JWT_ACCESS_TOKEN_EXPIRE_MINUTES",
-        default=60,
-    )
+        if not user_doc.get("isActive", True):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="The account is disabled.",
+            )
 
-    return int(value)
-
-
-def get_access_token_expire_seconds() -> int:
-    return get_access_token_expire_minutes() * 60
-
-
-def hash_password(plain_password: str) -> str:
-    return password_hash.hash(plain_password)
-
-
-def verify_password(plain_password: str, hashed_password: str | None) -> bool:
-    if not hashed_password:
-        return False
-
-    try:
-        return password_hash.verify(plain_password, hashed_password)
-    except Exception:
-        return False
-
-
-def create_access_token(
-    *,
-    user_id: str,
-    handle: str | None = None,
-) -> str:
-    now = datetime.now(timezone.utc)
-    expires_at = now + timedelta(minutes=get_access_token_expire_minutes())
-
-    payload: dict[str, Any] = {
-        "sub": user_id,
-        "type": "access",
-        "iat": now,
-        "exp": expires_at,
-    }
-
-    if handle:
-        payload["handle"] = handle
-
-    return jwt.encode(
-        payload,
-        get_jwt_secret_key(),
-        algorithm=get_jwt_algorithm(),
-    )
-
-
-def decode_access_token(token: str) -> dict[str, Any]:
-    try:
-        payload = jwt.decode(
-            token,
-            get_jwt_secret_key(),
-            algorithms=[get_jwt_algorithm()],
+        access_token = create_access_token(
+            user_id=str(user_doc["_id"]),
+            handle=user_doc.get("handle"),
         )
-    except InvalidTokenError:
-        raise
 
-    return payload
+        return LoginResponse(
+            accessToken=access_token,
+            expiresIn=get_access_token_expire_seconds(),
+            user=build_public_user_profile(user_doc),
+        )
+
+    @staticmethod
+    def _get_password_hash(user_doc: dict[str, Any]) -> str | None:
+        """Extract the password hash from a user document using common key names."""
+        return (
+            user_doc.get("passwordHash")
+            or user_doc.get("password_hash")
+            or user_doc.get("hashedPassword")
+            or user_doc.get("hashed_password")
+        )
+
+    @staticmethod
+    def _invalid_credentials_exception() -> HTTPException:
+        """Create a standardized HTTPException for invalid login attempts."""
+        return HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )

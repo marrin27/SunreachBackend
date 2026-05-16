@@ -1,3 +1,5 @@
+"""Request logging middleware that attaches request IDs and logs HTTP metrics."""
+
 import time, uuid, structlog, jwt
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -8,20 +10,22 @@ settings = get_settings()
 logger = structlog.get_logger("app_logger")
 
 class LoggingMiddleware(BaseHTTPMiddleware):
+    """Middleware for adding request IDs and structured request logging."""
+
     def __init__(self, app):
         super().__init__(app)
 
     async def dispatch(self, request: Request, call_next):
-        # ── request-id ─────────────────────────────────────────────
+        # ── request id setup ───────────────────────────────────────
         req_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
         structlog.contextvars.bind_contextvars(request_id=req_id)
-        request.state.request_id = req_id      # por si quieres usarlo luego
+        request.state.request_id = req_id
 
         start = time.perf_counter_ns()
         response = await call_next(request)
         duration = (time.perf_counter_ns() - start) / 1_000_000  # ms
 
-        # ── info extra para tu helper existente ───────────────────
+        # ── extra info for the existing logging helper ──────────
         user = "-"
         auth = request.headers.get("authorization", "")
         if auth.startswith("Bearer "):
@@ -44,10 +48,10 @@ class LoggingMiddleware(BaseHTTPMiddleware):
             round(duration, 2),
         )
 
-        # ── log estructurado a JSON (una línea) ───────────────────
+        # ── structured JSON log entry (single line) ─────────────
         logger.info(
             "request.completed",
-            method=request.method,  # ← añadido
+            method=request.method,
             path=request.url.path,
             status=response.status_code,
             ip=request.client.host,

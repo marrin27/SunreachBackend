@@ -1,16 +1,18 @@
+"""Structured logging configuration using Structlog and rotating file handlers."""
+
 import logging, structlog, os
 from logging.handlers import TimedRotatingFileHandler
 
-# ── carpeta y handler de rotación diaria ─────────────────────────
+# Create the logs directory and configure a daily rotating file handler.
 os.makedirs("logs", exist_ok=True)
 file_handler = TimedRotatingFileHandler(
     "logs/acciones.log", when="midnight", backupCount=7, encoding="utf-8"
 )
 file_handler.setFormatter(
-    logging.Formatter("%(message)s")        # Structlog ya formatea a JSON
+    logging.Formatter("%(message)s")        # Structlog already formats JSON
 )
 
-# ── Config global de logging + Structlog ─────────────────────────
+# ── Global logging and Structlog configuration ─────────────────────────
 logging.basicConfig(handlers=[file_handler], level=logging.INFO)
 
 structlog.configure(

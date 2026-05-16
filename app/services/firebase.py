@@ -1,3 +1,5 @@
+"""Firebase initialization helper for optional firebase-admin integration."""
+
 import firebase_admin
 from firebase_admin import credentials, initialize_app
 from app.core.config import get_settings
@@ -5,9 +7,9 @@ from app.core.config import get_settings
 settings = get_settings()
 
 def init_firebase():
-    if not firebase_admin._apps:          # ➊ no hay ninguna app cargada
+    """Initialize the default Firebase app once, if not already initialized."""
+    if not firebase_admin._apps:
         cred = credentials.Certificate(settings.GOOGLE_APPLICATION_CREDENTIALS)
-        initialize_app(cred)             # ➋ crea la app “default”
+        initialize_app(cred)
     else:
-        # Opcional: recuperar la ya existente
-        firebase_admin.get_app()         # devuelve la app default
+        firebase_admin.get_app()

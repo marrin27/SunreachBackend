@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Application settings and configuration helpers."""
+
 from functools import lru_cache
 from typing import Any
 
@@ -99,4 +101,5 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    """Return a singleton Settings instance loaded from environment or .env."""
     return Settings()

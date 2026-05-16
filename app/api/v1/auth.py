@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Authentication API endpoints for user login and current profile retrieval."""
+
 from fastapi import APIRouter, Depends, status
 
 from app.dependencies.auth import get_current_public_user

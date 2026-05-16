@@ -1,4 +1,5 @@
-# app/utils/rate_limit.py
+"""Rate limiter configuration for the API service."""
+
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from app.core.config import get_settings
@@ -6,5 +7,5 @@ from app.core.config import get_settings
 settings = get_settings()
 limiter = Limiter(
     key_func=get_remote_address,
-    default_limits=[settings.RATE_LIMIT or "100/minute"],
+    default_limits=[getattr(settings, "RATE_LIMIT", "100/minute")],
 )

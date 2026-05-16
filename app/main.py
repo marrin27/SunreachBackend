@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+"""Application entrypoint for the News Social API backend."""
+
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -23,6 +25,7 @@ settings = get_settings()
 
 
 def _split_csv(value: Any) -> list[str]:
+    """Normalize common CSV-style values into a list of strings."""
     if value is None:
         return []
 
@@ -39,6 +42,7 @@ def _split_csv(value: Any) -> list[str]:
 
 
 def _as_bool(value: Any, default: bool = False) -> bool:
+    """Convert a value to boolean using common truthy string rules."""
     if value is None:
         return default
 
