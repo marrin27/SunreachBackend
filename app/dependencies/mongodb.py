@@ -33,3 +33,32 @@ async def get_refresh_tokens_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
     return db[settings.mongo_refresh_tokens_collection]
+
+async def get_news_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_news_collection]
+
+
+async def get_opinions_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_opinions_collection]
+
+
+async def get_follows_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_follows_collection]
+
+
+async def get_forum_memberships_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_forum_memberships_collection]
+
+
+async def get_forums_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_forums_collection]

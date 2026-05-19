@@ -48,6 +48,16 @@ class Settings(BaseSettings):
         default="refresh_tokens",
         alias="MONGO_REFRESH_TOKENS_COLLECTION",
     )
+    
+    mongo_news_collection: str = Field(default="news", alias="MONGO_NEWS_COLLECTION")
+    mongo_opinions_collection: str = Field(default="opinions", alias="MONGO_OPINIONS_COLLECTION")
+    mongo_follows_collection: str = Field(default="follows", alias="MONGO_FOLLOWS_COLLECTION")
+    mongo_forum_memberships_collection: str = Field(
+        default="forum_memberships",
+        alias="MONGO_FORUM_MEMBERSHIPS_COLLECTION",
+    )
+    mongo_forums_collection: str = Field(default="forums", alias="MONGO_FORUMS_COLLECTION")
+        
     # JWT
     jwt_secret_key: SecretStr = Field(
         default=SecretStr("change_me_with_a_secure_random_secret"),

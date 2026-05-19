@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Any
+
+from bson import ObjectId
+
+from app.models.feed import (
+    FeedAuthorSummary,
+    FeedForumSummary,
+    FeedEntityType,
+    FeedItem,
+)
+
+
+def _to_jsonable(value: Any) -> Any:
+    if isinstance(value, ObjectId):
+        return str(value)
+
+    if isinstance(value, datetime):
+        return value.isoformat()
+
+    if isinstance(value, date):
+        return value.isoformat()
+
+    if isinstance(value, list):
+        return [_to_jsonable(item) for item in value]
+
+    if isinstance(value, dict):
+        return {
+            str(key): _to_jsonable(inner_value)
+            for key, inner_value in value.items()
+        }
+
+    return value
+
+
+def _build_author_summary(
+    author_doc: dict[str, Any] | None,
+) -> FeedAuthorSummary | None:
+    if not author_doc:
+        return None
+
+    return FeedAuthorSummary.model_validate(
+        {
+            "_id": str(author_doc.get("_id")),
+            "displayName": str(author_doc.get("displayName") or "Usuario"),
+            "handle": str(author_doc.get("handle") or "@usuario"),
+            "initials": str(author_doc.get("initials") or "U"),
+            "avatarUrl": author_doc.get("avatarUrl"),
+            "avatarColor": str(author_doc.get("avatarColor") or "#64748b"),
+            "isVerified": bool(author_doc.get("isVerified", False)),
+        }
+    )
+
+
+def _build_forum_summary(
+    forum_doc: dict[str, Any] | None,
+) -> FeedForumSummary | None:
+    if not forum_doc:
+        return None
+
+    return FeedForumSummary.model_validate(
+        {
+            "_id": str(forum_doc.get("_id")),
+            "title": str(forum_doc.get("title") or "Foro"),
+            "routeSlug": str(forum_doc.get("routeSlug") or forum_doc.get("_id")),
+            "bannerUrl": forum_doc.get("bannerUrl"),
+            "bannerAlt": forum_doc.get("bannerAlt"),
+        }
+    )
+
+
+def build_feed_item(
+    *,
+    entity_type: FeedEntityType,
+    document: dict[str, Any],
+    author_doc: dict[str, Any] | None,
+    forum_doc: dict[str, Any] | None,
+) -> FeedItem:
+    jsonable_document = _to_jsonable(document)
+
+    return FeedItem(
+        entityType=entity_type,
+        entityId=str(jsonable_document["_id"]),
+        newsedAt=str(jsonable_document.get("newsedAt") or ""),
+        entity=jsonable_document,
+        author=_build_author_summary(author_doc),
+        forum=_build_forum_summary(forum_doc),
+    )

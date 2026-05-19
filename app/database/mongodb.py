@@ -103,3 +103,73 @@ async def create_mongodb_indexes(db: Any) -> None:
         [("revokedAt", ASCENDING)],
         name="idx_refresh_tokens_revoked_at",
     )
+    
+    news_collection = db[settings.mongo_news_collection]
+    opinions_collection = db[settings.mongo_opinions_collection]
+    follows_collection = db[settings.mongo_follows_collection]
+    forum_memberships_collection = db[settings.mongo_forum_memberships_collection]
+    forums_collection = db[settings.mongo_forums_collection]
+
+    await news_collection.create_index(
+        [
+            ("author", 1),
+            ("newsedAt", -1),
+            ("_id", -1),
+        ],
+        name="idx_news_author_newsed_at_id",
+    )
+
+    await news_collection.create_index(
+        [
+            ("scope.forum", 1),
+            ("newsedAt", -1),
+            ("_id", -1),
+        ],
+        name="idx_news_forum_newsed_at_id",
+    )
+
+    await opinions_collection.create_index(
+        [
+            ("author", 1),
+            ("status", 1),
+            ("newsedAt", -1),
+            ("_id", -1),
+        ],
+        name="idx_opinions_author_status_newsed_at_id",
+    )
+
+    await opinions_collection.create_index(
+        [
+            ("scope.forum", 1),
+            ("status", 1),
+            ("newsedAt", -1),
+            ("_id", -1),
+        ],
+        name="idx_opinions_forum_status_newsed_at_id",
+    )
+
+    await follows_collection.create_index(
+        [
+            ("follower", 1),
+            ("status", 1),
+            ("following", 1),
+        ],
+        name="idx_follows_follower_status_following",
+    )
+
+    await forum_memberships_collection.create_index(
+        [
+            ("profile", 1),
+            ("status", 1),
+            ("forum", 1),
+        ],
+        name="idx_forum_memberships_profile_status_forum",
+    )
+
+    await forums_collection.create_index(
+        [
+            ("routeSlug", 1),
+        ],
+        unique=True,
+        name="uniq_forums_route_slug",
+    )

@@ -5,12 +5,20 @@ from typing import Any
 from fastapi import Depends
 
 from app.dependencies.mongodb import (
+    get_follows_collection,
+    get_forum_memberships_collection,
+    get_forums_collection,
+    get_news_collection,
+    get_opinions_collection,
     get_refresh_tokens_collection,
     get_users_collection,
 )
+from app.repositories.feed_repository import FeedRepository
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
+from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
 from app.services.auth_service import AuthService
+from app.services.feed_service import FeedService
 
 
 def get_users_repository(
@@ -34,4 +42,40 @@ def get_auth_service(
     return AuthService(
         users_repository=users_repository,
         refresh_tokens_repository=refresh_tokens_repository,
+    )
+
+
+def get_subscriptions_repository(
+    follows_collection: Any = Depends(get_follows_collection),
+    forum_memberships_collection: Any = Depends(get_forum_memberships_collection),
+) -> SubscriptionsRepository:
+    return SubscriptionsRepository(
+        follows_collection=follows_collection,
+        forum_memberships_collection=forum_memberships_collection,
+    )
+
+
+def get_feed_repository(
+    news_collection: Any = Depends(get_news_collection),
+    opinions_collection: Any = Depends(get_opinions_collection),
+    users_collection: Any = Depends(get_users_collection),
+    forums_collection: Any = Depends(get_forums_collection),
+) -> FeedRepository:
+    return FeedRepository(
+        news_collection=news_collection,
+        opinions_collection=opinions_collection,
+        users_collection=users_collection,
+        forums_collection=forums_collection,
+    )
+
+
+def get_feed_service(
+    feed_repository: FeedRepository = Depends(get_feed_repository),
+    subscriptions_repository: SubscriptionsRepository = Depends(
+        get_subscriptions_repository
+    ),
+) -> FeedService:
+    return FeedService(
+        feed_repository=feed_repository,
+        subscriptions_repository=subscriptions_repository,
     )

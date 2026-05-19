@@ -2,9 +2,16 @@
 
 Backend API for a news-oriented social platform built with FastAPI, Python 3.13 and MongoDB.
 
-The project is currently in its initial backend stage. The first implemented area is authentication: users can log in with an email address or handle and receive a signed Bearer access token.
+The current implemented surface is authentication and session management:
 
-## Tech stack
+- Login with email, handle with `@`, or handle without `@`.
+- Argon2 password verification.
+- JWT access tokens.
+- Rotating refresh tokens stored in MongoDB.
+- Logout by refresh-token revocation.
+- Current-user profile lookup with Bearer authentication.
+
+## Tech Stack
 
 - Python 3.13
 - FastAPI
@@ -12,39 +19,45 @@ The project is currently in its initial backend stage. The first implemented are
 - MongoDB
 - Pydantic v2
 - Pydantic Settings
-- JWT authentication
-- Argon2 password hashing
+- PyJWT
+- Argon2 password hashing through `pwdlib[argon2]`
+- SlowAPI rate limiting
 
-## Initial project structure
+## Project Structure
 
 ```txt
 app/
-├── main.py
-├── api/
-│   └── v1/
-│       ├── router.py
-│       ├── auth.py
-│       └── health.py
-├── core/
-│   ├── config.py
-│   └── security.py
-├── database/
-│   └── mongodb.py
-├── dependencies/
-│   ├── auth.py
-│   ├── mongodb.py
-│   └── services.py
-├── mappers/
-│   └── user_mapper.py
-├── models/
-│   ├── auth.py
-│   └── user.py
-├── repositories/
-│   └── users_repository.py
-├── services/
-│   └── auth_service.py
-└── utils/
-    └── normalization.py
+|-- main.py
+|-- api/
+|   `-- v1/
+|       |-- auth.py
+|       |-- health.py
+|       `-- router.py
+|-- core/
+|   |-- config.py
+|   `-- security.py
+|-- database/
+|   `-- mongodb.py
+|-- dependencies/
+|   |-- auth.py
+|   |-- mongodb.py
+|   `-- services.py
+|-- mappers/
+|   `-- user_mapper.py
+|-- middlewares/
+|-- models/
+|   |-- auth.py
+|   `-- user.py
+|-- repositories/
+|   |-- refresh_tokens_repository.py
+|   `-- users_repository.py
+|-- services/
+|   |-- auth_service.py
+|   |-- firebase.py
+|   `-- rate_limit.py
+`-- utils/
+    |-- generate_password_hash.py
+    `-- normalization.py
 ```
 
 ## Requirements
@@ -58,7 +71,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-If PowerShell blocks script execution, run this once in the project terminal:
+If PowerShell blocks script execution, run this once in the terminal:
 
 ```powershell
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
@@ -73,20 +86,36 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Environment variables
+## Environment Variables
 
-Copy the example file:
-
-```powershell
-copy .env.example .env
-```
-
-Then edit `.env` and replace sensitive values:
+Create a `.env` file in the backend root. Example:
 
 ```env
-JWT_SECRET_KEY=replace_with_a_secure_random_secret
+APP_NAME=News Social API
+APP_VERSION=0.1.0
+APP_HOST=0.0.0.0
+APP_PORT=8000
+APP_RELOAD=true
+
 MONGO_URI=mongodb://localhost:27017
-MONGO_DB_NAME=news_social_app
+MONGO_DB_NAME=development
+MONGO_USERS_COLLECTION=users
+MONGO_REFRESH_TOKENS_COLLECTION=refresh_tokens
+
+JWT_SECRET_KEY=replace_with_a_secure_random_secret
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=15
+REFRESH_TOKEN_EXPIRE_DAYS=30
+
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000
+
+ABUSE_WINDOW=60
+ABUSE_THRESHOLD=100
+ABUSE_BASE_BAN=300
+ABUSE_BAN_FACTOR=2
+RATE_LIMIT=100/minute
+
+FIREBASE_ENABLED=false
 ```
 
 Generate a local JWT secret:
@@ -95,7 +124,9 @@ Generate a local JWT secret:
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-## Run the API
+Do not use the default or example secret outside local development.
+
+## Run The API
 
 ```powershell
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -108,7 +139,7 @@ API:  http://localhost:8000
 Docs: http://localhost:8000/docs
 ```
 
-## Health endpoints
+## Health Endpoints
 
 ```txt
 GET /api/v1/healthz
@@ -119,59 +150,199 @@ GET /api/v1/readyz
 
 `/readyz` checks that the API can reach MongoDB.
 
-## Authentication endpoints
+## Authentication Endpoints
 
 ```txt
 POST /api/v1/auth/login
+POST /api/v1/auth/refresh
+POST /api/v1/auth/logout
 GET  /api/v1/auth/me
 ```
 
-Example login request:
+### Login
+
+The `identifier` can be:
+
+- An email, for example `agendacultural@news-social.local`.
+- A visible handle, for example `@AgendaCultural`.
+- A handle without `@`, for example `AgendaCultural`.
+
+Request:
 
 ```json
 {
-  "identifier": "@BilbaoVigilante",
+  "identifier": "@AgendaCultural",
   "password": "DevPassword123!"
 }
 ```
 
-Example authenticated request:
+Response:
+
+```json
+{
+  "accessToken": "ACCESS_JWT",
+  "refreshToken": "REFRESH_JWT",
+  "tokenType": "bearer",
+  "expiresIn": 900,
+  "refreshExpiresIn": 2592000,
+  "user": {
+    "_id": "USER_ID",
+    "displayName": "Agenda Cultural",
+    "handle": "@AgendaCultural",
+    "initials": "AC",
+    "avatarUrl": null,
+    "isVerified": false,
+    "avatarColor": "#2563eb",
+    "coverImage": null,
+    "coverAlt": null,
+    "bio": null,
+    "location": null,
+    "website": null,
+    "joined": null,
+    "stats": {
+      "following": 0,
+      "followers": 0,
+      "news": 0,
+      "highlights": 0
+    },
+    "reputation": 0,
+    "highlights": [],
+    "tags": []
+  }
+}
+```
+
+### Refresh
+
+Refresh tokens are rotated. After a successful refresh, store the new `refreshToken` and stop using the previous one.
+
+Request:
+
+```json
+{
+  "refreshToken": "REFRESH_JWT"
+}
+```
+
+Response:
+
+```json
+{
+  "accessToken": "NEW_ACCESS_JWT",
+  "refreshToken": "NEW_REFRESH_JWT",
+  "tokenType": "bearer",
+  "expiresIn": 900,
+  "refreshExpiresIn": 2592000
+}
+```
+
+If a revoked refresh token is reused, the token family is revoked.
+
+### Logout
+
+Logout revokes the provided refresh token.
+
+Request:
+
+```json
+{
+  "refreshToken": "REFRESH_JWT"
+}
+```
+
+Response:
+
+```json
+{
+  "message": "Sesión cerrada."
+}
+```
+
+### Current User
 
 ```http
 GET /api/v1/auth/me
-Authorization: Bearer YOUR_ACCESS_TOKEN
+Authorization: Bearer ACCESS_JWT
 ```
 
-## Seed profiles
+## MongoDB Collections
 
-The updated seed file is:
+### Users
 
-```txt
-profiles.with-auth-fields.json
-```
+The users collection is configured with `MONGO_USERS_COLLECTION`.
 
-Each profile includes public profile data and the internal fields required for authentication:
+Authentication supports the normalized fields below:
 
 ```txt
 handleNormalized
-email
 emailNormalized
 passwordHash
 isActive
 ```
 
-The development password used for the generated seed profiles is:
+For compatibility with existing imported data, lookup can also use:
 
 ```txt
-DevPassword123!
+handle
+email
 ```
 
-This password is only for local development data. In real registration flows, each user password must be hashed individually before being stored.
+Recommended user document fields:
 
-## Security notes
+```json
+{
+  "handle": "@AgendaCultural",
+  "handleNormalized": "agendacultural",
+  "email": "agendacultural@news-social.local",
+  "emailNormalized": "agendacultural@news-social.local",
+  "passwordHash": "$argon2id$...",
+  "isActive": true
+}
+```
+
+### Refresh Tokens
+
+The refresh-token collection is configured with `MONGO_REFRESH_TOKENS_COLLECTION`.
+
+Stored refresh tokens are hashed with HMAC-SHA256 before being saved. The raw refresh token is only returned to the client.
+
+Main fields:
+
+```txt
+userId
+jti
+familyId
+tokenHash
+createdAt
+expiresAt
+revokedAt
+replacedByJti
+reason
+```
+
+Indexes are created on startup for users and refresh tokens.
+
+## Password Hash Utility
+
+Generate an Argon2 hash:
+
+```powershell
+python app\utils\generate_password_hash.py "DevPassword123!"
+```
+
+Verify a password against an existing hash:
+
+```powershell
+python app\utils\generate_password_hash.py "DevPassword123!" --verify "$argon2id$..."
+```
+
+Do not store plain-text passwords in MongoDB or seed files.
+
+## Security Notes
 
 - Never commit `.env`.
-- Keep `.env.example` committed because it documents the required variables without exposing secrets.
-- Never store plain-text passwords.
-- Never expose `passwordHash`, `emailNormalized`, `handleNormalized` or `isActive` in public API responses.
 - Use a strong `JWT_SECRET_KEY` outside local development.
+- Store only password hashes, never plain-text passwords.
+- Store only refresh-token hashes in MongoDB.
+- Never expose `passwordHash`, `emailNormalized`, `handleNormalized`, refresh-token documents, or `isActive` in public API responses.
+- Keep access-token lifetimes short and rely on refresh-token rotation for longer sessions.
