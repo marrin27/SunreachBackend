@@ -8,7 +8,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import InvalidTokenError
 
-from app.core.security import decode_access_token
+from app.core.security import decode_token
 from app.dependencies.services import get_users_repository
 from app.mappers.user_mapper import build_public_user_profile
 from app.models.user import PublicUserProfile
@@ -31,7 +31,6 @@ async def get_current_user_document(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     users_repository: UsersRepository = Depends(get_users_repository),
 ) -> dict[str, Any]:
-    """Validate bearer token credentials and return the authenticated user document."""
     if credentials is None:
         raise _credentials_exception()
 
@@ -39,17 +38,14 @@ async def get_current_user_document(
         raise _credentials_exception()
 
     try:
-        payload = decode_access_token(credentials.credentials)
+        payload = decode_token(
+            credentials.credentials,
+            expected_type="access",
+        )
     except InvalidTokenError:
         raise _credentials_exception()
 
-    if payload.get("type") != "access":
-        raise _credentials_exception()
-
-    user_id = payload.get("sub")
-
-    if not isinstance(user_id, str) or not user_id:
-        raise _credentials_exception()
+    user_id = payload["sub"]
 
     user_doc = await users_repository.find_by_id(user_id)
 
@@ -59,11 +55,10 @@ async def get_current_user_document(
     if not user_doc.get("isActive", True):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="The account is disabled.",
+            detail="La cuenta está desactivada.",
         )
 
     return user_doc
-
 
 async def get_current_public_user(
     current_user_doc: dict[str, Any] = Depends(get_current_user_document),

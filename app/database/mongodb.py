@@ -13,32 +13,15 @@ from app.core.config import get_settings
 settings = get_settings()
 
 
-def _get_required_setting(name: str) -> str:
-    """Retrieve a required setting and raise a clear runtime error if missing."""
-    value = getattr(settings, name, None)
-
-    if value is None or str(value).strip() == "":
-        raise RuntimeError(f"The configuration variable {name} is not defined.")
-
-    return str(value)
-
-
-def get_users_collection_name() -> str:
-    """Return the configured MongoDB collection name for users."""
-    return settings.mongo_users_collection
-
-
 async def connect_mongodb(app: FastAPI) -> None:
     """Create an async MongoDB client and connect it to the FastAPI app state."""
-    mongo_uri = _get_required_setting("mongo_uri")
-    mongo_db_name = _get_required_setting("mongo_db_name")
 
-    client = AsyncMongoClient(mongo_uri)
+    client = AsyncMongoClient(settings.mongo_uri)
 
     try:
         await client.admin.command("ping")
 
-        db = client[mongo_db_name]
+        db = client[settings.mongo_db_name]
 
         app.state.mongo_client = client
         app.state.mongo_db = db
@@ -72,7 +55,7 @@ async def ping_mongodb(app: FastAPI) -> None:
 
 async def create_mongodb_indexes(db: Any) -> None:
     """Ensure required MongoDB indexes exist for the users collection."""
-    users_collection = db[get_users_collection_name()]
+    users_collection = db[settings.mongo_users_collection]
 
     await users_collection.create_index(
         [("emailNormalized", ASCENDING)],
@@ -91,4 +74,32 @@ async def create_mongodb_indexes(db: Any) -> None:
     await users_collection.create_index(
         [("isActive", ASCENDING)],
         name="idx_users_is_active",
+    )
+    
+    refresh_tokens_collection = db[settings.mongo_refresh_tokens_collection]
+
+    await refresh_tokens_collection.create_index(
+        [("tokenHash", ASCENDING)],
+        unique=True,
+        name="uniq_refresh_tokens_token_hash",
+    )
+
+    await refresh_tokens_collection.create_index(
+        [("userId", ASCENDING)],
+        name="idx_refresh_tokens_user_id",
+    )
+
+    await refresh_tokens_collection.create_index(
+        [("familyId", ASCENDING)],
+        name="idx_refresh_tokens_family_id",
+    )
+
+    await refresh_tokens_collection.create_index(
+        [("expiresAt", ASCENDING)],
+        name="idx_refresh_tokens_expires_at",
+    )
+
+    await refresh_tokens_collection.create_index(
+        [("revokedAt", ASCENDING)],
+        name="idx_refresh_tokens_revoked_at",
     )

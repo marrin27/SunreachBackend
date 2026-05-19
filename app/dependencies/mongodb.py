@@ -6,8 +6,9 @@ from typing import Any
 
 from fastapi import Depends, HTTPException, Request, status
 
-from app.database.mongodb import get_users_collection_name
+from app.core.config import get_settings
 
+settings = get_settings()
 
 async def get_mongo_database(request: Request) -> Any:
     """Return the MongoDB database instance from app state or raise HTTP 503."""
@@ -25,4 +26,10 @@ async def get_mongo_database(request: Request) -> Any:
 async def get_users_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
-    return db[get_users_collection_name()]
+    return db[settings.mongo_users_collection]
+
+
+async def get_refresh_tokens_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_refresh_tokens_collection]

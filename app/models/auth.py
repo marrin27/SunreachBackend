@@ -42,9 +42,37 @@ class LoginRequest(BaseModel):
         description="User password.",
     )
 
+class RefreshTokenRequest(BaseModel):
+    refreshToken: str = Field(
+        ...,
+        min_length=20,
+        description="Refresh token recibido durante el login o en una renovación anterior.",
+    )
 
-class LoginResponse(BaseModel):
+
+class LogoutRequest(BaseModel):
+    refreshToken: str = Field(
+        ...,
+        min_length=20,
+        description="Refresh token que se desea revocar.",
+    )
+
+
+class TokenPairResponse(BaseModel):
     accessToken: str
+    refreshToken: str
     tokenType: Literal["bearer"] = "bearer"
     expiresIn: int
+    refreshExpiresIn: int
+
+
+class LoginResponse(TokenPairResponse):
     user: PublicUserProfile
+
+
+class RefreshTokenResponse(TokenPairResponse):
+    pass
+
+
+class LogoutResponse(BaseModel):
+    message: str

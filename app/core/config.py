@@ -51,8 +51,16 @@ class Settings(BaseSettings):
         alias="JWT_SECRET_KEY",
     )
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
-    access_token_expire_minutes: int = Field(default=60, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
-
+    
+    access_token_expire_minutes: int = Field(
+        default=15,
+        alias="ACCESS_TOKEN_EXPIRE_MINUTES",
+    )
+    refresh_token_expire_days: int = Field(
+        default=30,
+        alias="REFRESH_TOKEN_EXPIRE_DAYS",
+    )
+    
     # CORS
     cors_allowed_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: [
