@@ -70,7 +70,7 @@ def create_access_token(
 
     token = jwt.encode(
         payload,
-        settings.jwt_secret_key,
+        settings.jwt_secret,
         algorithm=settings.jwt_algorithm,
     )
 
@@ -99,7 +99,7 @@ def create_refresh_token(
 
     token = jwt.encode(
         payload,
-        settings.jwt_secret_key,
+        settings.jwt_secret,
         algorithm=settings.jwt_algorithm,
     )
 
@@ -114,7 +114,7 @@ def decode_token(
     try:
         payload = jwt.decode(
             token,
-            settings.jwt_secret_key,
+            settings.jwt_secret,
             algorithms=[settings.jwt_algorithm],
         )
     except InvalidTokenError:
@@ -137,7 +137,7 @@ def decode_token(
 
 def hash_refresh_token(refresh_token: str) -> str:
     return hmac.new(
-        settings.jwt_secret_key.encode("utf-8"),
+        settings.jwt_secret.encode("utf-8"),
         refresh_token.encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()

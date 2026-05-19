@@ -44,7 +44,10 @@ class Settings(BaseSettings):
     mongo_uri: str = Field(default="mongodb://localhost:27017", alias="MONGO_URI")
     mongo_db_name: str = Field(default="news_social_app", alias="MONGO_DB_NAME")
     mongo_users_collection: str = Field(default="users", alias="MONGO_USERS_COLLECTION")
-
+    mongo_refresh_tokens_collection: str = Field(
+        default="refresh_tokens",
+        alias="MONGO_REFRESH_TOKENS_COLLECTION",
+    )
     # JWT
     jwt_secret_key: SecretStr = Field(
         default=SecretStr("change_me_with_a_secure_random_secret"),
