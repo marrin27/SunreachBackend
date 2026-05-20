@@ -21,19 +21,19 @@ router = APIRouter(prefix="/feeds", tags=["feed"])
 async def get_feed(
     source: Annotated[
         FeedSource,
-        Query(description="Origen del feed: users o forums."),
+        Query(description="Feed source: users or forums."),
     ] = "users",
     types: Annotated[
         list[FeedEntityType] | None,
-        Query(description="Tipos a devolver. Repetible: types=news&types=opinion."),
+        Query(description="Return types. Repeatable: types=news&types=opinion."),
     ] = None,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Número máximo de elementos."),
+        Query(ge=1, le=50, description="Maximum number of elements."),
     ] = 20,
     cursor: Annotated[
         str | None,
-        Query(description="Cursor de paginación devuelto por la respuesta anterior."),
+        Query(description="Pagination cursor returned by the previous response."),
     ] = None,
     current_user: dict = Depends(get_current_user_document),
     feed_service: FeedService = Depends(get_feed_service),

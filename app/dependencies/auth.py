@@ -55,7 +55,7 @@ async def get_current_user_document(
     if not user_doc.get("isActive", True):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="La cuenta está desactivada.",
+            detail="Account is disabled.",
         )
 
     return user_doc
