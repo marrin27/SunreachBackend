@@ -30,6 +30,13 @@ from app.repositories.refresh_tokens_repository import RefreshTokensRepository
 from app.repositories.users_repository import UsersRepository
 
 
+def _as_utc_aware(value: datetime) -> datetime:
+    if value.tzinfo is None or value.tzinfo.utcoffset(value) is None:
+        return value.replace(tzinfo=timezone.utc)
+
+    return value.astimezone(timezone.utc)
+
+
 class AuthService:
     """Service responsible for authenticating users with email or handle."""
 
@@ -122,7 +129,7 @@ class AuthService:
         if not isinstance(expires_at, datetime):
             raise self._invalid_refresh_token_exception()
 
-        if expires_at <= datetime.now(timezone.utc):
+        if _as_utc_aware(expires_at) <= datetime.now(timezone.utc):
             await self.refresh_tokens_repository.revoke_by_token_hash(
                 token_hash=token_hash,
                 reason="expired",

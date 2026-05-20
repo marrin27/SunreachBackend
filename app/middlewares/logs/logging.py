@@ -1,13 +1,19 @@
 """Request logging middleware that attaches request IDs and logs HTTP metrics."""
 
-import time, uuid, structlog, jwt
+import time
+import uuid
+
+import structlog
 from fastapi import Request
+from jwt.exceptions import InvalidTokenError
 from starlette.middleware.base import BaseHTTPMiddleware
-from app.core.config import get_settings
+
+from app.core.security import decode_token
 from app.middlewares.logs.logger_app import registrar_peticion_http
 
-settings = get_settings()
+
 logger = structlog.get_logger("app_logger")
+
 
 class LoggingMiddleware(BaseHTTPMiddleware):
     """Middleware for adding request IDs and structured request logging."""
@@ -16,25 +22,22 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
 
     async def dispatch(self, request: Request, call_next):
-        # ── request id setup ───────────────────────────────────────
         req_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
         structlog.contextvars.bind_contextvars(request_id=req_id)
         request.state.request_id = req_id
 
         start = time.perf_counter_ns()
         response = await call_next(request)
-        duration = (time.perf_counter_ns() - start) / 1_000_000  # ms
+        duration = (time.perf_counter_ns() - start) / 1_000_000
 
-        # ── extra info for the existing logging helper ──────────
         user = "-"
         auth = request.headers.get("authorization", "")
+
         if auth.startswith("Bearer "):
             try:
-                payload = jwt.decode(
-                    auth.split()[1], settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
-                )
+                payload = decode_token(auth.split()[1], expected_type="access")
                 user = payload.get("sub", "-")
-            except Exception:
+            except (InvalidTokenError, IndexError):
                 user = "invalid-token"
 
         registrar_peticion_http(
@@ -48,7 +51,6 @@ class LoggingMiddleware(BaseHTTPMiddleware):
             round(duration, 2),
         )
 
-        # ── structured JSON log entry (single line) ─────────────
         logger.info(
             "request.completed",
             method=request.method,
