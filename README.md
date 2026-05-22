@@ -157,6 +157,7 @@ POST /api/v1/auth/login
 POST /api/v1/auth/refresh
 POST /api/v1/auth/logout
 GET  /api/v1/auth/me
+GET  /api/v1/users
 GET  /api/v1/users/{user_id}
 ```
 
@@ -279,6 +280,19 @@ Authorization: Bearer ACCESS_JWT
 `recentNews` uses the same feed-item shape as `/api/v1/feeds`. If the user has
 more news than the preview returns, `hasMoreNews` is `true` and
 `recentNewsLimit` reports the preview size.
+
+### Followed Users
+
+The users collection endpoint returns the public profiles followed by the
+authenticated user.
+
+```http
+GET /api/v1/users
+Authorization: Bearer ACCESS_JWT
+```
+
+The response has `items` with public user profiles and `count` with the number
+of returned users.
 
 ## MongoDB Collections
 

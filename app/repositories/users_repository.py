@@ -35,3 +35,25 @@ class UsersRepository:
             filters.append({"_id": ObjectId(user_id)})
 
         return await self.users_collection.find_one({"$or": filters})
+
+    async def find_by_ids(self, user_ids: list[str]) -> list[dict[str, Any]]:
+        if not user_ids:
+            return []
+
+        unique_user_ids = list(dict.fromkeys(user_ids))
+        cursor = self.users_collection.find(
+            {
+                "_id": {"$in": unique_user_ids},
+                "isActive": {"$ne": False},
+            }
+        )
+        users_by_id: dict[str, dict[str, Any]] = {}
+
+        async for document in cursor:
+            users_by_id[str(document["_id"])] = document
+
+        return [
+            users_by_id[user_id]
+            for user_id in unique_user_ids
+            if user_id in users_by_id
+        ]

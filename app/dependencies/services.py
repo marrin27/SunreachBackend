@@ -84,8 +84,12 @@ def get_feed_service(
 def get_user_service(
     feed_repository: FeedRepository = Depends(get_feed_repository),
     users_repository: UsersRepository = Depends(get_users_repository),
+    subscriptions_repository: SubscriptionsRepository = Depends(
+        get_subscriptions_repository
+    ),
 ) -> UserService:
     return UserService(
         users_repository=users_repository,
         feed_repository=feed_repository,
+        subscriptions_repository=subscriptions_repository,
     )

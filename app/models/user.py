@@ -47,3 +47,10 @@ class UserDetailResponse(BaseModel):
     recentNews: list[FeedItem]
     hasMoreNews: bool
     recentNewsLimit: int
+
+
+class UserListResponse(BaseModel):
+    """Public profiles returned by a user list endpoint."""
+
+    items: list[PublicUserProfile]
+    count: int

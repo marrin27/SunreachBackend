@@ -4,11 +4,23 @@ from fastapi import APIRouter, Depends, status
 
 from app.dependencies.auth import get_current_user_document
 from app.dependencies.services import get_user_service
-from app.models.user import UserDetailResponse
+from app.models.user import UserDetailResponse, UserListResponse
 from app.services.user_service import UserService
 
 
 router = APIRouter(prefix="/users", tags=["users"])
+
+
+@router.get(
+    "",
+    response_model=UserListResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def list_users(
+    current_user: dict = Depends(get_current_user_document),
+    user_service: UserService = Depends(get_user_service),
+) -> UserListResponse:
+    return await user_service.list_followed_users(current_user=current_user)
 
 
 @router.get(

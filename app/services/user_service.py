@@ -6,8 +6,9 @@ from fastapi import HTTPException, status
 
 from app.mappers.feed_mapper import build_feed_item
 from app.mappers.user_mapper import build_public_user_profile
-from app.models.user import UserDetailResponse
+from app.models.user import UserDetailResponse, UserListResponse
 from app.repositories.feed_repository import FeedRepository
+from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
 
 
@@ -20,9 +21,30 @@ class UserService:
         *,
         users_repository: UsersRepository,
         feed_repository: FeedRepository,
+        subscriptions_repository: SubscriptionsRepository,
     ) -> None:
         self.users_repository = users_repository
         self.feed_repository = feed_repository
+        self.subscriptions_repository = subscriptions_repository
+
+    async def list_followed_users(
+        self,
+        *,
+        current_user: dict[str, Any],
+    ) -> UserListResponse:
+        followed_user_ids = await self.subscriptions_repository.find_followed_user_ids(
+            str(current_user["_id"])
+        )
+        user_docs = await self.users_repository.find_by_ids(followed_user_ids)
+        public_users = [
+            build_public_user_profile(user_doc)
+            for user_doc in user_docs
+        ]
+
+        return UserListResponse(
+            items=public_users,
+            count=len(public_users),
+        )
 
     async def get_user(self, *, user_id: str) -> UserDetailResponse:
         user_doc = await self.users_repository.find_by_id(user_id)
