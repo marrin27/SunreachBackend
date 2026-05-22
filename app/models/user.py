@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.models.feed import FeedItem
+
 
 class ProfileStats(BaseModel):
     """Public-facing counts of user relationships and content statistics."""
@@ -36,3 +38,12 @@ class PublicUserProfile(BaseModel):
     reputation: int = 0
     highlights: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
+
+
+class UserDetailResponse(BaseModel):
+    """Public user profile with a bounded preview of recent news."""
+
+    user: PublicUserProfile
+    recentNews: list[FeedItem]
+    hasMoreNews: bool
+    recentNewsLimit: int

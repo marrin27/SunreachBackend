@@ -1,0 +1,98 @@
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import HTTPException, status
+
+from app.mappers.feed_mapper import build_feed_item
+from app.mappers.user_mapper import build_public_user_profile
+from app.models.user import UserDetailResponse
+from app.repositories.feed_repository import FeedRepository
+from app.repositories.users_repository import UsersRepository
+
+
+RECENT_NEWS_LIMIT = 10
+
+
+class UserService:
+    def __init__(
+        self,
+        *,
+        users_repository: UsersRepository,
+        feed_repository: FeedRepository,
+    ) -> None:
+        self.users_repository = users_repository
+        self.feed_repository = feed_repository
+
+    async def get_user(self, *, user_id: str) -> UserDetailResponse:
+        user_doc = await self.users_repository.find_by_id(user_id)
+
+        if user_doc is None or not user_doc.get("isActive", True):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found.",
+            )
+
+        recent_news = await self.feed_repository.find_news(
+            query=self._build_public_news_query(user_id),
+            limit=RECENT_NEWS_LIMIT + 1,
+        )
+        has_more_news = len(recent_news) > RECENT_NEWS_LIMIT
+        page_news = recent_news[:RECENT_NEWS_LIMIT]
+
+        forum_ids = self._collect_forum_ids(page_news)
+        forums_by_id = await self.feed_repository.find_forums_by_ids(forum_ids)
+
+        response_news = []
+
+        for news_doc in page_news:
+            forum_id = self._extract_forum_id(news_doc)
+
+            response_news.append(
+                build_feed_item(
+                    entity_type="news",
+                    document=news_doc,
+                    author_doc=user_doc,
+                    forum_doc=forums_by_id.get(forum_id) if forum_id else None,
+                )
+            )
+
+        return UserDetailResponse(
+            user=build_public_user_profile(user_doc),
+            recentNews=response_news,
+            hasMoreNews=has_more_news,
+            recentNewsLimit=RECENT_NEWS_LIMIT,
+        )
+
+    @staticmethod
+    def _build_public_news_query(user_id: str) -> dict[str, Any]:
+        return {
+            "author": user_id,
+            "forumOnly": {"$ne": True},
+            "scope.forumOnly": {"$ne": True},
+        }
+
+    def _collect_forum_ids(self, news_documents: list[dict[str, Any]]) -> set[str]:
+        forum_ids: set[str] = set()
+
+        for document in news_documents:
+            forum_id = self._extract_forum_id(document)
+
+            if forum_id:
+                forum_ids.add(forum_id)
+
+        return forum_ids
+
+    @staticmethod
+    def _extract_forum_id(document: dict[str, Any]) -> str | None:
+        scope = document.get("scope")
+
+        if not isinstance(scope, dict):
+            return None
+
+        forum = scope.get("forum")
+
+        if not isinstance(forum, str) or not forum:
+            return None
+
+        return forum

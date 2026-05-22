@@ -19,6 +19,7 @@ from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
 from app.services.auth_service import AuthService
 from app.services.feed_service import FeedService
+from app.services.user_service import UserService
 
 
 def get_users_repository(
@@ -78,4 +79,13 @@ def get_feed_service(
     return FeedService(
         feed_repository=feed_repository,
         subscriptions_repository=subscriptions_repository,
+    )
+    
+def get_user_service(
+    feed_repository: FeedRepository = Depends(get_feed_repository),
+    users_repository: UsersRepository = Depends(get_users_repository),
+) -> UserService:
+    return UserService(
+        users_repository=users_repository,
+        feed_repository=feed_repository,
     )

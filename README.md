@@ -157,6 +157,7 @@ POST /api/v1/auth/login
 POST /api/v1/auth/refresh
 POST /api/v1/auth/logout
 GET  /api/v1/auth/me
+GET  /api/v1/users/{user_id}
 ```
 
 ### Login
@@ -264,6 +265,20 @@ Response:
 GET /api/v1/auth/me
 Authorization: Bearer ACCESS_JWT
 ```
+
+### User Detail
+
+The user detail endpoint returns the public profile and a preview of up to 10
+recent public news documents authored by that user.
+
+```http
+GET /api/v1/users/USER_ID
+Authorization: Bearer ACCESS_JWT
+```
+
+`recentNews` uses the same feed-item shape as `/api/v1/feeds`. If the user has
+more news than the preview returns, `hasMoreNews` is `true` and
+`recentNewsLimit` reports the preview size.
 
 ## MongoDB Collections
 
