@@ -62,3 +62,9 @@ async def get_forums_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
     return db[settings.mongo_forums_collection]
+
+
+async def get_media_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_media_collection]

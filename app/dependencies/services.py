@@ -8,17 +8,21 @@ from app.dependencies.mongodb import (
     get_follows_collection,
     get_forum_memberships_collection,
     get_forums_collection,
+    get_media_collection,
     get_news_collection,
     get_opinions_collection,
     get_refresh_tokens_collection,
     get_users_collection,
 )
 from app.repositories.feed_repository import FeedRepository
+from app.repositories.media_repository import MediaRepository
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
 from app.services.auth_service import AuthService
 from app.services.feed_service import FeedService
+from app.services.media_service import MediaService
+from app.services.media_storage import MediaStorage, build_media_storage
 from app.services.user_service import UserService
 
 
@@ -32,6 +36,26 @@ def get_refresh_tokens_repository(
     refresh_tokens_collection: Any = Depends(get_refresh_tokens_collection),
 ) -> RefreshTokensRepository:
     return RefreshTokensRepository(refresh_tokens_collection)
+
+
+def get_media_repository(
+    media_collection: Any = Depends(get_media_collection),
+) -> MediaRepository:
+    return MediaRepository(media_collection)
+
+
+def get_media_storage() -> MediaStorage:
+    return build_media_storage()
+
+
+def get_media_service(
+    media_repository: MediaRepository = Depends(get_media_repository),
+    media_storage: MediaStorage = Depends(get_media_storage),
+) -> MediaService:
+    return MediaService(
+        media_repository=media_repository,
+        media_storage=media_storage,
+    )
 
 
 def get_auth_service(

@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -99,6 +100,13 @@ app.add_middleware(LoggingMiddleware)
 
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
+
+if settings.storage_driver.strip().lower() == "local":
+    app.mount(
+        settings.local_media_route,
+        StaticFiles(directory=settings.local_media_dir, check_dir=False),
+        name="simulated-media",
+    )
 
 app.include_router(api_router, prefix="/api/v1")
 

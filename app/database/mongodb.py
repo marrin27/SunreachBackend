@@ -109,6 +109,7 @@ async def create_mongodb_indexes(db: Any) -> None:
     follows_collection = db[settings.mongo_follows_collection]
     forum_memberships_collection = db[settings.mongo_forum_memberships_collection]
     forums_collection = db[settings.mongo_forums_collection]
+    media_collection = db[settings.mongo_media_collection]
 
     await news_collection.create_index(
         [
@@ -172,4 +173,20 @@ async def create_mongodb_indexes(db: Any) -> None:
         ],
         unique=True,
         name="uniq_forums_route_slug",
+    )
+
+    await media_collection.create_index(
+        [("id", ASCENDING)],
+        unique=True,
+        name="uniq_media_id",
+    )
+
+    await media_collection.create_index(
+        [("status", ASCENDING)],
+        name="idx_media_status",
+    )
+
+    await media_collection.create_index(
+        [("created_at", ASCENDING)],
+        name="idx_media_created_at",
     )
