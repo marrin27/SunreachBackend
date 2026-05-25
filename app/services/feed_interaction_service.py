@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import HTTPException, status
+
+from app.models.feed import FeedEntityType
+from app.models.feed_interaction import FeedInteractionResponse
+from app.repositories.feed_interactions_repository import FeedInteractionsRepository
+from app.repositories.feed_repository import FeedRepository
+
+
+class FeedInteractionService:
+    def __init__(
+        self,
+        *,
+        feed_repository: FeedRepository,
+        feed_interactions_repository: FeedInteractionsRepository,
+    ) -> None:
+        self.feed_repository = feed_repository
+        self.feed_interactions_repository = feed_interactions_repository
+
+    async def vote(
+        self,
+        *,
+        current_user: dict[str, Any],
+        entity_type: FeedEntityType,
+        post_id: str,
+        value: int,
+    ) -> FeedInteractionResponse:
+        await self._ensure_post_exists(
+            entity_type=entity_type,
+            post_id=post_id,
+        )
+        user_id = str(current_user["_id"])
+        interaction, previous_value = await self.feed_interactions_repository.upsert_vote(
+            post_id=post_id,
+            user_id=user_id,
+            entity_type=entity_type,
+            value=value,
+        )
+
+        if previous_value != value:
+            await self.feed_repository.apply_vote_delta(
+                entity_type=entity_type,
+                post_id=post_id,
+                previous_value=previous_value,
+                new_value=value,
+            )
+
+        return self._build_response(interaction)
+
+    async def repost(
+        self,
+        *,
+        current_user: dict[str, Any],
+        entity_type: FeedEntityType,
+        post_id: str,
+    ) -> FeedInteractionResponse:
+        await self._ensure_post_exists(
+            entity_type=entity_type,
+            post_id=post_id,
+        )
+        user_id = str(current_user["_id"])
+        interaction, became_active = (
+            await self.feed_interactions_repository.upsert_repost(
+                post_id=post_id,
+                user_id=user_id,
+                entity_type=entity_type,
+            )
+        )
+
+        if became_active:
+            await self.feed_repository.increment_reposts(
+                entity_type=entity_type,
+                post_id=post_id,
+            )
+
+        return self._build_response(interaction)
+
+    async def _ensure_post_exists(
+        self,
+        *,
+        entity_type: FeedEntityType,
+        post_id: str,
+    ) -> None:
+        document = await self.feed_repository.find_entity_by_id(
+            entity_type=entity_type,
+            post_id=post_id,
+        )
+
+        if document is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Feed item not found.",
+            )
+
+    @staticmethod
+    def _build_response(
+        interaction: dict[str, Any],
+    ) -> FeedInteractionResponse:
+        return FeedInteractionResponse(
+            postId=str(interaction["postId"]),
+            userId=str(interaction["userId"]),
+            entityType=interaction["entityType"],
+            kind=interaction["kind"],
+            value=int(interaction["value"]),
+            createdAt=interaction["createdAt"],
+            updatedAt=interaction["updatedAt"],
+        )

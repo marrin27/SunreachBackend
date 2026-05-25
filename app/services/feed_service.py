@@ -6,6 +6,7 @@ from fastapi import HTTPException, status
 
 from app.mappers.feed_mapper import build_feed_item
 from app.models.feed import FeedEntityType, FeedSource, FeedResponse
+from app.repositories.feed_interactions_repository import FeedInteractionsRepository
 from app.repositories.feed_repository import FeedRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.utils.feed_cursor import (
@@ -26,9 +27,11 @@ class FeedService:
         *,
         feed_repository: FeedRepository,
         subscriptions_repository: SubscriptionsRepository,
+        feed_interactions_repository: FeedInteractionsRepository,
     ) -> None:
         self.feed_repository = feed_repository
         self.subscriptions_repository = subscriptions_repository
+        self.feed_interactions_repository = feed_interactions_repository
 
     async def get_feed(
         self,
@@ -44,16 +47,24 @@ class FeedService:
 
         cursor_payload = self._decode_cursor(cursor)
 
+        joined_forum_ids: list[str] = []
+
         if source == "users":
-            source_ids = await self.subscriptions_repository.find_followed_user_ids(
+            followed_user_ids = await self.subscriptions_repository.find_followed_user_ids(
+                user_id
+            )
+            source_ids = followed_user_ids
+            repost_source_ids = list(dict.fromkeys([user_id, *followed_user_ids]))
+            joined_forum_ids = await self.subscriptions_repository.find_joined_forum_ids(
                 user_id
             )
         else:
             source_ids = await self.subscriptions_repository.find_joined_forum_ids(
                 user_id
             )
+            repost_source_ids = []
 
-        if not source_ids:
+        if not source_ids and not repost_source_ids:
             return FeedResponse(
                 items=[],
                 nextCursor=None,
@@ -66,7 +77,7 @@ class FeedService:
         raw_items: list[dict[str, Any]] = []
         query_limit = limit + 1
 
-        if "news" in selected_types:
+        if source_ids and "news" in selected_types:
             news_query = self._build_feed_query(
                 source=source,
                 source_ids=source_ids,
@@ -83,11 +94,12 @@ class FeedService:
                 {
                     "entityType": "news",
                     "document": document,
+                    "sortAt": str(document.get("newsedAt") or ""),
                 }
                 for document in news_documents
             )
 
-        if "opinion" in selected_types:
+        if source_ids and "opinion" in selected_types:
             opinion_query = self._build_feed_query(
                 source=source,
                 source_ids=source_ids,
@@ -104,13 +116,25 @@ class FeedService:
                 {
                     "entityType": "opinion",
                     "document": document,
+                    "sortAt": str(document.get("newsedAt") or ""),
                 }
                 for document in opinion_documents
             )
 
+        if source == "users" and repost_source_ids:
+            repost_items = await self._find_reposted_items(
+                repost_source_ids=repost_source_ids,
+                joined_forum_ids=joined_forum_ids,
+                selected_types=selected_types,
+                limit=query_limit,
+                cursor_payload=cursor_payload,
+            )
+            raw_items.extend(repost_items)
+
+        raw_items = self._deduplicate_items(raw_items)
         raw_items.sort(
             key=lambda item: (
-                str(item["document"].get("newsedAt") or ""),
+                str(item.get("sortAt") or item["document"].get("newsedAt") or ""),
                 str(item["document"].get("_id") or ""),
             ),
             reverse=True,
@@ -145,13 +169,17 @@ class FeedService:
 
         next_cursor = None
 
-        if has_more and response_items:
-            last_item = response_items[-1]
+        if has_more and page_items:
+            last_item = page_items[-1]
 
             next_cursor = encode_feed_cursor(
-                newsed_at=last_item.newsedAt,
-                entity_id=last_item.entityId,
-                entity_type=last_item.entityType,
+                newsed_at=str(
+                    last_item.get("sortAt")
+                    or last_item["document"].get("newsedAt")
+                    or ""
+                ),
+                entity_id=str(last_item["document"].get("_id") or ""),
+                entity_type=last_item["entityType"],
             )
 
         return FeedResponse(
@@ -245,6 +273,112 @@ class FeedService:
         return {
             "$and": filters,
         }
+
+    async def _find_reposted_items(
+        self,
+        *,
+        repost_source_ids: list[str],
+        joined_forum_ids: list[str],
+        selected_types: list[FeedEntityType],
+        limit: int,
+        cursor_payload: dict[str, Any] | None,
+    ) -> list[dict[str, Any]]:
+        reposts = await self.feed_interactions_repository.find_active_reposts_by_user_ids(
+            repost_source_ids,
+            limit=limit,
+            cursor_payload=cursor_payload,
+        )
+        reposts = [
+            repost
+            for repost in reposts
+            if repost.get("entityType") in selected_types
+        ]
+        news_ids = [
+            str(repost["postId"])
+            for repost in reposts
+            if repost.get("entityType") == "news"
+        ]
+        opinion_ids = [
+            str(repost["postId"])
+            for repost in reposts
+            if repost.get("entityType") == "opinion"
+        ]
+        news_by_id = await self.feed_repository.find_news_by_ids(news_ids)
+        opinions_by_id = await self.feed_repository.find_opinions_by_ids(opinion_ids)
+        items: list[dict[str, Any]] = []
+
+        for repost in reposts:
+            entity_type = repost.get("entityType")
+            post_id = str(repost.get("postId") or "")
+            document = (
+                news_by_id.get(post_id)
+                if entity_type == "news"
+                else opinions_by_id.get(post_id)
+            )
+
+            if document is None:
+                continue
+
+            if entity_type == "opinion" and document.get("status") not in VISIBLE_OPINION_STATUSES:
+                continue
+
+            if not self._is_visible_via_repost(
+                document=document,
+                joined_forum_ids=joined_forum_ids,
+            ):
+                continue
+
+            items.append(
+                {
+                    "entityType": entity_type,
+                    "document": document,
+                    "sortAt": str(repost.get("createdAt") or ""),
+                }
+            )
+
+        return items
+
+    def _deduplicate_items(
+        self,
+        items: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        deduplicated: dict[tuple[str, str], dict[str, Any]] = {}
+
+        for item in items:
+            key = (
+                str(item["entityType"]),
+                str(item["document"].get("_id") or ""),
+            )
+            existing = deduplicated.get(key)
+
+            if existing is None or str(item.get("sortAt") or "") > str(
+                existing.get("sortAt") or ""
+            ):
+                deduplicated[key] = item
+
+        return list(deduplicated.values())
+
+    def _is_visible_via_repost(
+        self,
+        *,
+        document: dict[str, Any],
+        joined_forum_ids: list[str],
+    ) -> bool:
+        is_forum_only = bool(document.get("forumOnly"))
+        scope = document.get("scope")
+        forum_id = None
+
+        if isinstance(scope, dict):
+            is_forum_only = is_forum_only or bool(scope.get("forumOnly"))
+            forum = scope.get("forum")
+
+            if isinstance(forum, str) and forum:
+                forum_id = forum
+
+        if not is_forum_only:
+            return True
+
+        return forum_id in set(joined_forum_ids)
 
     def _collect_author_ids(
         self,

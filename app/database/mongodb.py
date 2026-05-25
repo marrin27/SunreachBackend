@@ -110,6 +110,7 @@ async def create_mongodb_indexes(db: Any) -> None:
     forum_memberships_collection = db[settings.mongo_forum_memberships_collection]
     forums_collection = db[settings.mongo_forums_collection]
     media_collection = db[settings.mongo_media_collection]
+    feed_interactions_collection = db[settings.mongo_feed_interactions_collection]
 
     await news_collection.create_index(
         [
@@ -189,4 +190,33 @@ async def create_mongodb_indexes(db: Any) -> None:
     await media_collection.create_index(
         [("created_at", ASCENDING)],
         name="idx_media_created_at",
+    )
+
+    await feed_interactions_collection.create_index(
+        [
+            ("postId", ASCENDING),
+            ("userId", ASCENDING),
+            ("kind", ASCENDING),
+        ],
+        unique=True,
+        name="uniq_feed_interaction_post_user_kind",
+    )
+
+    await feed_interactions_collection.create_index(
+        [
+            ("userId", ASCENDING),
+            ("kind", ASCENDING),
+            ("value", ASCENDING),
+            ("createdAt", -1),
+        ],
+        name="idx_feed_interaction_user_kind_value_created_at",
+    )
+
+    await feed_interactions_collection.create_index(
+        [
+            ("postId", ASCENDING),
+            ("kind", ASCENDING),
+            ("value", ASCENDING),
+        ],
+        name="idx_feed_interaction_post_kind_value",
     )

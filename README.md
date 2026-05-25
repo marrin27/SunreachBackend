@@ -160,6 +160,8 @@ GET  /api/v1/auth/me
 POST /api/v1/media
 GET  /api/v1/media/{media_id}
 DELETE /api/v1/media/{media_id}
+POST /api/v1/feeds/{entity_type}/{post_id}/vote
+POST /api/v1/feeds/{entity_type}/{post_id}/repost
 GET  /api/v1/users
 GET  /api/v1/users/{user_id}
 ```
@@ -390,6 +392,41 @@ Authorization: Bearer ACCESS_JWT
 
 Deleting media removes the object from the configured storage and marks the
 metadata document as deleted.
+
+## Feed Interactions
+
+Feed interactions are stored in the `feed_interaction` collection.
+
+### Vote
+
+```http
+POST /api/v1/feeds/news/POST_ID/vote
+Authorization: Bearer ACCESS_JWT
+Content-Type: application/json
+```
+
+```json
+{
+  "value": 1
+}
+```
+
+Use `1` for like and `-1` for dislike. Repeated votes by the same user update
+the existing vote and adjust `stats.likes` / `stats.dislikes`.
+
+### Repost
+
+```http
+POST /api/v1/feeds/news/POST_ID/repost
+Authorization: Bearer ACCESS_JWT
+```
+
+Reposts are idempotent for the same user and post. They increment
+`stats.retweets` only when the repost becomes active for the first time.
+
+When requesting `GET /api/v1/feeds?source=users`, reposted posts from the
+authenticated user and followed users are eligible for the feed. Forum-only
+posts are only included if the authenticated user belongs to the post forum.
 
 ## MongoDB Collections
 

@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     )
     mongo_forums_collection: str = Field(default="forums", alias="MONGO_FORUMS_COLLECTION")
     mongo_media_collection: str = Field(default="media", alias="MONGO_MEDIA_COLLECTION")
+    mongo_feed_interactions_collection: str = Field(
+        default="feed_interaction",
+        alias="MONGO_FEED_INTERACTIONS_COLLECTION",
+    )
         
     # JWT
     jwt_secret_key: SecretStr = Field(

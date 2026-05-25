@@ -5,8 +5,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from app.dependencies.auth import get_current_user_document
-from app.dependencies.services import get_feed_service
+from app.dependencies.services import get_feed_interaction_service, get_feed_service
 from app.models.feed import FeedEntityType, FeedSource, FeedResponse
+from app.models.feed_interaction import FeedInteractionResponse, VoteRequest
+from app.services.feed_interaction_service import FeedInteractionService
 from app.services.feed_service import FeedService
 
 
@@ -44,4 +46,46 @@ async def get_feed(
         types=types,
         limit=limit,
         cursor=cursor,
+    )
+
+
+@router.post(
+    "/{entity_type}/{post_id}/vote",
+    response_model=FeedInteractionResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def vote_feed_item(
+    entity_type: FeedEntityType,
+    post_id: str,
+    payload: VoteRequest,
+    current_user: dict = Depends(get_current_user_document),
+    feed_interaction_service: FeedInteractionService = Depends(
+        get_feed_interaction_service
+    ),
+) -> FeedInteractionResponse:
+    return await feed_interaction_service.vote(
+        current_user=current_user,
+        entity_type=entity_type,
+        post_id=post_id,
+        value=payload.value,
+    )
+
+
+@router.post(
+    "/{entity_type}/{post_id}/repost",
+    response_model=FeedInteractionResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def repost_feed_item(
+    entity_type: FeedEntityType,
+    post_id: str,
+    current_user: dict = Depends(get_current_user_document),
+    feed_interaction_service: FeedInteractionService = Depends(
+        get_feed_interaction_service
+    ),
+) -> FeedInteractionResponse:
+    return await feed_interaction_service.repost(
+        current_user=current_user,
+        entity_type=entity_type,
+        post_id=post_id,
     )

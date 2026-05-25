@@ -2,6 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from bson import ObjectId
+
+from app.models.feed import FeedEntityType
+
 
 FEED_SORT = [
     ("newsedAt", -1),
@@ -53,6 +57,73 @@ class FeedRepository:
 
         return [document async for document in cursor]
 
+    async def find_entity_by_id(
+        self,
+        *,
+        entity_type: FeedEntityType,
+        post_id: str,
+    ) -> dict[str, Any] | None:
+        collection = self._get_entity_collection(entity_type)
+
+        return await collection.find_one({"$or": self._build_id_filters(post_id)})
+
+    async def find_news_by_ids(
+        self,
+        post_ids: list[str],
+    ) -> dict[str, dict[str, Any]]:
+        return await self._find_entities_by_ids(
+            collection=self.news_collection,
+            post_ids=post_ids,
+        )
+
+    async def find_opinions_by_ids(
+        self,
+        post_ids: list[str],
+    ) -> dict[str, dict[str, Any]]:
+        return await self._find_entities_by_ids(
+            collection=self.opinions_collection,
+            post_ids=post_ids,
+        )
+
+    async def apply_vote_delta(
+        self,
+        *,
+        entity_type: FeedEntityType,
+        post_id: str,
+        previous_value: int | None,
+        new_value: int,
+    ) -> None:
+        delta: dict[str, int] = {}
+
+        if previous_value == 1:
+            delta["stats.likes"] = delta.get("stats.likes", 0) - 1
+        elif previous_value == -1:
+            delta["stats.dislikes"] = delta.get("stats.dislikes", 0) - 1
+
+        if new_value == 1:
+            delta["stats.likes"] = delta.get("stats.likes", 0) + 1
+        elif new_value == -1:
+            delta["stats.dislikes"] = delta.get("stats.dislikes", 0) + 1
+
+        if not delta:
+            return
+
+        await self._get_entity_collection(entity_type).update_one(
+            {"$or": self._build_id_filters(post_id)},
+            {"$inc": delta},
+        )
+
+    async def increment_reposts(
+        self,
+        *,
+        entity_type: FeedEntityType,
+        post_id: str,
+    ) -> None:
+        await self._get_entity_collection(entity_type).update_one(
+            {"$or": self._build_id_filters(post_id)},
+            {"$inc": {"stats.retweets": 1}},
+        )
+
     async def find_users_by_ids(
         self,
         user_ids: set[str],
@@ -99,3 +170,40 @@ class FeedRepository:
             forums_by_id[str(document["_id"])] = document
 
         return forums_by_id
+
+    def _get_entity_collection(self, entity_type: FeedEntityType) -> Any:
+        if entity_type == "news":
+            return self.news_collection
+
+        return self.opinions_collection
+
+    async def _find_entities_by_ids(
+        self,
+        *,
+        collection: Any,
+        post_ids: list[str],
+    ) -> dict[str, dict[str, Any]]:
+        if not post_ids:
+            return {}
+
+        filters: list[dict[str, Any]] = []
+
+        for post_id in dict.fromkeys(post_ids):
+            filters.extend(self._build_id_filters(post_id))
+
+        cursor = collection.find({"$or": filters})
+        documents_by_id: dict[str, dict[str, Any]] = {}
+
+        async for document in cursor:
+            documents_by_id[str(document["_id"])] = document
+
+        return documents_by_id
+
+    @staticmethod
+    def _build_id_filters(post_id: str) -> list[dict[str, Any]]:
+        filters: list[dict[str, Any]] = [{"_id": post_id}]
+
+        if ObjectId.is_valid(post_id):
+            filters.append({"_id": ObjectId(post_id)})
+
+        return filters

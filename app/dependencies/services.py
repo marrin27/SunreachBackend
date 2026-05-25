@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import Depends
 
 from app.dependencies.mongodb import (
+    get_feed_interactions_collection,
     get_follows_collection,
     get_forum_memberships_collection,
     get_forums_collection,
@@ -15,12 +16,14 @@ from app.dependencies.mongodb import (
     get_users_collection,
 )
 from app.repositories.feed_repository import FeedRepository
+from app.repositories.feed_interactions_repository import FeedInteractionsRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
 from app.services.auth_service import AuthService
 from app.services.feed_service import FeedService
+from app.services.feed_interaction_service import FeedInteractionService
 from app.services.media_service import MediaService
 from app.services.media_storage import MediaStorage, build_media_storage
 from app.services.user_service import UserService
@@ -56,6 +59,12 @@ def get_media_service(
         media_repository=media_repository,
         media_storage=media_storage,
     )
+
+
+def get_feed_interactions_repository(
+    feed_interactions_collection: Any = Depends(get_feed_interactions_collection),
+) -> FeedInteractionsRepository:
+    return FeedInteractionsRepository(feed_interactions_collection)
 
 
 def get_auth_service(
@@ -94,15 +103,31 @@ def get_feed_repository(
     )
 
 
+def get_feed_interaction_service(
+    feed_repository: FeedRepository = Depends(get_feed_repository),
+    feed_interactions_repository: FeedInteractionsRepository = Depends(
+        get_feed_interactions_repository
+    ),
+) -> FeedInteractionService:
+    return FeedInteractionService(
+        feed_repository=feed_repository,
+        feed_interactions_repository=feed_interactions_repository,
+    )
+
+
 def get_feed_service(
     feed_repository: FeedRepository = Depends(get_feed_repository),
     subscriptions_repository: SubscriptionsRepository = Depends(
         get_subscriptions_repository
     ),
+    feed_interactions_repository: FeedInteractionsRepository = Depends(
+        get_feed_interactions_repository
+    ),
 ) -> FeedService:
     return FeedService(
         feed_repository=feed_repository,
         subscriptions_repository=subscriptions_repository,
+        feed_interactions_repository=feed_interactions_repository,
     )
     
 def get_user_service(
