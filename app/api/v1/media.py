@@ -1,3 +1,5 @@
+"""Media upload, lookup, and deletion endpoints."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, Response, UploadFile, status
@@ -21,6 +23,7 @@ async def upload_media(
     current_user: dict = Depends(get_current_user_document),
     media_service: MediaService = Depends(get_media_service),
 ) -> MediaResponse:
+    """Upload one media file and return its metadata plus public URL."""
     return await media_service.upload_file(
         file=file,
         current_user=current_user,
@@ -37,6 +40,7 @@ async def get_media(
     _: dict = Depends(get_current_user_document),
     media_service: MediaService = Depends(get_media_service),
 ) -> MediaResponse:
+    """Return media metadata and a frontend-usable URL."""
     return await media_service.get_media(media_id)
 
 
@@ -49,6 +53,7 @@ async def delete_media(
     current_user: dict = Depends(get_current_user_document),
     media_service: MediaService = Depends(get_media_service),
 ) -> Response:
+    """Delete a media object and its stored metadata."""
     await media_service.delete_media(
         media_id=media_id,
         current_user=current_user,

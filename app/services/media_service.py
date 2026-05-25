@@ -19,6 +19,7 @@ from app.services.media_storage import MediaStorage
 settings = get_settings()
 
 
+# Maps accepted MIME types to their logical storage directory and fallback suffix.
 ALLOWED_MEDIA_TYPES = {
     "image/jpeg": ("images", ".jpg"),
     "image/jpg": ("images", ".jpg"),
@@ -36,6 +37,8 @@ ALLOWED_MEDIA_TYPES = {
 
 
 class MediaService:
+    """Coordinate media validation, storage, and metadata persistence."""
+
     def __init__(
         self,
         *,
@@ -51,6 +54,7 @@ class MediaService:
         file: UploadFile,
         current_user: dict[str, Any],
     ) -> MediaResponse:
+        """Validate and store an uploaded media file."""
         content_type = self._validate_content_type(file.content_type)
         original_filename = self._get_original_filename(file)
         media_id = uuid4().hex
@@ -93,6 +97,7 @@ class MediaService:
             try:
                 await self.media_storage.delete_file(object_key)
             except Exception:
+                # The original upload error is more useful than cleanup failures.
                 pass
             raise
         finally:
@@ -100,6 +105,7 @@ class MediaService:
                 os.remove(temporary_path)
 
     async def get_media(self, media_id: str) -> MediaResponse:
+        """Return ready media metadata plus a URL resolved by the storage adapter."""
         document = await self._get_ready_media_document(media_id)
 
         return await self._build_response(document)
@@ -110,6 +116,7 @@ class MediaService:
         media_id: str,
         current_user: dict[str, Any],
     ) -> None:
+        """Delete a media file owned by the authenticated user."""
         document = await self._get_ready_media_document(media_id)
 
         if document.get("created_by") != str(current_user["_id"]):
@@ -122,6 +129,7 @@ class MediaService:
         await self.media_repository.mark_deleted(media_id)
 
     def _validate_content_type(self, content_type: str | None) -> str:
+        """Reject uploads outside the supported media MIME types."""
         if content_type not in ALLOWED_MEDIA_TYPES:
             raise HTTPException(
                 status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
@@ -132,6 +140,7 @@ class MediaService:
 
     @staticmethod
     def _get_original_filename(file: UploadFile) -> str:
+        """Return a safe basename for the uploaded filename."""
         filename = Path(file.filename or "media").name.strip()
 
         return filename or "media"
@@ -144,6 +153,7 @@ class MediaService:
         content_type: str,
         created_at: datetime,
     ) -> str:
+        """Build the storage key without leaking local filesystem paths."""
         media_dir, default_extension = ALLOWED_MEDIA_TYPES[content_type]
         extension = Path(original_filename).suffix.lower() or default_extension
 
@@ -158,6 +168,7 @@ class MediaService:
         self,
         file: UploadFile,
     ) -> tuple[str, int, str]:
+        """Stream the upload to a temporary file while hashing and enforcing size."""
         fd, temporary_path = tempfile.mkstemp(prefix="media-upload-", suffix=".tmp")
         size_bytes = 0
         sha256 = hashlib.sha256()
@@ -190,6 +201,7 @@ class MediaService:
         return temporary_path, size_bytes, sha256.hexdigest()
 
     async def _get_ready_media_document(self, media_id: str) -> dict[str, Any]:
+        """Load media metadata that is still available to clients."""
         document = await self.media_repository.find_by_id(media_id)
 
         if document is None or document.get("status") != "ready":
@@ -201,6 +213,7 @@ class MediaService:
         return document
 
     async def _build_response(self, document: dict[str, Any]) -> MediaResponse:
+        """Convert stored metadata into the public API response."""
         return MediaResponse(
             id=str(document["id"]),
             original_filename=str(document["original_filename"]),

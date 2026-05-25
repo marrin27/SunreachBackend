@@ -1,3 +1,5 @@
+"""Authentication and session endpoints."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, status
@@ -27,6 +29,7 @@ async def login(
     payload: LoginRequest,
     auth_service: AuthService = Depends(get_auth_service),
 ) -> LoginResponse:
+    """Authenticate a user and issue a fresh token pair."""
     return await auth_service.login(payload)
 
 
@@ -39,6 +42,7 @@ async def refresh_token(
     payload: RefreshTokenRequest,
     auth_service: AuthService = Depends(get_auth_service),
 ) -> RefreshTokenResponse:
+    """Rotate a valid refresh token and return a new token pair."""
     return await auth_service.refresh(payload)
 
 
@@ -51,6 +55,7 @@ async def logout(
     payload: RefreshTokenRequest,
     auth_service: AuthService = Depends(get_auth_service),
 ) -> LogoutResponse:
+    """Revoke the provided refresh token."""
     return await auth_service.logout(payload)
 
 
@@ -62,4 +67,5 @@ async def logout(
 async def get_me(
     current_user: PublicUserProfile = Depends(get_current_public_user),
 ) -> PublicUserProfile:
+    """Return the public profile for the authenticated user."""
     return current_user

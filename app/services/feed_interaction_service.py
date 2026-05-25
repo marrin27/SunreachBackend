@@ -11,6 +11,8 @@ from app.repositories.feed_repository import FeedRepository
 
 
 class FeedInteractionService:
+    """Business rules for user interactions with feed entities."""
+
     def __init__(
         self,
         *,
@@ -28,6 +30,7 @@ class FeedInteractionService:
         post_id: str,
         value: int,
     ) -> FeedInteractionResponse:
+        """Register a like or dislike and keep entity counters in sync."""
         await self._ensure_post_exists(
             entity_type=entity_type,
             post_id=post_id,
@@ -57,6 +60,7 @@ class FeedInteractionService:
         entity_type: FeedEntityType,
         post_id: str,
     ) -> FeedInteractionResponse:
+        """Register an idempotent repost and update counters when needed."""
         await self._ensure_post_exists(
             entity_type=entity_type,
             post_id=post_id,
@@ -84,6 +88,7 @@ class FeedInteractionService:
         entity_type: FeedEntityType,
         post_id: str,
     ) -> None:
+        """Fail fast before writing interactions for missing feed items."""
         document = await self.feed_repository.find_entity_by_id(
             entity_type=entity_type,
             post_id=post_id,
@@ -99,6 +104,7 @@ class FeedInteractionService:
     def _build_response(
         interaction: dict[str, Any],
     ) -> FeedInteractionResponse:
+        """Return the persisted interaction state to keep clients synchronized."""
         return FeedInteractionResponse(
             postId=str(interaction["postId"]),
             userId=str(interaction["userId"]),

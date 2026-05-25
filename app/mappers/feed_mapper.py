@@ -14,6 +14,7 @@ from app.models.feed import (
 
 
 def _to_jsonable(value: Any) -> Any:
+    """Convert MongoDB/Python-native values into JSON-safe values."""
     if isinstance(value, ObjectId):
         return str(value)
 
@@ -44,8 +45,8 @@ def _build_author_summary(
     return FeedAuthorSummary.model_validate(
         {
             "_id": str(author_doc.get("_id")),
-            "displayName": str(author_doc.get("displayName") or "Usuario"),
-            "handle": str(author_doc.get("handle") or "@usuario"),
+            "displayName": str(author_doc.get("displayName") or "User"),
+            "handle": str(author_doc.get("handle") or "@user"),
             "initials": str(author_doc.get("initials") or "U"),
             "avatarUrl": author_doc.get("avatarUrl"),
             "avatarColor": str(author_doc.get("avatarColor") or "#64748b"),
@@ -63,7 +64,7 @@ def _build_forum_summary(
     return FeedForumSummary.model_validate(
         {
             "_id": str(forum_doc.get("_id")),
-            "title": str(forum_doc.get("title") or "Foro"),
+            "title": str(forum_doc.get("title") or "Forum"),
             "routeSlug": str(forum_doc.get("routeSlug") or forum_doc.get("_id")),
             "bannerUrl": forum_doc.get("bannerUrl"),
             "bannerAlt": forum_doc.get("bannerAlt"),
@@ -78,6 +79,7 @@ def build_feed_item(
     author_doc: dict[str, Any] | None,
     forum_doc: dict[str, Any] | None,
 ) -> FeedItem:
+    """Build the public feed item envelope returned by feed endpoints."""
     jsonable_document = _to_jsonable(document)
 
     return FeedItem(

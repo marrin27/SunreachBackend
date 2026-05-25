@@ -1,6 +1,6 @@
-from __future__ import annotations
-
 """Application entrypoint for the News Social API backend."""
+
+from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from typing import Any
@@ -55,10 +55,10 @@ def _as_bool(value: Any, default: bool = False) -> bool:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Initialize and tear down external application resources."""
     await connect_mongodb(app)
 
-    # Si Firebase sigue siendo necesario en este backend, déjalo aquí.
-    # Si este proyecto ya no usa Firebase, elimina esta línea.
+    # Firebase is optional and only initialized when explicitly enabled.
     if settings.firebase_enabled:
         init_firebase()
 

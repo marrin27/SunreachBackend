@@ -22,6 +22,8 @@ VISIBLE_OPINION_STATUSES = ["published", "active", "open"]
 
 
 class FeedService:
+    """Build personalized feed responses from subscriptions and reposts."""
+
     def __init__(
         self,
         *,
@@ -42,6 +44,7 @@ class FeedService:
         limit: int,
         cursor: str | None,
     ) -> FeedResponse:
+        """Return a feed page for followed users or joined forums."""
         user_id = str(current_user["_id"])
         selected_types = self._normalize_types(types)
 
@@ -50,6 +53,8 @@ class FeedService:
         joined_forum_ids: list[str] = []
 
         if source == "users":
+            # User feeds include direct posts from followed users plus reposts
+            # made by the viewer or by followed users.
             followed_user_ids = await self.subscriptions_repository.find_followed_user_ids(
                 user_id
             )
@@ -59,6 +64,8 @@ class FeedService:
                 user_id
             )
         else:
+            # Forum feeds are based on forum membership only. Reposts do not
+            # expand forum visibility.
             source_ids = await self.subscriptions_repository.find_joined_forum_ids(
                 user_id
             )
@@ -122,6 +129,8 @@ class FeedService:
             )
 
         if source == "users" and repost_source_ids:
+            # Reposts are feed events ordered by repost time, but they render
+            # the original feed entity so clients keep one rendering contract.
             repost_items = await self._find_reposted_items(
                 repost_source_ids=repost_source_ids,
                 joined_forum_ids=joined_forum_ids,
@@ -195,6 +204,7 @@ class FeedService:
         self,
         types: list[FeedEntityType] | None,
     ) -> list[FeedEntityType]:
+        """Normalize repeated query parameters while preserving order."""
         if not types:
             return DEFAULT_TYPES
 
@@ -210,6 +220,7 @@ class FeedService:
         self,
         cursor: str | None,
     ) -> dict[str, Any] | None:
+        """Decode and validate an opaque feed pagination cursor."""
         if cursor is None:
             return None
 
@@ -218,7 +229,7 @@ class FeedService:
         except InvalidFeedCursorError:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cursor inválido.",
+                detail="Invalid cursor.",
             )
 
     def _build_feed_query(
@@ -229,6 +240,7 @@ class FeedService:
         entity_type: FeedEntityType,
         cursor_payload: dict[str, Any] | None,
     ) -> dict[str, Any]:
+        """Build the MongoDB visibility query for direct feed entities."""
         if source == "users":
             base_query: dict[str, Any] = {
                 "author": {"$in": source_ids},
@@ -283,6 +295,7 @@ class FeedService:
         limit: int,
         cursor_payload: dict[str, Any] | None,
     ) -> list[dict[str, Any]]:
+        """Load reposted entities and enforce visibility on the original post."""
         reposts = await self.feed_interactions_repository.find_active_reposts_by_user_ids(
             repost_source_ids,
             limit=limit,
@@ -319,7 +332,10 @@ class FeedService:
             if document is None:
                 continue
 
-            if entity_type == "opinion" and document.get("status") not in VISIBLE_OPINION_STATUSES:
+            if (
+                entity_type == "opinion"
+                and document.get("status") not in VISIBLE_OPINION_STATUSES
+            ):
                 continue
 
             if not self._is_visible_via_repost(
@@ -342,6 +358,7 @@ class FeedService:
         self,
         items: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
+        """Keep only the newest event for each entity in one feed page."""
         deduplicated: dict[tuple[str, str], dict[str, Any]] = {}
 
         for item in items:
@@ -364,6 +381,7 @@ class FeedService:
         document: dict[str, Any],
         joined_forum_ids: list[str],
     ) -> bool:
+        """Prevent reposts from leaking forum-only content outside the forum."""
         is_forum_only = bool(document.get("forumOnly"))
         scope = document.get("scope")
         forum_id = None
@@ -384,6 +402,7 @@ class FeedService:
         self,
         items: list[dict[str, Any]],
     ) -> set[str]:
+        """Collect author ids needed to hydrate feed item summaries."""
         author_ids: set[str] = set()
 
         for item in items:
@@ -398,6 +417,7 @@ class FeedService:
         self,
         items: list[dict[str, Any]],
     ) -> set[str]:
+        """Collect forum ids needed to hydrate feed item summaries."""
         forum_ids: set[str] = set()
 
         for item in items:
@@ -412,6 +432,7 @@ class FeedService:
         self,
         document: dict[str, Any],
     ) -> str | None:
+        """Extract a forum id from the document scope if one exists."""
         scope = document.get("scope")
 
         if not isinstance(scope, dict):

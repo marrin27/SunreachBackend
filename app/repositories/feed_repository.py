@@ -14,6 +14,8 @@ FEED_SORT = [
 
 
 class FeedRepository:
+    """Data access for feed entities and their public presentation lookups."""
+
     def __init__(
         self,
         *,
@@ -63,6 +65,7 @@ class FeedRepository:
         entity_type: FeedEntityType,
         post_id: str,
     ) -> dict[str, Any] | None:
+        """Find a news or opinion document by its public id."""
         collection = self._get_entity_collection(entity_type)
 
         return await collection.find_one({"$or": self._build_id_filters(post_id)})
@@ -93,6 +96,7 @@ class FeedRepository:
         previous_value: int | None,
         new_value: int,
     ) -> None:
+        """Apply the counter difference caused by a new or changed vote."""
         delta: dict[str, int] = {}
 
         if previous_value == 1:
@@ -119,6 +123,7 @@ class FeedRepository:
         entity_type: FeedEntityType,
         post_id: str,
     ) -> None:
+        """Increment the public repost counter for a feed entity."""
         await self._get_entity_collection(entity_type).update_one(
             {"$or": self._build_id_filters(post_id)},
             {"$inc": {"stats.retweets": 1}},
@@ -128,6 +133,11 @@ class FeedRepository:
         self,
         user_ids: set[str],
     ) -> dict[str, dict[str, Any]]:
+        """Load public author summaries for feed items.
+
+        Feed documents store only author ids. This lookup hydrates responses
+        with display data while explicitly excluding private account fields.
+        """
         if not user_ids:
             return {}
 
@@ -155,6 +165,7 @@ class FeedRepository:
         self,
         forum_ids: set[str],
     ) -> dict[str, dict[str, Any]]:
+        """Load forum summaries for feed items scoped to forums."""
         if not forum_ids:
             return {}
 
@@ -183,6 +194,7 @@ class FeedRepository:
         collection: Any,
         post_ids: list[str],
     ) -> dict[str, dict[str, Any]]:
+        """Batch-load feed entities preserving lookup by string id."""
         if not post_ids:
             return {}
 
@@ -201,6 +213,7 @@ class FeedRepository:
 
     @staticmethod
     def _build_id_filters(post_id: str) -> list[dict[str, Any]]:
+        """Support collections where _id may be stored as string or ObjectId."""
         filters: list[dict[str, Any]] = [{"_id": post_id}]
 
         if ObjectId.is_valid(post_id):

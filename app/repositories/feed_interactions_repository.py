@@ -10,6 +10,8 @@ InteractionKind = Literal["vote", "repost"]
 
 
 class FeedInteractionsRepository:
+    """Persistence operations for votes and reposts."""
+
     def __init__(self, feed_interactions_collection: Any) -> None:
         self.feed_interactions_collection = feed_interactions_collection
 
@@ -21,6 +23,7 @@ class FeedInteractionsRepository:
         entity_type: FeedEntityType,
         value: int,
     ) -> tuple[dict[str, Any], int | None]:
+        """Create or replace a user's vote and return the previous vote value."""
         existing = await self.find_interaction(
             post_id=post_id,
             user_id=user_id,
@@ -73,6 +76,11 @@ class FeedInteractionsRepository:
         user_id: str,
         entity_type: FeedEntityType,
     ) -> tuple[dict[str, Any], bool]:
+        """Create or reactivate a repost.
+
+        The boolean return value tells the service whether public repost
+        counters should be incremented.
+        """
         existing = await self.find_interaction(
             post_id=post_id,
             user_id=user_id,
@@ -125,6 +133,7 @@ class FeedInteractionsRepository:
         user_id: str,
         kind: InteractionKind,
     ) -> dict[str, Any] | None:
+        """Find one interaction for a user/post/kind tuple."""
         return await self.feed_interactions_collection.find_one(
             {
                 "postId": post_id,
@@ -140,6 +149,7 @@ class FeedInteractionsRepository:
         limit: int,
         cursor_payload: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
+        """Find active reposts made by users relevant to a feed request."""
         if not user_ids:
             return []
 
@@ -174,6 +184,7 @@ class FeedInteractionsRepository:
 
     @staticmethod
     def _parse_cursor_datetime(value: str) -> datetime | None:
+        """Parse feed cursors that may contain ISO datetimes from reposts."""
         try:
             return datetime.fromisoformat(value.replace("Z", "+00:00"))
         except ValueError:

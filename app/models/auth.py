@@ -1,11 +1,11 @@
-from __future__ import annotations
-
 """Authentication request and response models."""
+
+from __future__ import annotations
 
 from typing import Literal
 
+from email_validator import EmailNotValidError, validate_email
 from pydantic import BaseModel, Field, field_validator
-from email_validator import validate_email, EmailNotValidError
 
 from app.models.user import PublicUserProfile
 
@@ -16,24 +16,21 @@ class LoginRequest(BaseModel):
         min_length=3,
         max_length=150,
         description="Email address, handle without @, or handle with @.",
-        examples=["@BilbaoVigilante", "usuario@email.com", "BilbaoVigilante"],
+        examples=["@BilbaoVigilante", "user@email.com", "BilbaoVigilante"],
     )
-    
+
     @field_validator("identifier")
     @classmethod
-    def validar_identificador(cls, v: str) -> str:
-        # 1. Si contiene un '@' pero NO al principio, asumimos que intenta ser un Email
-        if "@" in v and not v.startswith("@"):
+    def validate_identifier(cls, value: str) -> str:
+        """Normalize login identifiers while preserving handle input."""
+        if "@" in value and not value.startswith("@"):
             try:
-                # Valida formato, longitudes máximas/mínimas y normaliza el email
-                email_valido = validate_email(v, check_deliverability=False)
-                return email_valido.email
-            except EmailNotValidError as e:
-                raise ValueError(f"Email inválido: {str(e)}")
-        
-        # 2. Si empieza por '@' o no tiene '@', es un handle. 
-        # Aquí puedes añadir un regex para handles si quieres restringir caracteres (ej: solo letras/números)
-        return v
+                valid_email = validate_email(value, check_deliverability=False)
+                return valid_email.email
+            except EmailNotValidError as exc:
+                raise ValueError(f"Invalid email: {str(exc)}")
+
+        return value
 
     password: str = Field(
         ...,
@@ -42,11 +39,12 @@ class LoginRequest(BaseModel):
         description="User password.",
     )
 
+
 class RefreshTokenRequest(BaseModel):
     refreshToken: str = Field(
         ...,
         min_length=20,
-        description="Refresh token recibido durante el login o en una renovación anterior.",
+        description="Refresh token received during login or a previous refresh.",
     )
 
 
@@ -54,7 +52,7 @@ class LogoutRequest(BaseModel):
     refreshToken: str = Field(
         ...,
         min_length=20,
-        description="Refresh token que se desea revocar.",
+        description="Refresh token to revoke.",
     )
 
 

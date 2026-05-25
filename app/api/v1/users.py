@@ -1,3 +1,5 @@
+"""User profile and followed-user endpoints."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, status
@@ -20,6 +22,7 @@ async def list_users(
     current_user: dict = Depends(get_current_user_document),
     user_service: UserService = Depends(get_user_service),
 ) -> UserListResponse:
+    """Return users followed by the authenticated user."""
     return await user_service.list_followed_users(current_user=current_user)
 
 
@@ -33,4 +36,5 @@ async def get_user(
     _: dict = Depends(get_current_user_document),
     user_service: UserService = Depends(get_user_service),
 ) -> UserDetailResponse:
+    """Return a public user profile with its latest published news."""
     return await user_service.get_user(user_id=user_id)

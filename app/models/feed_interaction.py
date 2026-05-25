@@ -12,10 +12,14 @@ VoteValue = Literal[-1, 1]
 
 
 class VoteRequest(BaseModel):
+    """Request body for like/dislike interactions."""
+
     value: VoteValue = Field(description="1 for like, -1 for dislike.")
 
 
 class FeedInteractionResponse(BaseModel):
+    """Persisted interaction state returned after a write operation."""
+
     postId: str
     userId: str
     entityType: FeedEntityType
