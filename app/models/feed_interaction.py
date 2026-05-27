@@ -20,7 +20,7 @@ class VoteRequest(BaseModel):
 class FeedInteractionResponse(BaseModel):
     """Persisted interaction state returned after a write operation."""
 
-    postId: str
+    feedId: str
     userId: str
     entityType: FeedEntityType
     kind: Literal["vote", "repost"]

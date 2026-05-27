@@ -1,16 +1,16 @@
+"""Persistence operations for feed votes and reposts."""
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any, Literal
-
-from app.models.feed import FeedEntityType
 
 
 InteractionKind = Literal["vote", "repost"]
 
 
 class FeedInteractionsRepository:
-    """Persistence operations for votes and reposts."""
+    """Store one vote and one repost per user/feed pair in feed_interactions."""
 
     def __init__(self, feed_interactions_collection: Any) -> None:
         self.feed_interactions_collection = feed_interactions_collection
@@ -18,14 +18,13 @@ class FeedInteractionsRepository:
     async def upsert_vote(
         self,
         *,
-        post_id: str,
+        feed_id: str,
         user_id: str,
-        entity_type: FeedEntityType,
         value: int,
     ) -> tuple[dict[str, Any], int | None]:
-        """Create or replace a user's vote and return the previous vote value."""
+        """Create or replace a user's vote and return the previous value."""
         existing = await self.find_interaction(
-            post_id=post_id,
+            feed_id=feed_id,
             user_id=user_id,
             kind="vote",
         )
@@ -33,9 +32,8 @@ class FeedInteractionsRepository:
 
         if existing is None:
             document = {
-                "postId": post_id,
+                "feedId": feed_id,
                 "userId": user_id,
-                "entityType": entity_type,
                 "kind": "vote",
                 "value": value,
                 "createdAt": now,
@@ -50,39 +48,60 @@ class FeedInteractionsRepository:
 
         await self.feed_interactions_collection.update_one(
             {
-                "postId": post_id,
+                "feedId": feed_id,
                 "userId": user_id,
                 "kind": "vote",
             },
             {
                 "$set": {
-                    "entityType": entity_type,
                     "value": value,
                     "updatedAt": now,
                 }
             },
         )
 
-        existing["entityType"] = entity_type
         existing["value"] = value
         existing["updatedAt"] = now
 
         return existing, previous_value if previous_value in {-1, 1} else None
 
+    async def delete_vote(
+        self,
+        *,
+        feed_id: str,
+        user_id: str,
+    ) -> int | None:
+        """Delete a user's vote and return the removed value, if any."""
+        existing = await self.find_interaction(
+            feed_id=feed_id,
+            user_id=user_id,
+            kind="vote",
+        )
+
+        if existing is None:
+            return None
+
+        await self.feed_interactions_collection.delete_one(
+            {
+                "feedId": feed_id,
+                "userId": user_id,
+                "kind": "vote",
+            }
+        )
+
+        value = existing.get("value")
+
+        return value if value in {-1, 1} else None
+
     async def upsert_repost(
         self,
         *,
-        post_id: str,
+        feed_id: str,
         user_id: str,
-        entity_type: FeedEntityType,
     ) -> tuple[dict[str, Any], bool]:
-        """Create or reactivate a repost.
-
-        The boolean return value tells the service whether public repost
-        counters should be incremented.
-        """
+        """Create or reactivate a repost."""
         existing = await self.find_interaction(
-            post_id=post_id,
+            feed_id=feed_id,
             user_id=user_id,
             kind="repost",
         )
@@ -90,9 +109,8 @@ class FeedInteractionsRepository:
 
         if existing is None:
             document = {
-                "postId": post_id,
+                "feedId": feed_id,
                 "userId": user_id,
-                "entityType": entity_type,
                 "kind": "repost",
                 "value": 1,
                 "createdAt": now,
@@ -107,20 +125,18 @@ class FeedInteractionsRepository:
 
         await self.feed_interactions_collection.update_one(
             {
-                "postId": post_id,
+                "feedId": feed_id,
                 "userId": user_id,
                 "kind": "repost",
             },
             {
                 "$set": {
-                    "entityType": entity_type,
                     "value": 1,
                     "updatedAt": now,
                 }
             },
         )
 
-        existing["entityType"] = entity_type
         existing["value"] = 1
         existing["updatedAt"] = now
 
@@ -129,14 +145,14 @@ class FeedInteractionsRepository:
     async def find_interaction(
         self,
         *,
-        post_id: str,
+        feed_id: str,
         user_id: str,
         kind: InteractionKind,
     ) -> dict[str, Any] | None:
-        """Find one interaction for a user/post/kind tuple."""
+        """Find one interaction for a user/feed/kind tuple."""
         return await self.feed_interactions_collection.find_one(
             {
-                "postId": post_id,
+                "feedId": feed_id,
                 "userId": user_id,
                 "kind": kind,
             }
@@ -160,8 +176,8 @@ class FeedInteractionsRepository:
         }
 
         if cursor_payload is not None:
-            created_at = self._parse_cursor_datetime(cursor_payload["newsedAt"])
-            post_id = cursor_payload["_id"]
+            created_at = self._parse_cursor_datetime(cursor_payload["publishedAt"])
+            feed_id = cursor_payload["_id"]
 
             if created_at is not None:
                 query["$or"] = [
@@ -170,13 +186,13 @@ class FeedInteractionsRepository:
                     },
                     {
                         "createdAt": created_at,
-                        "postId": {"$lt": post_id},
+                        "feedId": {"$lt": feed_id},
                     },
                 ]
 
         cursor = (
             self.feed_interactions_collection.find(query)
-            .sort([("createdAt", -1), ("postId", -1)])
+            .sort([("createdAt", -1), ("feedId", -1)])
             .limit(limit)
         )
 

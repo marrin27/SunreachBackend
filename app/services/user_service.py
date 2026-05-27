@@ -55,8 +55,9 @@ class UserService:
                 detail="User not found.",
             )
 
-        recent_news = await self.feed_repository.find_news(
-            query=self._build_public_news_query(user_id),
+        user_document_id = str(user_doc["_id"])
+        recent_news = await self.feed_repository.find_feeds(
+            query=self._build_public_news_query(user_document_id),
             limit=RECENT_NEWS_LIMIT + 1,
         )
         has_more_news = len(recent_news) > RECENT_NEWS_LIMIT
@@ -89,9 +90,10 @@ class UserService:
     @staticmethod
     def _build_public_news_query(user_id: str) -> dict[str, Any]:
         return {
-            "author": user_id,
-            "forumOnly": {"$ne": True},
-            "scope.forumOnly": {"$ne": True},
+            "authorId": user_id,
+            "type": "news",
+            "visibility.scope": "global",
+            "status": "published",
         }
 
     def _collect_forum_ids(self, news_documents: list[dict[str, Any]]) -> set[str]:
@@ -107,12 +109,12 @@ class UserService:
 
     @staticmethod
     def _extract_forum_id(document: dict[str, Any]) -> str | None:
-        scope = document.get("scope")
+        container = document.get("container")
 
-        if not isinstance(scope, dict):
+        if not isinstance(container, dict) or container.get("type") != "forum":
             return None
 
-        forum = scope.get("forum")
+        forum = container.get("id")
 
         if not isinstance(forum, str) or not forum:
             return None

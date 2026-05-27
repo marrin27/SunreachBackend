@@ -66,3 +66,39 @@ class SubscriptionsRepository:
                 forum_ids.append(forum)
 
         return forum_ids
+
+    async def is_following(
+        self,
+        *,
+        follower_id: str,
+        following_id: str,
+    ) -> bool:
+        """Return whether one user actively follows another user."""
+        document = await self.follows_collection.find_one(
+            {
+                "follower": follower_id,
+                "following": following_id,
+                "status": {"$in": ACTIVE_FOLLOW_STATUSES},
+            },
+            {"_id": 1},
+        )
+
+        return document is not None
+
+    async def is_forum_member(
+        self,
+        *,
+        user_id: str,
+        forum_id: str,
+    ) -> bool:
+        """Return whether a user is an active member of a forum."""
+        document = await self.forum_memberships_collection.find_one(
+            {
+                "profile": user_id,
+                "forum": forum_id,
+                "status": {"$in": ACTIVE_MEMBERSHIP_STATUSES},
+            },
+            {"_id": 1},
+        )
+
+        return document is not None

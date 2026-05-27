@@ -8,12 +8,11 @@ from fastapi import Depends
 
 from app.dependencies.mongodb import (
     get_feed_interactions_collection,
+    get_feeds_collection,
     get_follows_collection,
     get_forum_memberships_collection,
     get_forums_collection,
     get_media_collection,
-    get_news_collection,
-    get_opinions_collection,
     get_refresh_tokens_collection,
     get_users_collection,
 )
@@ -100,15 +99,13 @@ def get_subscriptions_repository(
 
 
 def get_feed_repository(
-    news_collection: Any = Depends(get_news_collection),
-    opinions_collection: Any = Depends(get_opinions_collection),
+    feeds_collection: Any = Depends(get_feeds_collection),
     users_collection: Any = Depends(get_users_collection),
     forums_collection: Any = Depends(get_forums_collection),
 ) -> FeedRepository:
     """Build the feed repository with its source collections."""
     return FeedRepository(
-        news_collection=news_collection,
-        opinions_collection=opinions_collection,
+        feeds_collection=feeds_collection,
         users_collection=users_collection,
         forums_collection=forums_collection,
     )
@@ -116,6 +113,9 @@ def get_feed_repository(
 
 def get_feed_interaction_service(
     feed_repository: FeedRepository = Depends(get_feed_repository),
+    subscriptions_repository: SubscriptionsRepository = Depends(
+        get_subscriptions_repository
+    ),
     feed_interactions_repository: FeedInteractionsRepository = Depends(
         get_feed_interactions_repository
     ),
@@ -123,6 +123,7 @@ def get_feed_interaction_service(
     """Build the feed-interaction service."""
     return FeedInteractionService(
         feed_repository=feed_repository,
+        subscriptions_repository=subscriptions_repository,
         feed_interactions_repository=feed_interactions_repository,
     )
 

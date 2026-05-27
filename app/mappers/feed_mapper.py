@@ -85,7 +85,8 @@ def build_feed_item(
     return FeedItem(
         entityType=entity_type,
         entityId=str(jsonable_document["_id"]),
-        newsedAt=str(jsonable_document.get("newsedAt") or ""),
+        publicId=str(jsonable_document.get("publicId") or ""),
+        publishedAt=str(jsonable_document.get("publishedAt") or ""),
         entity=jsonable_document,
         author=_build_author_summary(author_doc),
         forum=_build_forum_summary(forum_doc),
