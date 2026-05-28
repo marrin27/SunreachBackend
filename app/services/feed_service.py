@@ -147,6 +147,7 @@ class FeedService:
             followed_user_ids=followed_user_ids,
             joined_forum_ids=joined_forum_ids,
             selected_types=selected_types,
+            source=source,
             limit=limit + 1,
             cursor_payload=cursor_payload,
         )
@@ -408,9 +409,13 @@ class FeedService:
         followed_user_ids: list[str],
         joined_forum_ids: list[str],
         selected_types: list[FeedEntityType],
+        source: FeedSource,
         limit: int,
         cursor_payload: dict[str, Any] | None,
     ) -> list[dict[str, Any]]:
+        if source == "forums":
+            return []
+
         reposts = await self.feed_interactions_repository.find_active_reposts_by_user_ids(
             [current_user_id, *followed_user_ids],
             limit=limit,
@@ -431,6 +436,7 @@ class FeedService:
                 current_user_id=current_user_id,
                 followed_user_ids=followed_user_ids,
                 joined_forum_ids=joined_forum_ids,
+                source=source,
             ):
                 continue
 
@@ -450,11 +456,31 @@ class FeedService:
     ) -> dict[str, Any]:
         visibility_filters: list[dict[str, Any]] = []
 
-        if "news" in selected_types:
+        if "news" in selected_types and source == "global":
             visibility_filters.append(
                 {
                     "type": "news",
                     "visibility.scope": "global",
+                }
+            )
+
+        if "news" in selected_types and source == "users":
+            visibility_filters.append(
+                {
+                    "type": "news",
+                    "visibility.scope": "global",
+                    "container.type": "user",
+                    "container.id": {"$in": [current_user_id, *followed_user_ids]},
+                }
+            )
+
+        if "news" in selected_types and source == "forums":
+            visibility_filters.append(
+                {
+                    "type": "news",
+                    "visibility.scope": "global",
+                    "container.type": "forum",
+                    "container.id": {"$in": joined_forum_ids},
                 }
             )
 
@@ -464,13 +490,14 @@ class FeedService:
                     {
                         "type": "opinion",
                         "visibility.scope": "followers",
+                        "container.type": "user",
                         "$or": [
                             {"authorId": current_user_id},
                             {"authorId": {"$in": followed_user_ids}},
                         ],
                     }
                 )
-            if source in {"global", "forums"}:
+            if source == "global":
                 visibility_filters.append(
                     {
                         "type": "opinion",
@@ -479,6 +506,15 @@ class FeedService:
                             {"authorId": current_user_id},
                             {"container.id": {"$in": joined_forum_ids}},
                         ],
+                    }
+                )
+            if source == "forums":
+                visibility_filters.append(
+                    {
+                        "type": "opinion",
+                        "visibility.scope": "forum",
+                        "container.type": "forum",
+                        "container.id": {"$in": joined_forum_ids},
                     }
                 )
 
@@ -517,17 +553,29 @@ class FeedService:
         current_user_id: str,
         followed_user_ids: list[str],
         joined_forum_ids: list[str],
+        source: FeedSource,
     ) -> bool:
         visibility_scope = (document.get("visibility") or {}).get("scope")
+        container = document.get("container") or {}
 
         if document.get("type") == "news" and visibility_scope == "global":
-            return True
-        if document.get("authorId") == current_user_id:
+            if source == "global":
+                return True
+            if source == "users":
+                return (
+                    container.get("type") == "user"
+                    and str(container.get("id")) in {current_user_id, *followed_user_ids}
+                )
+            if source == "forums":
+                return (
+                    container.get("type") == "forum"
+                    and str(container.get("id")) in joined_forum_ids
+                )
+        if document.get("authorId") == current_user_id and source != "forums":
             return True
         if visibility_scope == "followers":
             return str(document.get("authorId")) in followed_user_ids
         if visibility_scope == "forum":
-            container = document.get("container") or {}
             return str(container.get("id")) in joined_forum_ids
 
         return False

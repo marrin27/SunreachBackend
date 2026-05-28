@@ -91,3 +91,10 @@ class FeedResponse(BaseModel):
 
 class FeedDetailResponse(BaseModel):
     item: FeedItem
+
+
+class ForumListResponse(BaseModel):
+    """Forum summaries returned for the authenticated user's memberships."""
+
+    items: list[FeedForumSummary]
+    count: int

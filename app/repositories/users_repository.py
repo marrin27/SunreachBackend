@@ -44,9 +44,14 @@ class UsersRepository:
             return []
 
         unique_user_ids = list(dict.fromkeys(user_ids))
+        lookup_ids: list[Any] = []
+
+        for user_id in unique_user_ids:
+            lookup_ids.extend(self._id_variants(user_id))
+
         cursor = self.users_collection.find(
             {
-                "_id": {"$in": unique_user_ids},
+                "_id": {"$in": lookup_ids},
                 "isActive": {"$ne": False},
             }
         )
@@ -60,3 +65,13 @@ class UsersRepository:
             for user_id in unique_user_ids
             if user_id in users_by_id
         ]
+
+    @staticmethod
+    def _id_variants(value: str) -> list[Any]:
+        """Return string and ObjectId variants for MongoDB id lookups."""
+        variants: list[Any] = [value]
+
+        if ObjectId.is_valid(value):
+            variants.append(ObjectId(value))
+
+        return variants

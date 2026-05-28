@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from bson import ObjectId
+
 
 ACTIVE_FOLLOW_STATUSES = ["active", "accepted", "following"]
 ACTIVE_MEMBERSHIP_STATUSES = ["active", "accepted", "member", "joined"]
@@ -25,7 +27,7 @@ class SubscriptionsRepository:
         """Return active user IDs followed by the given user."""
         cursor = self.follows_collection.find(
             {
-                "follower": user_id,
+                "follower": {"$in": self._id_variants(user_id)},
                 "status": {"$in": ACTIVE_FOLLOW_STATUSES},
             },
             {
@@ -39,8 +41,8 @@ class SubscriptionsRepository:
         async for document in cursor:
             following = document.get("following")
 
-            if isinstance(following, str) and following:
-                followed_user_ids.append(following)
+            if following:
+                followed_user_ids.append(str(following))
 
         return followed_user_ids
 
@@ -48,7 +50,7 @@ class SubscriptionsRepository:
         """Return active forum IDs joined by the given user."""
         cursor = self.forum_memberships_collection.find(
             {
-                "profile": user_id,
+                "profile": {"$in": self._id_variants(user_id)},
                 "status": {"$in": ACTIVE_MEMBERSHIP_STATUSES},
             },
             {
@@ -62,8 +64,8 @@ class SubscriptionsRepository:
         async for document in cursor:
             forum = document.get("forum")
 
-            if isinstance(forum, str) and forum:
-                forum_ids.append(forum)
+            if forum:
+                forum_ids.append(str(forum))
 
         return forum_ids
 
@@ -76,8 +78,8 @@ class SubscriptionsRepository:
         """Return whether one user actively follows another user."""
         document = await self.follows_collection.find_one(
             {
-                "follower": follower_id,
-                "following": following_id,
+                "follower": {"$in": self._id_variants(follower_id)},
+                "following": {"$in": self._id_variants(following_id)},
                 "status": {"$in": ACTIVE_FOLLOW_STATUSES},
             },
             {"_id": 1},
@@ -94,11 +96,21 @@ class SubscriptionsRepository:
         """Return whether a user is an active member of a forum."""
         document = await self.forum_memberships_collection.find_one(
             {
-                "profile": user_id,
-                "forum": forum_id,
+                "profile": {"$in": self._id_variants(user_id)},
+                "forum": {"$in": self._id_variants(forum_id)},
                 "status": {"$in": ACTIVE_MEMBERSHIP_STATUSES},
             },
             {"_id": 1},
         )
 
         return document is not None
+
+    @staticmethod
+    def _id_variants(value: str) -> list[Any]:
+        """Return string and ObjectId variants for relationship lookups."""
+        variants: list[Any] = [value]
+
+        if ObjectId.is_valid(value):
+            variants.append(ObjectId(value))
+
+        return variants
