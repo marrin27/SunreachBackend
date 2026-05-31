@@ -78,16 +78,50 @@ def build_feed_item(
     document: dict[str, Any],
     author_doc: dict[str, Any] | None,
     forum_doc: dict[str, Any] | None,
+    include_all_pages: bool = False,
 ) -> FeedItem:
     """Build the public feed item envelope returned by feed endpoints."""
     jsonable_document = _to_jsonable(document)
+    prepared_document = _prepare_feed_pages(
+        document=jsonable_document,
+        entity_type=entity_type,
+        include_all_pages=include_all_pages,
+    )
 
     return FeedItem(
         entityType=entity_type,
-        entityId=str(jsonable_document["_id"]),
-        publicId=str(jsonable_document.get("publicId") or ""),
-        publishedAt=str(jsonable_document.get("publishedAt") or ""),
-        entity=jsonable_document,
+        entityId=str(prepared_document["_id"]),
+        publicId=str(prepared_document.get("publicId") or ""),
+        publishedAt=str(prepared_document.get("publishedAt") or ""),
+        entity=prepared_document,
         author=_build_author_summary(author_doc),
         forum=_build_forum_summary(forum_doc),
     )
+
+
+def _prepare_feed_pages(
+    *,
+    document: dict[str, Any],
+    entity_type: FeedEntityType,
+    include_all_pages: bool,
+) -> dict[str, Any]:
+    """Expose page count while hiding secondary pages from list responses."""
+    data_key = "newsData" if entity_type == "news" else "opinionData"
+    subtype_data = document.get(data_key)
+
+    if not isinstance(subtype_data, dict):
+        document["pageCount"] = 1
+        return document
+
+    pages = subtype_data.get("pages")
+
+    if not isinstance(pages, list) or not pages:
+        document["pageCount"] = 1
+        return document
+
+    document["pageCount"] = len(pages)
+
+    if not include_all_pages:
+        subtype_data["pages"] = pages[:1]
+
+    return document

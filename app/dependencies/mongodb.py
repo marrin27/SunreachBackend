@@ -68,3 +68,9 @@ async def get_feed_interactions_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
     return db[settings.mongo_feed_interactions_collection]
+
+
+async def get_feed_comments_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_feed_comments_collection]

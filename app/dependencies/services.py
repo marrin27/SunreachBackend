@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import Depends
 
 from app.dependencies.mongodb import (
+    get_feed_comments_collection,
     get_feed_interactions_collection,
     get_feeds_collection,
     get_follows_collection,
@@ -17,6 +18,7 @@ from app.dependencies.mongodb import (
     get_users_collection,
 )
 from app.repositories.feed_repository import FeedRepository
+from app.repositories.feed_comments_repository import FeedCommentsRepository
 from app.repositories.feed_interactions_repository import FeedInteractionsRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
@@ -72,6 +74,13 @@ def get_feed_interactions_repository(
 ) -> FeedInteractionsRepository:
     """Build the feed-interaction repository."""
     return FeedInteractionsRepository(feed_interactions_collection)
+
+
+def get_feed_comments_repository(
+    feed_comments_collection: Any = Depends(get_feed_comments_collection),
+) -> FeedCommentsRepository:
+    """Build the feed-comments repository."""
+    return FeedCommentsRepository(feed_comments_collection)
 
 
 def get_auth_service(
@@ -130,6 +139,9 @@ def get_feed_interaction_service(
 
 def get_feed_service(
     feed_repository: FeedRepository = Depends(get_feed_repository),
+    feed_comments_repository: FeedCommentsRepository = Depends(
+        get_feed_comments_repository
+    ),
     subscriptions_repository: SubscriptionsRepository = Depends(
         get_subscriptions_repository
     ),
@@ -140,6 +152,7 @@ def get_feed_service(
     """Build the personalized feed service."""
     return FeedService(
         feed_repository=feed_repository,
+        feed_comments_repository=feed_comments_repository,
         subscriptions_repository=subscriptions_repository,
         feed_interactions_repository=feed_interactions_repository,
     )

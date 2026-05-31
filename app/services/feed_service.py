@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import secrets
 import string
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any
 
+from bson import ObjectId
 from fastapi import HTTPException, status
 from pymongo.errors import DuplicateKeyError
 
 from app.mappers.feed_mapper import build_feed_item
 from app.models.feed import (
     FeedCreateRequest,
+    FeedComment,
     FeedDetailResponse,
     FeedEntityType,
     FeedItem,
@@ -21,6 +23,7 @@ from app.models.feed import (
     FeedSource,
 )
 from app.repositories.feed_interactions_repository import FeedInteractionsRepository
+from app.repositories.feed_comments_repository import FeedCommentsRepository
 from app.repositories.feed_repository import FeedRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.utils.feed_cursor import InvalidFeedCursorError, decode_feed_cursor, encode_feed_cursor
@@ -30,6 +33,7 @@ from app.utils.normalization import normalize_handle
 PUBLIC_ID_ALPHABET = string.ascii_letters + string.digits
 PUBLIC_ID_LENGTH = 8
 MAX_PUBLIC_ID_ATTEMPTS = 8
+PARENT_COMMENTS_PREVIEW_LIMIT = 10
 
 
 class FeedService:
@@ -39,10 +43,12 @@ class FeedService:
         self,
         *,
         feed_repository: FeedRepository,
+        feed_comments_repository: FeedCommentsRepository,
         subscriptions_repository: SubscriptionsRepository,
         feed_interactions_repository: FeedInteractionsRepository,
     ) -> None:
         self.feed_repository = feed_repository
+        self.feed_comments_repository = feed_comments_repository
         self.subscriptions_repository = subscriptions_repository
         self.feed_interactions_repository = feed_interactions_repository
 
@@ -102,7 +108,10 @@ class FeedService:
                 continue
 
             return FeedDetailResponse(
-                item=await self._build_feed_item(stored_document)
+                item=await self._build_feed_item(
+                    stored_document,
+                    include_all_pages=True,
+                )
             )
 
         raise HTTPException(
@@ -193,7 +202,7 @@ class FeedService:
                 detail="You cannot view this feed.",
             )
 
-        return FeedDetailResponse(item=await self._build_feed_item(document))
+        return await self._build_feed_detail_response(document)
 
     async def list_user_feeds(
         self,
@@ -589,7 +598,10 @@ class FeedService:
         source: FeedSource,
         selected_types: list[FeedEntityType],
     ) -> FeedResponse:
-        items = [await self._build_feed_item(document) for document in documents]
+        items = [
+            await self._build_feed_item(document, include_all_pages=False)
+            for document in documents
+        ]
         next_cursor = None
 
         if has_more and items:
@@ -609,7 +621,33 @@ class FeedService:
             types=selected_types,
         )
 
-    async def _build_feed_item(self, document: dict[str, Any]) -> FeedItem:
+    async def _build_feed_detail_response(
+        self,
+        document: dict[str, Any],
+    ) -> FeedDetailResponse:
+        """Build a detail response with all pages and a parent-comment preview."""
+        parent_comments = await self.feed_comments_repository.find_parent_comments(
+            feed_id=str(document["_id"]),
+            limit=PARENT_COMMENTS_PREVIEW_LIMIT + 1,
+        )
+        page_comments = parent_comments[:PARENT_COMMENTS_PREVIEW_LIMIT]
+
+        return FeedDetailResponse(
+            item=await self._build_feed_item(document, include_all_pages=True),
+            parentComments=[
+                self._build_comment_response(comment)
+                for comment in page_comments
+            ],
+            parentCommentsLimit=PARENT_COMMENTS_PREVIEW_LIMIT,
+            hasMoreParentComments=len(parent_comments) > PARENT_COMMENTS_PREVIEW_LIMIT,
+        )
+
+    async def _build_feed_item(
+        self,
+        document: dict[str, Any],
+        *,
+        include_all_pages: bool,
+    ) -> FeedItem:
         author_id = str(document.get("authorId"))
         container = document.get("container") or {}
         forum_id = str(container.get("id")) if container.get("type") == "forum" else None
@@ -625,7 +663,59 @@ class FeedService:
             document=document,
             author_doc=users_by_id.get(author_id),
             forum_doc=forums_by_id.get(forum_id) if forum_id else None,
+            include_all_pages=include_all_pages,
         )
+
+    @classmethod
+    def _build_comment_response(cls, document: dict[str, Any]) -> FeedComment:
+        jsonable_document = cls._to_jsonable(document)
+
+        return FeedComment.model_validate(
+            {
+                "_id": str(jsonable_document["_id"]),
+                "feedId": str(jsonable_document["feedId"]),
+                "authorId": str(jsonable_document["authorId"]),
+                "parentComment": (
+                    str(jsonable_document["parentComment"])
+                    if jsonable_document.get("parentComment") is not None
+                    else None
+                ),
+                "text": str(jsonable_document.get("text") or ""),
+                "attachments": jsonable_document.get(
+                    "attachments",
+                    {"links": [], "media": []},
+                ),
+                "likes": int(jsonable_document.get("likes", 0)),
+                "dislikes": int(jsonable_document.get("dislikes", 0)),
+                "intent": jsonable_document.get("intent"),
+                "isVerified": jsonable_document.get("isVerified"),
+                "mode": jsonable_document.get("mode"),
+                "createdAt": jsonable_document["createdAt"],
+                "updatedAt": jsonable_document["updatedAt"],
+            }
+        )
+
+    @classmethod
+    def _to_jsonable(cls, value: Any) -> Any:
+        if isinstance(value, ObjectId):
+            return str(value)
+
+        if isinstance(value, datetime):
+            return value.isoformat()
+
+        if isinstance(value, date):
+            return value.isoformat()
+
+        if isinstance(value, list):
+            return [cls._to_jsonable(item) for item in value]
+
+        if isinstance(value, dict):
+            return {
+                str(key): cls._to_jsonable(inner_value)
+                for key, inner_value in value.items()
+            }
+
+        return value
 
     @staticmethod
     def _merge_feed_documents(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:

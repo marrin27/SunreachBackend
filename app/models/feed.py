@@ -91,6 +91,29 @@ class FeedResponse(BaseModel):
 
 class FeedDetailResponse(BaseModel):
     item: FeedItem
+    parentComments: list["FeedComment"] = Field(default_factory=list)
+    parentCommentsLimit: int = 10
+    hasMoreParentComments: bool = False
+
+
+class FeedComment(BaseModel):
+    """Top-level or nested feed comment returned by comment endpoints."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: str = Field(alias="_id")
+    feedId: str
+    authorId: str
+    parentComment: str | None = None
+    text: str
+    attachments: dict[str, Any] = Field(default_factory=lambda: {"links": [], "media": []})
+    likes: int = 0
+    dislikes: int = 0
+    intent: str | None = None
+    isVerified: bool | None = None
+    mode: str | None = None
+    createdAt: datetime
+    updatedAt: datetime
 
 
 class ForumListResponse(BaseModel):

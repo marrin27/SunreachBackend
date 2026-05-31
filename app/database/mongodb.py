@@ -223,7 +223,7 @@ async def create_mongodb_indexes(db: Any) -> None:
     await feed_comments_collection.create_index(
         [
             ("feedId", ASCENDING),
-            ("parentId", ASCENDING),
+            ("parentComment", ASCENDING),
             ("createdAt", DESCENDING),
         ],
         name="idx_feed_comments_tree",
