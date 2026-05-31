@@ -29,6 +29,21 @@ def encode_feed_cursor(
     return base64.urlsafe_b64encode(raw_payload).decode("ascii").rstrip("=")
 
 
+def encode_comment_cursor(
+    *,
+    created_at: str,
+    comment_id: str,
+) -> str:
+    """Encode the last comment position in a URL-safe cursor."""
+    payload = {
+        "createdAt": created_at,
+        "_id": comment_id,
+    }
+    raw_payload = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+
+    return base64.urlsafe_b64encode(raw_payload).decode("ascii").rstrip("=")
+
+
 def decode_feed_cursor(cursor: str) -> dict[str, str]:
     """Decode and validate a feed pagination cursor."""
     try:
@@ -58,5 +73,32 @@ def decode_feed_cursor(cursor: str) -> dict[str, str]:
         "publishedAt": published_at,
         "_id": entity_id,
         "entityType": entity_type,
+    }
+
+
+def decode_comment_cursor(cursor: str) -> dict[str, str]:
+    """Decode and validate a comment pagination cursor."""
+    try:
+        padding = "=" * (-len(cursor) % 4)
+        raw_payload = base64.urlsafe_b64decode(f"{cursor}{padding}")
+        payload = json.loads(raw_payload.decode("utf-8"))
+    except Exception as exc:
+        raise InvalidFeedCursorError("Invalid cursor.") from exc
+
+    if not isinstance(payload, dict):
+        raise InvalidFeedCursorError("Invalid cursor.")
+
+    created_at = payload.get("createdAt")
+    comment_id = payload.get("_id")
+
+    if not isinstance(created_at, str) or not created_at:
+        raise InvalidFeedCursorError("Invalid cursor.")
+
+    if not isinstance(comment_id, str) or not comment_id:
+        raise InvalidFeedCursorError("Invalid cursor.")
+
+    return {
+        "createdAt": created_at,
+        "_id": comment_id,
     }
 

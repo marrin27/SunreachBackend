@@ -15,6 +15,7 @@ from app.mappers.feed_mapper import build_feed_item
 from app.models.feed import (
     FeedCreateRequest,
     FeedComment,
+    FeedCommentsPageResponse,
     FeedDetailResponse,
     FeedEntityType,
     FeedItem,
@@ -26,7 +27,13 @@ from app.repositories.feed_interactions_repository import FeedInteractionsReposi
 from app.repositories.feed_comments_repository import FeedCommentsRepository
 from app.repositories.feed_repository import FeedRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
-from app.utils.feed_cursor import InvalidFeedCursorError, decode_feed_cursor, encode_feed_cursor
+from app.utils.feed_cursor import (
+    InvalidFeedCursorError,
+    decode_comment_cursor,
+    decode_feed_cursor,
+    encode_comment_cursor,
+    encode_feed_cursor,
+)
 from app.utils.normalization import normalize_handle
 
 
@@ -181,28 +188,92 @@ class FeedService:
         current_user: dict[str, Any] | None,
     ) -> FeedDetailResponse:
         """Resolve a public feed route and authorize access to the feed."""
-        owner = await self._resolve_owner(scope=scope, owner_slug=owner_slug)
-        container_type = self.feed_repository.owner_type_from_scope(scope)
-        document = await self.feed_repository.find_by_public_route(
-            container_type=container_type,
-            container_id=str(owner["_id"]),
+        document = await self._resolve_public_feed_document(
+            scope=scope,
+            owner_slug=owner_slug,
             feed_type=feed_type,
             public_id=public_id,
+            current_user=current_user,
         )
 
-        if document is None:
+        return await self._build_feed_detail_response(document)
+
+    async def list_parent_comments(
+        self,
+        *,
+        scope: FeedRouteScope,
+        owner_slug: str,
+        feed_type: FeedEntityType,
+        public_id: str,
+        current_user: dict[str, Any] | None,
+        limit: int,
+        cursor: str | None,
+    ) -> FeedCommentsPageResponse:
+        """Return one page of parent comments for a public feed route."""
+        document = await self._resolve_public_feed_document(
+            scope=scope,
+            owner_slug=owner_slug,
+            feed_type=feed_type,
+            public_id=public_id,
+            current_user=current_user,
+        )
+        cursor_payload = self._decode_comment_cursor(cursor)
+        comments = await self.feed_comments_repository.find_parent_comments(
+            feed_id=str(document["_id"]),
+            limit=limit + 1,
+            cursor_payload=cursor_payload,
+        )
+
+        return self._build_comments_page_response(
+            comments=comments,
+            limit=limit,
+            parent_comment=None,
+        )
+
+    async def list_comment_replies(
+        self,
+        *,
+        scope: FeedRouteScope,
+        owner_slug: str,
+        feed_type: FeedEntityType,
+        public_id: str,
+        comment_id: str,
+        current_user: dict[str, Any] | None,
+        limit: int,
+        cursor: str | None,
+    ) -> FeedCommentsPageResponse:
+        """Return one page of replies for a parent comment in a public feed route."""
+        document = await self._resolve_public_feed_document(
+            scope=scope,
+            owner_slug=owner_slug,
+            feed_type=feed_type,
+            public_id=public_id,
+            current_user=current_user,
+        )
+        parent_comment = await self.feed_comments_repository.find_comment_by_id(
+            feed_id=str(document["_id"]),
+            comment_id=comment_id,
+        )
+
+        if parent_comment is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Feed not found.",
+                detail="Comment not found.",
             )
 
-        if not await self._can_view_feed(document, current_user):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You cannot view this feed.",
-            )
+        cursor_payload = self._decode_comment_cursor(cursor)
+        replies = await self.feed_comments_repository.find_replies(
+            feed_id=str(document["_id"]),
+            parent_comment=comment_id,
+            limit=limit + 1,
+            cursor_payload=cursor_payload,
+        )
 
-        return await self._build_feed_detail_response(document)
+        return self._build_comments_page_response(
+            comments=replies,
+            limit=limit,
+            parent_comment=comment_id,
+        )
 
     async def list_user_feeds(
         self,
@@ -370,6 +441,39 @@ class FeedService:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
 
         return owner
+
+    async def _resolve_public_feed_document(
+        self,
+        *,
+        scope: FeedRouteScope,
+        owner_slug: str,
+        feed_type: FeedEntityType,
+        public_id: str,
+        current_user: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Resolve a public feed route and enforce visibility rules."""
+        owner = await self._resolve_owner(scope=scope, owner_slug=owner_slug)
+        container_type = self.feed_repository.owner_type_from_scope(scope)
+        document = await self.feed_repository.find_by_public_route(
+            container_type=container_type,
+            container_id=str(owner["_id"]),
+            feed_type=feed_type,
+            public_id=public_id,
+        )
+
+        if document is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Feed not found.",
+            )
+
+        if not await self._can_view_feed(document, current_user):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You cannot view this feed.",
+            )
+
+        return document
 
     async def _can_view_feed(
         self,
@@ -639,7 +743,46 @@ class FeedService:
                 for comment in page_comments
             ],
             parentCommentsLimit=PARENT_COMMENTS_PREVIEW_LIMIT,
+            parentCommentsNextCursor=self._build_comment_next_cursor(
+                page_comments
+            )
+            if len(parent_comments) > PARENT_COMMENTS_PREVIEW_LIMIT
+            else None,
             hasMoreParentComments=len(parent_comments) > PARENT_COMMENTS_PREVIEW_LIMIT,
+        )
+
+    def _build_comments_page_response(
+        self,
+        *,
+        comments: list[dict[str, Any]],
+        limit: int,
+        parent_comment: str | None,
+    ) -> FeedCommentsPageResponse:
+        page_comments = comments[:limit]
+        has_more = len(comments) > limit
+
+        return FeedCommentsPageResponse(
+            items=[self._build_comment_response(comment) for comment in page_comments],
+            nextCursor=self._build_comment_next_cursor(page_comments)
+            if has_more
+            else None,
+            hasMore=has_more,
+            limit=limit,
+            parentComment=parent_comment,
+        )
+
+    @classmethod
+    def _build_comment_next_cursor(
+        cls,
+        comments: list[dict[str, Any]],
+    ) -> str | None:
+        if not comments:
+            return None
+
+        last_comment = cls._to_jsonable(comments[-1])
+        return encode_comment_cursor(
+            created_at=last_comment["createdAt"],
+            comment_id=str(last_comment["_id"]),
         )
 
     async def _build_feed_item(
@@ -768,6 +911,19 @@ class FeedService:
 
         try:
             return decode_feed_cursor(cursor)
+        except InvalidFeedCursorError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid cursor.",
+            ) from exc
+
+    @staticmethod
+    def _decode_comment_cursor(cursor: str | None) -> dict[str, Any] | None:
+        if cursor is None:
+            return None
+
+        try:
+            return decode_comment_cursor(cursor)
         except InvalidFeedCursorError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

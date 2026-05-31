@@ -10,6 +10,7 @@ from app.dependencies.auth import get_current_user_document, get_optional_curren
 from app.dependencies.services import get_feed_interaction_service, get_feed_service
 from app.models.feed import (
     FeedCreateRequest,
+    FeedCommentsPageResponse,
     FeedDetailResponse,
     FeedEntityType,
     FeedResponse,
@@ -96,6 +97,74 @@ async def get_feed_detail(
         feed_type=feed_type,
         public_id=public_id,
         current_user=current_user,
+    )
+
+
+@router.get(
+    "/{scope}/{owner_slug}/{feed_type}/{public_id}/comments",
+    response_model=FeedCommentsPageResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def list_feed_parent_comments(
+    scope: FeedRouteScope,
+    owner_slug: str,
+    feed_type: FeedEntityType,
+    public_id: str,
+    limit: Annotated[
+        int,
+        Query(ge=1, le=50, description="Maximum number of comments."),
+    ] = 10,
+    cursor: Annotated[
+        str | None,
+        Query(description="Pagination cursor returned by the previous response."),
+    ] = None,
+    current_user: dict | None = Depends(get_optional_current_user_document),
+    feed_service: FeedService = Depends(get_feed_service),
+) -> FeedCommentsPageResponse:
+    """Return a page of parent comments for a public feed route."""
+    return await feed_service.list_parent_comments(
+        scope=scope,
+        owner_slug=owner_slug,
+        feed_type=feed_type,
+        public_id=public_id,
+        current_user=current_user,
+        limit=limit,
+        cursor=cursor,
+    )
+
+
+@router.get(
+    "/{scope}/{owner_slug}/{feed_type}/{public_id}/comments/{comment_id}/replies",
+    response_model=FeedCommentsPageResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def list_feed_comment_replies(
+    scope: FeedRouteScope,
+    owner_slug: str,
+    feed_type: FeedEntityType,
+    public_id: str,
+    comment_id: str,
+    limit: Annotated[
+        int,
+        Query(ge=1, le=50, description="Maximum number of replies."),
+    ] = 10,
+    cursor: Annotated[
+        str | None,
+        Query(description="Pagination cursor returned by the previous response."),
+    ] = None,
+    current_user: dict | None = Depends(get_optional_current_user_document),
+    feed_service: FeedService = Depends(get_feed_service),
+) -> FeedCommentsPageResponse:
+    """Return a page of replies for one feed parent comment."""
+    return await feed_service.list_comment_replies(
+        scope=scope,
+        owner_slug=owner_slug,
+        feed_type=feed_type,
+        public_id=public_id,
+        comment_id=comment_id,
+        current_user=current_user,
+        limit=limit,
+        cursor=cursor,
     )
 
 
