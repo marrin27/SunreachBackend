@@ -31,6 +31,7 @@ from app.repositories.users_repository import UsersRepository
 
 
 def _as_utc_aware(value: datetime) -> datetime:
+    """Treat MongoDB naive datetimes as UTC before comparing expirations."""
     if value.tzinfo is None or value.tzinfo.utcoffset(value) is None:
         return value.replace(tzinfo=timezone.utc)
 
@@ -66,7 +67,7 @@ class AuthService:
         if not user_doc.get("isActive", True):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="La cuenta está desactivada.",
+                detail="Account is disabled.",
             )
 
         token_pair = await self._create_and_store_token_pair(user_doc)
@@ -83,6 +84,7 @@ class AuthService:
         self,
         payload: RefreshTokenRequest,
     ) -> RefreshTokenResponse:
+        """Rotate a valid refresh token and revoke the previous token."""
         try:
             token_payload = decode_token(
                 payload.refreshToken,
@@ -150,7 +152,7 @@ class AuthService:
 
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="La cuenta está desactivada.",
+                detail="Account is disabled.",
             )
 
         token_pair = await self._create_and_store_token_pair(
@@ -172,13 +174,14 @@ class AuthService:
         )
 
     async def logout(self, payload: RefreshTokenRequest) -> LogoutResponse:
+        """Revoke a refresh token if it is valid, returning an idempotent response."""
         try:
             decode_token(
                 payload.refreshToken,
                 expected_type="refresh",
             )
         except InvalidTokenError:
-            return LogoutResponse(message="Sesión cerrada.")
+            return LogoutResponse(message="Session closed.")
 
         token_hash = hash_refresh_token(payload.refreshToken)
 
@@ -187,13 +190,14 @@ class AuthService:
             reason="logout",
         )
 
-        return LogoutResponse(message="Sesión cerrada.")
+        return LogoutResponse(message="Session closed.")
 
     async def _create_and_store_token_pair(
         self,
         user_doc: dict[str, Any],
         family_id: str | None = None,
     ) -> dict[str, Any]:
+        """Issue a new access/refresh pair and persist the refresh token hash."""
         user_id = str(user_doc["_id"])
 
         access_token, access_jti, access_expires_at = create_access_token(
@@ -247,6 +251,7 @@ class AuthService:
         
     @staticmethod
     def _invalid_refresh_token_exception() -> HTTPException:
+        """Create a standardized HTTPException for refresh-token failures."""
         return HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired refresh token.",

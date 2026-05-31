@@ -1,3 +1,5 @@
+"""Persistence operations for refresh-token rotation and revocation."""
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -5,6 +7,8 @@ from typing import Any
 
 
 class RefreshTokensRepository:
+    """Store and revoke refresh-token records."""
+
     def __init__(self, refresh_tokens_collection: Any) -> None:
         self.refresh_tokens_collection = refresh_tokens_collection
 
@@ -17,6 +21,7 @@ class RefreshTokensRepository:
         token_hash: str,
         expires_at: datetime,
     ) -> dict[str, Any]:
+        """Create a refresh-token record for a token family."""
         now = datetime.now(timezone.utc)
 
         document = {
@@ -43,6 +48,7 @@ class RefreshTokensRepository:
         self,
         token_hash: str,
     ) -> dict[str, Any] | None:
+        """Find an active or historical refresh token by its hash."""
         return await self.refresh_tokens_collection.find_one(
             {"tokenHash": token_hash}
         )
@@ -54,6 +60,7 @@ class RefreshTokensRepository:
         reason: str,
         replaced_by_jti: str | None = None,
     ) -> None:
+        """Revoke one refresh token by hash."""
         await self.refresh_tokens_collection.update_one(
             {
                 "tokenHash": token_hash,
@@ -74,6 +81,7 @@ class RefreshTokensRepository:
         family_id: str,
         reason: str,
     ) -> None:
+        """Revoke every non-revoked token in a token family."""
         await self.refresh_tokens_collection.update_many(
             {
                 "familyId": family_id,
@@ -93,6 +101,7 @@ class RefreshTokensRepository:
         user_id: str,
         reason: str,
     ) -> None:
+        """Revoke every non-revoked refresh token for a user."""
         await self.refresh_tokens_collection.update_many(
             {
                 "userId": user_id,

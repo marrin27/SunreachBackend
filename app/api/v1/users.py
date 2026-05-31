@@ -1,10 +1,16 @@
+"""User profile and followed-user endpoints."""
+
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, status
+from typing import Annotated
 
-from app.dependencies.auth import get_current_user_document
-from app.dependencies.services import get_user_service
+from fastapi import APIRouter, Depends, Query, status
+
+from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
+from app.dependencies.services import get_feed_service, get_user_service
+from app.models.feed import FeedEntityType, FeedResponse
 from app.models.user import UserDetailResponse, UserListResponse
+from app.services.feed_service import FeedService
 from app.services.user_service import UserService
 
 
@@ -20,7 +26,40 @@ async def list_users(
     current_user: dict = Depends(get_current_user_document),
     user_service: UserService = Depends(get_user_service),
 ) -> UserListResponse:
+    """Return users followed by the authenticated user."""
     return await user_service.list_followed_users(current_user=current_user)
+
+
+@router.get(
+    "/{handle}/feeds",
+    response_model=FeedResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def list_user_feeds(
+    handle: str,
+    types: Annotated[
+        list[FeedEntityType] | None,
+        Query(description="Return types. Repeatable: types=news&types=opinion."),
+    ] = None,
+    limit: Annotated[
+        int,
+        Query(ge=1, le=50, description="Maximum number of elements."),
+    ] = 20,
+    cursor: Annotated[
+        str | None,
+        Query(description="Pagination cursor returned by the previous response."),
+    ] = None,
+    current_user: dict | None = Depends(get_optional_current_user_document),
+    feed_service: FeedService = Depends(get_feed_service),
+) -> FeedResponse:
+    """Return visible feeds published in a user's profile container."""
+    return await feed_service.list_user_feeds(
+        handle=handle,
+        current_user=current_user,
+        types=types,
+        limit=limit,
+        cursor=cursor,
+    )
 
 
 @router.get(
@@ -33,4 +72,5 @@ async def get_user(
     _: dict = Depends(get_current_user_document),
     user_service: UserService = Depends(get_user_service),
 ) -> UserDetailResponse:
+    """Return a public user profile with its latest published news."""
     return await user_service.get_user(user_id=user_id)

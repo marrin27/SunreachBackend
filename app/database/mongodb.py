@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import FastAPI
-from pymongo import ASCENDING, AsyncMongoClient
+from pymongo import ASCENDING, DESCENDING, AsyncMongoClient
 
 from app.core.config import get_settings
 
@@ -54,7 +54,7 @@ async def ping_mongodb(app: FastAPI) -> None:
 
 
 async def create_mongodb_indexes(db: Any) -> None:
-    """Ensure required MongoDB indexes exist for the users collection."""
+    """Ensure required MongoDB indexes exist for the configured collections."""
     users_collection = db[settings.mongo_users_collection]
 
     await users_collection.create_index(
@@ -67,7 +67,7 @@ async def create_mongodb_indexes(db: Any) -> None:
     await users_collection.create_index(
         [("handleNormalized", ASCENDING)],
         unique=True,
-        name="uniq_users_handle_normalized",
+        name="uniq_user_handle_normalized",
         partialFilterExpression={"handleNormalized": {"$type": "string"}},
     )
 
@@ -104,48 +104,49 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_refresh_tokens_revoked_at",
     )
     
-    news_collection = db[settings.mongo_news_collection]
-    opinions_collection = db[settings.mongo_opinions_collection]
+    feeds_collection = db[settings.mongo_feeds_collection]
     follows_collection = db[settings.mongo_follows_collection]
     forum_memberships_collection = db[settings.mongo_forum_memberships_collection]
     forums_collection = db[settings.mongo_forums_collection]
+    media_collection = db[settings.mongo_media_collection]
+    feed_interactions_collection = db[settings.mongo_feed_interactions_collection]
+    feed_comments_collection = db[settings.mongo_feed_comments_collection]
 
-    await news_collection.create_index(
+    await feeds_collection.create_index(
         [
-            ("author", 1),
-            ("newsedAt", -1),
-            ("_id", -1),
+            ("container.type", ASCENDING),
+            ("container.id", ASCENDING),
+            ("type", ASCENDING),
+            ("publicId", ASCENDING),
         ],
-        name="idx_news_author_newsed_at_id",
+        unique=True,
+        name="uniq_feed_public_route",
     )
 
-    await news_collection.create_index(
+    await feeds_collection.create_index(
         [
-            ("scope.forum", 1),
-            ("newsedAt", -1),
-            ("_id", -1),
+            ("container.type", ASCENDING),
+            ("container.id", ASCENDING),
+            ("publishedAt", DESCENDING),
         ],
-        name="idx_news_forum_newsed_at_id",
+        name="idx_feeds_by_container_published",
     )
 
-    await opinions_collection.create_index(
+    await feeds_collection.create_index(
         [
-            ("author", 1),
-            ("status", 1),
-            ("newsedAt", -1),
-            ("_id", -1),
+            ("authorId", ASCENDING),
+            ("publishedAt", DESCENDING),
         ],
-        name="idx_opinions_author_status_newsed_at_id",
+        name="idx_feeds_by_author_published",
     )
 
-    await opinions_collection.create_index(
+    await feeds_collection.create_index(
         [
-            ("scope.forum", 1),
-            ("status", 1),
-            ("newsedAt", -1),
-            ("_id", -1),
+            ("visibility.scope", ASCENDING),
+            ("type", ASCENDING),
+            ("publishedAt", DESCENDING),
         ],
-        name="idx_opinions_forum_status_newsed_at_id",
+        name="idx_feeds_by_visibility_type_published",
     )
 
     await follows_collection.create_index(
@@ -171,5 +172,59 @@ async def create_mongodb_indexes(db: Any) -> None:
             ("routeSlug", 1),
         ],
         unique=True,
-        name="uniq_forums_route_slug",
+        name="uniq_forum_route_slug",
+    )
+
+    await media_collection.create_index(
+        [("id", ASCENDING)],
+        unique=True,
+        name="uniq_media_id",
+    )
+
+    await media_collection.create_index(
+        [("status", ASCENDING)],
+        name="idx_media_status",
+    )
+
+    await media_collection.create_index(
+        [("created_at", ASCENDING)],
+        name="idx_media_created_at",
+    )
+
+    await feed_interactions_collection.create_index(
+        [
+            ("feedId", ASCENDING),
+            ("userId", ASCENDING),
+            ("kind", ASCENDING),
+        ],
+        unique=True,
+        name="uniq_interaction_kind_per_user_per_feed",
+    )
+
+    await feed_interactions_collection.create_index(
+        [
+            ("feedId", ASCENDING),
+            ("kind", ASCENDING),
+            ("value", ASCENDING),
+        ],
+        name="idx_feed_interactions_feed_kind_value",
+    )
+
+    await feed_interactions_collection.create_index(
+        [
+            ("kind", ASCENDING),
+            ("value", ASCENDING),
+            ("userId", ASCENDING),
+            ("createdAt", DESCENDING),
+        ],
+        name="idx_feed_interactions_kind_value_user_created",
+    )
+
+    await feed_comments_collection.create_index(
+        [
+            ("feedId", ASCENDING),
+            ("parentComment", ASCENDING),
+            ("createdAt", DESCENDING),
+        ],
+        name="idx_feed_comments_tree",
     )

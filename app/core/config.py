@@ -49,14 +49,22 @@ class Settings(BaseSettings):
         alias="MONGO_REFRESH_TOKENS_COLLECTION",
     )
     
-    mongo_news_collection: str = Field(default="news", alias="MONGO_NEWS_COLLECTION")
-    mongo_opinions_collection: str = Field(default="opinions", alias="MONGO_OPINIONS_COLLECTION")
+    mongo_feeds_collection: str = Field(default="feeds", alias="MONGO_FEEDS_COLLECTION")
     mongo_follows_collection: str = Field(default="follows", alias="MONGO_FOLLOWS_COLLECTION")
     mongo_forum_memberships_collection: str = Field(
         default="forum_memberships",
         alias="MONGO_FORUM_MEMBERSHIPS_COLLECTION",
     )
     mongo_forums_collection: str = Field(default="forums", alias="MONGO_FORUMS_COLLECTION")
+    mongo_media_collection: str = Field(default="media", alias="MONGO_MEDIA_COLLECTION")
+    mongo_feed_interactions_collection: str = Field(
+        default="feed_interactions",
+        alias="MONGO_FEED_INTERACTIONS_COLLECTION",
+    )
+    mongo_feed_comments_collection: str = Field(
+        default="feed_comments",
+        alias="MONGO_FEED_COMMENTS_COLLECTION",
+    )
         
     # JWT
     jwt_secret_key: SecretStr = Field(
@@ -99,7 +107,32 @@ class Settings(BaseSettings):
         alias="GOOGLE_APPLICATION_CREDENTIALS",
     )
 
-    @field_validator("debug", "app_reload", "firebase_enabled", mode="before")
+    # Media storage
+    storage_driver: str = Field(default="local", alias="STORAGE_DRIVER")
+    public_base_url: str = Field(default="http://localhost:8000", alias="PUBLIC_BASE_URL")
+    local_media_dir: str = Field(default=".dev-media", alias="LOCAL_MEDIA_DIR")
+    local_media_route: str = Field(default="/simulated-media", alias="LOCAL_MEDIA_ROUTE")
+    max_media_size_bytes: int = Field(
+        default=209_715_200,
+        alias="MAX_MEDIA_SIZE_BYTES",
+    )
+    minio_endpoint: str = Field(default="localhost:9000", alias="MINIO_ENDPOINT")
+    minio_access_key: str = Field(default="devuser", alias="MINIO_ACCESS_KEY")
+    minio_secret_key: SecretStr = Field(
+        default=SecretStr("devpassword"),
+        alias="MINIO_SECRET_KEY",
+    )
+    minio_bucket: str = Field(default="media", alias="MINIO_BUCKET")
+    minio_secure: bool = Field(default=False, alias="MINIO_SECURE")
+    media_url_ttl_minutes: int = Field(default=30, alias="MEDIA_URL_TTL_MINUTES")
+
+    @field_validator(
+        "debug",
+        "app_reload",
+        "firebase_enabled",
+        "minio_secure",
+        mode="before",
+    )
     @classmethod
     def parse_bool(cls, value: Any) -> bool:
         if isinstance(value, bool):

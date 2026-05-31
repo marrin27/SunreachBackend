@@ -1,6 +1,6 @@
-from __future__ import annotations
-
 """Repository layer for user lookup against MongoDB."""
+
+from __future__ import annotations
 
 from typing import Any
 
@@ -10,6 +10,8 @@ from app.utils.normalization import normalize_email, normalize_handle
 
 
 class UsersRepository:
+    """Read user documents without exposing MongoDB details to services."""
+
     def __init__(self, users_collection: Any) -> None:
         self.users_collection = users_collection
 
@@ -37,13 +39,19 @@ class UsersRepository:
         return await self.users_collection.find_one({"$or": filters})
 
     async def find_by_ids(self, user_ids: list[str]) -> list[dict[str, Any]]:
+        """Find active users while preserving the requested identifier order."""
         if not user_ids:
             return []
 
         unique_user_ids = list(dict.fromkeys(user_ids))
+        lookup_ids: list[Any] = []
+
+        for user_id in unique_user_ids:
+            lookup_ids.extend(self._id_variants(user_id))
+
         cursor = self.users_collection.find(
             {
-                "_id": {"$in": unique_user_ids},
+                "_id": {"$in": lookup_ids},
                 "isActive": {"$ne": False},
             }
         )
@@ -57,3 +65,13 @@ class UsersRepository:
             for user_id in unique_user_ids
             if user_id in users_by_id
         ]
+
+    @staticmethod
+    def _id_variants(value: str) -> list[Any]:
+        """Return string and ObjectId variants for MongoDB id lookups."""
+        variants: list[Any] = [value]
+
+        if ObjectId.is_valid(value):
+            variants.append(ObjectId(value))
+
+        return variants

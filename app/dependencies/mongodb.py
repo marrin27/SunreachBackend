@@ -34,16 +34,10 @@ async def get_refresh_tokens_collection(
 ) -> Any:
     return db[settings.mongo_refresh_tokens_collection]
 
-async def get_news_collection(
+async def get_feeds_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
-    return db[settings.mongo_news_collection]
-
-
-async def get_opinions_collection(
-    db: Any = Depends(get_mongo_database),
-) -> Any:
-    return db[settings.mongo_opinions_collection]
+    return db[settings.mongo_feeds_collection]
 
 
 async def get_follows_collection(
@@ -62,3 +56,21 @@ async def get_forums_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
     return db[settings.mongo_forums_collection]
+
+
+async def get_media_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_media_collection]
+
+
+async def get_feed_interactions_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_feed_interactions_collection]
+
+
+async def get_feed_comments_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_feed_comments_collection]

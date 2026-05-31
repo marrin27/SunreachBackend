@@ -60,6 +60,34 @@ async def get_current_user_document(
 
     return user_doc
 
+
+async def get_optional_current_user_document(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    users_repository: UsersRepository = Depends(get_users_repository),
+) -> dict[str, Any] | None:
+    """Return the current user document when a valid bearer token is present."""
+    if credentials is None:
+        return None
+
+    if credentials.scheme.lower() != "bearer":
+        return None
+
+    try:
+        payload = decode_token(
+            credentials.credentials,
+            expected_type="access",
+        )
+    except InvalidTokenError:
+        return None
+
+    user_doc = await users_repository.find_by_id(payload["sub"])
+
+    if user_doc is None or not user_doc.get("isActive", True):
+        return None
+
+    return user_doc
+
+
 async def get_current_public_user(
     current_user_doc: dict[str, Any] = Depends(get_current_user_document),
 ) -> PublicUserProfile:

@@ -64,6 +64,7 @@ dmypy.json
 # =========================
 
 build/
+.dev-media/
 dist/
 *.egg-info/
 .eggs/

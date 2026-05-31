@@ -1,6 +1,6 @@
-from __future__ import annotations
-
 """Application entrypoint for the News Social API backend."""
+
+from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from typing import Any
@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -54,10 +55,10 @@ def _as_bool(value: Any, default: bool = False) -> bool:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Initialize and tear down external application resources."""
     await connect_mongodb(app)
 
-    # Si Firebase sigue siendo necesario en este backend, déjalo aquí.
-    # Si este proyecto ya no usa Firebase, elimina esta línea.
+    # Firebase is optional and only initialized when explicitly enabled.
     if settings.firebase_enabled:
         init_firebase()
 
@@ -99,6 +100,13 @@ app.add_middleware(LoggingMiddleware)
 
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
+
+if settings.storage_driver.strip().lower() == "local":
+    app.mount(
+        settings.local_media_route,
+        StaticFiles(directory=settings.local_media_dir, check_dir=False),
+        name="simulated-media",
+    )
 
 app.include_router(api_router, prefix="/api/v1")
 
