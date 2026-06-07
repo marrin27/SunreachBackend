@@ -225,6 +225,7 @@ async def create_mongodb_indexes(db: Any) -> None:
             ("feedId", ASCENDING),
             ("parentComment", ASCENDING),
             ("createdAt", DESCENDING),
+            ("_id", DESCENDING),
         ],
-        name="idx_feed_comments_tree",
+        name="idx_feed_comments_tree_created_id",
     )

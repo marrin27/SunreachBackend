@@ -93,7 +93,16 @@ class FeedDetailResponse(BaseModel):
     item: FeedItem
     parentComments: list["FeedComment"] = Field(default_factory=list)
     parentCommentsLimit: int = 10
+    parentCommentsNextCursor: str | None = None
     hasMoreParentComments: bool = False
+
+
+class FeedCommentsPageResponse(BaseModel):
+    items: list["FeedComment"]
+    nextCursor: str | None = None
+    hasMore: bool
+    limit: int
+    parentComment: str | None = None
 
 
 class FeedComment(BaseModel):
