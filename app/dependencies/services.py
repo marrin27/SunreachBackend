@@ -13,13 +13,17 @@ from app.dependencies.mongodb import (
     get_follows_collection,
     get_forum_memberships_collection,
     get_forums_collection,
+    get_list_feeds_collection,
+    get_lists_collection,
     get_media_collection,
     get_refresh_tokens_collection,
+    get_user_lists_collection,
     get_users_collection,
 )
 from app.repositories.feed_repository import FeedRepository
 from app.repositories.feed_comments_repository import FeedCommentsRepository
 from app.repositories.feed_interactions_repository import FeedInteractionsRepository
+from app.repositories.lists_repository import ListsRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
@@ -30,7 +34,7 @@ from app.services.feed_interaction_service import FeedInteractionService
 from app.services.media_service import MediaService
 from app.services.media_storage import MediaStorage, build_media_storage
 from app.services.user_service import UserService
-
+from app.services.list_service import ListService
 
 def get_users_repository(
     users_collection: Any = Depends(get_users_collection),
@@ -107,6 +111,19 @@ def get_subscriptions_repository(
     )
 
 
+def get_lists_repository(
+    lists_collection: Any = Depends(get_lists_collection),
+    user_lists_collection: Any = Depends(get_user_lists_collection),
+    list_feeds_collection: Any = Depends(get_list_feeds_collection),
+) -> ListsRepository:
+    """Build the list and list-feed repository."""
+    return ListsRepository(
+        lists_collection=lists_collection,
+        user_lists_collection=user_lists_collection,
+        list_feeds_collection=list_feeds_collection,
+    )
+
+
 def get_feed_repository(
     feeds_collection: Any = Depends(get_feeds_collection),
     users_collection: Any = Depends(get_users_collection),
@@ -117,6 +134,19 @@ def get_feed_repository(
         feeds_collection=feeds_collection,
         users_collection=users_collection,
         forums_collection=forums_collection,
+    )
+
+
+def get_list_service(
+    lists_repository: ListsRepository = Depends(get_lists_repository),
+    feed_repository: FeedRepository = Depends(get_feed_repository),
+) -> ListService:
+    """Build the list service for list and list-feed operations."""
+    from app.services.list_service import ListService
+
+    return ListService(
+        lists_repository=lists_repository,
+        feed_repository=feed_repository,
     )
 
 

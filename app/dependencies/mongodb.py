@@ -40,6 +40,24 @@ async def get_feeds_collection(
     return db[settings.mongo_feeds_collection]
 
 
+async def get_lists_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db["lists"]
+
+
+async def get_user_lists_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db["user_lists"]
+
+
+async def get_list_feeds_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db["list_feeds"]
+
+
 async def get_follows_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:

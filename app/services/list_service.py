@@ -1,0 +1,443 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+from fastapi import HTTPException, status
+
+from app.models.list import (
+    ListCreateRequest,
+    ListFeedCreateRequest,
+    ListFeedPositionUpdateRequest,
+)
+from app.repositories.feed_repository import FeedRepository
+from app.repositories.lists_repository import ListsRepository
+
+
+ALLOWED_SORTS = {
+    "recent",
+    "oldest",
+    "addedRecent",
+    "addedFirst",
+    "popular",
+    "manual",
+}
+
+
+class ListService:
+    """Business logic for list management, access control and preview synchronization."""
+
+    def __init__(
+        self,
+        lists_repository: ListsRepository,
+        feed_repository: FeedRepository,
+    ) -> None:
+        self.lists_repository = lists_repository
+        self.feed_repository = feed_repository
+
+    async def create_list(
+        self,
+        current_user: dict[str, Any],
+        payload: ListCreateRequest,
+    ) -> dict[str, Any]:
+        now = datetime.now(timezone.utc)
+        document: dict[str, Any] = {
+            "title": payload.title,
+            "description": payload.description,
+            "visibility": payload.visibility,
+            "defaultSort": payload.defaultSort,
+            "preview": None,
+            "createdByUserId": current_user["_id"],
+            "createdAt": now,
+            "updatedAt": now,
+            "type": "custom",
+        }
+
+        return self._normalize_list_document(
+            await self.lists_repository.insert_list(document)
+        )
+
+    async def list_my_and_followed_lists(
+        self,
+        current_user: dict[str, Any],
+    ) -> dict[str, Any]:
+        own_lists = await self.lists_repository.find_lists_by_owner(
+            current_user["_id"]
+        )
+        saved_ids = await self.lists_repository.find_saved_list_ids_for_user(
+            current_user["_id"]
+        )
+        followed_lists = await self.lists_repository.find_public_lists_by_ids(saved_ids)
+
+        unique_lists: dict[str, dict[str, Any]] = {}
+        for list_document in own_lists + followed_lists:
+            unique_lists[str(list_document["_id"])] = self._normalize_list_document(
+                list_document
+            )
+
+        items = list(unique_lists.values())
+
+        return {"items": items, "count": len(items)}
+
+    async def save_public_list(
+        self,
+        current_user: dict[str, Any],
+        list_id: str,
+    ) -> bool:
+        list_document = await self._get_list_or_404(list_id)
+
+        if list_document["createdByUserId"] == current_user["_id"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cannot save your own list.",
+            )
+
+        if list_document["visibility"] != "public":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only public lists can be saved.",
+            )
+
+        if await self.lists_repository.user_list_exists(list_id, current_user["_id"]):
+            return False
+
+        await self.lists_repository.insert_user_list(
+            {
+                "listId": list_id,
+                "userId": current_user["_id"],
+                "createdAt": datetime.now(timezone.utc),
+            }
+        )
+
+        return True
+
+    async def add_feed_to_list(
+        self,
+        current_user: dict[str, Any],
+        payload: ListFeedCreateRequest,
+    ) -> dict[str, Any]:
+        list_document = await self._get_list_or_404(payload.listId)
+        self._assert_write_permission(list_document, current_user)
+
+        feed_documents = await self.feed_repository.find_feeds_by_ids(
+            [payload.feedId]
+        )
+        feed_document = feed_documents.get(payload.feedId)
+
+        if feed_document is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Feed not found.",
+            )
+
+        existing = await self.lists_repository.find_list_feed_by_list_and_feed(
+            payload.listId,
+            payload.feedId,
+        )
+        if existing is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Feed already exists in this list.",
+            )
+
+        max_position = await self.lists_repository.find_max_position(payload.listId)
+        position = max_position + 1000.0
+        now = datetime.now(timezone.utc)
+
+        list_feed_document: dict[str, Any] = {
+            "listId": payload.listId,
+            "feedId": payload.feedId,
+            "addedAt": now,
+            "position": position,
+        }
+
+        inserted = await self.lists_repository.insert_list_feed(list_feed_document)
+        await self._refresh_list_preview(list_document)
+
+        return self._format_list_feed_item(
+            {
+                "listFeed": inserted,
+                "feed": feed_document,
+            }
+        )
+
+    async def list_list_feeds(
+        self,
+        current_user: dict[str, Any],
+        list_id: str,
+        sort: str | None,
+        limit: int,
+        skip: int,
+    ) -> dict[str, Any]:
+        list_document = await self._get_list_or_404(list_id)
+        self._assert_read_permission(list_document, current_user)
+
+        sort_criteria = sort or list_document.get("defaultSort", "manual")
+        if sort_criteria not in ALLOWED_SORTS:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid sort criteria.",
+            )
+
+        list_feed_documents = await self.lists_repository.find_list_feed_documents_for_list(
+            list_id
+        )
+        items = await self._build_list_feed_items(list_feed_documents)
+        sorted_items = self._sort_list_feed_items(items, sort_criteria)
+        page_items = sorted_items[skip : skip + limit]
+
+        response_items = [self._format_list_feed_item(item) for item in page_items]
+
+        return {
+            "items": response_items,
+            "count": len(sorted_items),
+            "limit": limit,
+            "skip": skip,
+        }
+
+    async def update_list_feed_position(
+        self,
+        current_user: dict[str, Any],
+        list_feed_id: str,
+        payload: ListFeedPositionUpdateRequest,
+    ) -> dict[str, Any]:
+        list_feed_document = await self._get_list_feed_or_404(list_feed_id)
+        list_document = await self._get_list_or_404(list_feed_document["listId"])
+        self._assert_write_permission(list_document, current_user)
+
+        updated = await self.lists_repository.update_list_feed_position(
+            list_feed_id,
+            payload.position,
+        )
+
+        if updated is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="List feed relation not found.",
+            )
+
+        feed_document = (
+            await self.feed_repository.find_feeds_by_ids([updated["feedId"]])
+        ).get(updated["feedId"])
+
+        await self._refresh_list_preview(list_document)
+        return self._format_list_feed_item(
+            {
+                "listFeed": updated,
+                "feed": feed_document,
+            }
+        )
+
+    async def delete_list_feed(
+        self,
+        current_user: dict[str, Any],
+        list_feed_id: str,
+    ) -> None:
+        list_feed_document = await self._get_list_feed_or_404(list_feed_id)
+        list_document = await self._get_list_or_404(list_feed_document["listId"])
+        self._assert_write_permission(list_document, current_user)
+
+        deleted = await self.lists_repository.delete_list_feed(list_feed_id)
+        if deleted == 0:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="List feed relation not found.",
+            )
+
+        await self._refresh_list_preview(list_document)
+
+    async def _refresh_list_preview(self, list_document: dict[str, Any]) -> None:
+        sort_criteria = list_document.get("defaultSort", "manual")
+        list_feed_documents = await self.lists_repository.find_list_feed_documents_for_list(
+            str(list_document["_id"])
+        )
+        items = await self._build_list_feed_items(list_feed_documents)
+        sorted_items = self._sort_list_feed_items(items, sort_criteria)
+
+        preview_feed = None
+        if sorted_items:
+            preview_feed = self._build_preview_payload(sorted_items[0]["feed"])
+
+        await self.lists_repository.update_list_preview(
+            str(list_document["_id"]),
+            preview_feed,
+        )
+
+    async def _build_list_feed_items(
+        self,
+        list_feed_documents: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        feed_ids = [document["feedId"] for document in list_feed_documents]
+        feeds_by_id = await self.feed_repository.find_feeds_by_ids(feed_ids)
+        items: list[dict[str, Any]] = []
+
+        for list_feed_document in list_feed_documents:
+            feed_document = feeds_by_id.get(list_feed_document["feedId"])
+            if feed_document is None:
+                continue
+
+            items.append(
+                {
+                    "listFeed": list_feed_document,
+                    "feed": feed_document,
+                }
+            )
+
+        return items
+
+    def _sort_list_feed_items(
+        self,
+        items: list[dict[str, Any]],
+        sort_criteria: str,
+    ) -> list[dict[str, Any]]:
+        if sort_criteria == "manual":
+            return sorted(
+                items,
+                key=lambda item: (
+                    float(item["listFeed"].get("position", 0.0)),
+                    str(item["feed"].get("_id", "")),
+                ),
+            )
+
+        if sort_criteria == "addedRecent":
+            return sorted(
+                items,
+                key=lambda item: (
+                    item["listFeed"].get("addedAt") or datetime.min,
+                ),
+                reverse=True,
+            )
+
+        if sort_criteria == "addedFirst":
+            return sorted(
+                items,
+                key=lambda item: item["listFeed"].get("addedAt") or datetime.min,
+            )
+
+        if sort_criteria == "recent":
+            return sorted(
+                items,
+                key=lambda item: (
+                    item["feed"].get("publishedAt") or datetime.min,
+                ),
+                reverse=True,
+            )
+
+        if sort_criteria == "oldest":
+            return sorted(
+                items,
+                key=lambda item: item["feed"].get("publishedAt") or datetime.max,
+            )
+
+        if sort_criteria == "popular":
+            return sorted(
+                items,
+                key=lambda item: (
+                    self._popularity_score(item["feed"]),
+                    item["feed"].get("publishedAt") or datetime.min,
+                ),
+                reverse=True,
+            )
+
+        return items
+
+    @staticmethod
+    def _popularity_score(feed_document: dict[str, Any]) -> int:
+        stats = feed_document.get("stats") or {}
+        return (
+            int(stats.get("likes", 0))
+            + int(stats.get("comments", 0))
+            + int(stats.get("reposts", 0))
+            + int(stats.get("views", 0))
+        )
+
+    @staticmethod
+    def _format_list_feed_item(item: dict[str, Any]) -> dict[str, Any]:
+        list_feed = item["listFeed"].copy()
+        list_feed["_id"] = str(list_feed["_id"])
+        list_feed["listId"] = str(list_feed["listId"])
+        list_feed["feedId"] = str(list_feed["feedId"])
+
+        feed_payload = dict(item["feed"]) if item["feed"] is not None else None
+        if isinstance(feed_payload, dict) and feed_payload.get("_id") is not None:
+            feed_payload["_id"] = str(feed_payload["_id"])
+
+        return {
+            **list_feed,
+            "feed": feed_payload,
+        }
+
+    @staticmethod
+    def _build_preview_payload(feed_document: dict[str, Any]) -> dict[str, Any]:
+        preview: dict[str, Any] = {
+            "_id": str(feed_document.get("_id")),
+            "publicId": feed_document.get("publicId"),
+            "publishedAt": feed_document.get("publishedAt"),
+            "entity": feed_document.get("entity"),
+            "author": feed_document.get("author"),
+            "forum": feed_document.get("forum"),
+            "stats": feed_document.get("stats"),
+        }
+
+        if "type" in feed_document:
+            preview["type"] = feed_document["type"]
+
+        if "visibility" in feed_document:
+            preview["visibility"] = feed_document["visibility"]
+
+        if "container" in feed_document:
+            preview["container"] = feed_document.get("container")
+
+        return preview
+
+    async def _get_list_or_404(self, list_id: str) -> dict[str, Any]:
+        list_document = await self.lists_repository.find_list_by_id(list_id)
+        if list_document is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="List not found.",
+            )
+        return list_document
+
+    @staticmethod
+    def _normalize_list_document(list_document: dict[str, Any]) -> dict[str, Any]:
+        normalized = dict(list_document)
+        normalized["_id"] = str(normalized["_id"])
+        if "createdByUserId" in normalized:
+            normalized["createdByUserId"] = str(normalized["createdByUserId"])
+        return normalized
+
+    async def _get_list_feed_or_404(self, list_feed_id: str) -> dict[str, Any]:
+        list_feed_document = await self.lists_repository.find_list_feed_by_id(
+            list_feed_id
+        )
+        if list_feed_document is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="List feed relation not found.",
+            )
+        return list_feed_document
+
+    @staticmethod
+    def _assert_read_permission(
+        list_document: dict[str, Any],
+        current_user: dict[str, Any],
+    ) -> None:
+        if list_document.get("visibility") == "private" and list_document.get(
+            "createdByUserId"
+        ) != current_user["_id"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Private lists may only be read by their creator.",
+            )
+
+    @staticmethod
+    def _assert_write_permission(
+        list_document: dict[str, Any],
+        current_user: dict[str, Any],
+    ) -> None:
+        if list_document.get("createdByUserId") != current_user["_id"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only the creator can modify the list.",
+            )

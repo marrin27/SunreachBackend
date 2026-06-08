@@ -229,3 +229,36 @@ async def create_mongodb_indexes(db: Any) -> None:
         ],
         name="idx_feed_comments_tree_created_id",
     )
+
+    lists_collection = db["lists"]
+    user_lists_collection = db["user_lists"]
+    list_feeds_collection = db["list_feeds"]
+
+    await lists_collection.create_index(
+        [("createdByUserId", ASCENDING)],
+        name="idx_lists_created_by_user",
+    )
+    await lists_collection.create_index(
+        [("visibility", ASCENDING)],
+        name="idx_lists_visibility",
+    )
+
+    await user_lists_collection.create_index(
+        [("userId", ASCENDING), ("listId", ASCENDING)],
+        unique=True,
+        name="uniq_user_lists_user_id_list_id",
+    )
+    await user_lists_collection.create_index(
+        [("userId", ASCENDING)],
+        name="idx_user_lists_user_id",
+    )
+
+    await list_feeds_collection.create_index(
+        [("listId", ASCENDING), ("position", ASCENDING)],
+        name="idx_list_feeds_list_id_position",
+    )
+    await list_feeds_collection.create_index(
+        [("listId", ASCENDING), ("feedId", ASCENDING)],
+        unique=True,
+        name="uniq_list_feeds_list_id_feed_id",
+    )
