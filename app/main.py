@@ -1,4 +1,4 @@
-"""Application entrypoint for the News Social API backend."""
+"""Application entrypoint for the Sunreach backend."""
 
 from __future__ import annotations
 

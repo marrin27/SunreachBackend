@@ -1,6 +1,6 @@
-# Contributing to Sunreach Backend
+# Contributing to Sunreach
 
-Thank you for contributing to Sunreach Backend. Community collaboration helps keep this API reliable, secure, and maintainable.
+Thank you for contributing to Sunreach. Community collaboration helps keep this API reliable, secure, and maintainable.
 
 Before you begin, please read this guide so your work fits the project structure and review process.
 
@@ -42,7 +42,7 @@ Create a local environment file named `.env` in the project root and configure t
 Example:
 
 ```env
-APP_NAME=News Social API
+APP_NAME=Sunreach
 APP_VERSION=0.1.0
 APP_HOST=0.0.0.0
 APP_PORT=8000

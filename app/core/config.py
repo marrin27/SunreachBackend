@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     )
 
     # Application
-    app_name: str = Field(default="News Social API", alias="APP_NAME")
+    app_name: str = Field(default="Sunreach", alias="APP_NAME")
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
     environment: str = Field(default="development", alias="ENVIRONMENT")
     debug: bool = Field(default=True, alias="DEBUG")

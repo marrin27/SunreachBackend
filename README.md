@@ -1,6 +1,6 @@
-# News Social API
+# Sunreach
 
-Backend API for a news-oriented social platform built with FastAPI, Python 3.13 and MongoDB.
+Backend API for the Sunreach social platform built with FastAPI, Python 3.13 and MongoDB.
 
 The current implemented surface is authentication and session management:
 
@@ -91,7 +91,7 @@ pip install -r requirements.txt
 Create a `.env` file in the backend root. Example:
 
 ```env
-APP_NAME=News Social API
+APP_NAME=Sunreach
 APP_VERSION=0.1.0
 APP_HOST=0.0.0.0
 APP_PORT=8000
