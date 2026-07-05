@@ -1,10 +1,20 @@
 # Contributing to Sunreach
 
-Thank you for contributing to Sunreach. Community collaboration helps keep this API reliable, secure, and maintainable.
+Thank you for your interest in contributing to Sunreach Backend! Every contribution, whether it's code, documentation, testing, or bug reports, helps improve the project.
 
-Before you begin, please read this guide so your work fits the project structure and review process.
+Before you begin, please read this guide to understand the project's structure, development workflow, and contribution process.
 
-## Scope and philosophy
+---
+
+## 🤝 Code of Conduct
+
+This project is committed to providing a welcoming, respectful, and inclusive environment for everyone.
+
+By participating, you agree to abide by the project's `CODE_OF_CONDUCT.md`.
+
+---
+
+## Project Scope
 
 This repository contains the backend API for a news-oriented social platform built with FastAPI and MongoDB.
 
@@ -29,8 +39,8 @@ Make sure the following tools are available locally:
 ## Local setup
 
 ```bash
-git clone <your-fork-url>
-cd backend
+git clone https://github.com/<your-username>/SunreachBackend.git
+cd SunreachBackend
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -63,7 +73,28 @@ Run the service locally:
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-## Branch naming
+## Reporting Bugs
+
+Before opening a bug report:
+
+- Search existing Issues to avoid duplicates.
+- Include clear reproduction steps.
+- Describe the expected and actual behavior.
+- Include relevant logs or stack traces when appropriate.
+- Specify your operating system, Python version, and database version if relevant.
+
+## Suggesting New Features
+
+Feature proposals are always welcome.
+
+When opening a feature request:
+
+- Clearly describe the problem being solved.
+- Explain the proposed solution.
+- Consider backward compatibility and API consistency.
+- Keep proposals focused on a single feature.
+
+## Branch Naming Convention
 
 Create branches from `main` using a clear, consistent format:
 
@@ -79,9 +110,19 @@ Examples:
 - `fix/media-upload-validation`
 - `refactor/user-repository-layer`
 
-## Commit messages
+Always branch from the latest version of `main`.
 
-Use short, semantic commit messages in lowercase and imperative mood:
+## Commit Messages
+
+Sunreach Backend follows the **Conventional Commits** specification.
+
+Use commit messages in the following format:
+
+```text
+type: short description
+```
+
+Examples:
 
 - `feat: add refresh token rotation support`
 - `fix: resolve media deletion authorization issue`
@@ -89,7 +130,9 @@ Use short, semantic commit messages in lowercase and imperative mood:
 - `docs: update local setup instructions`
 - `test: add coverage for auth login edge cases`
 
-## Backend architecture guardrails
+Keep commit messages concise and focused on a single logical change.
+
+## Backend Architecture Guidelines
 
 Please keep the codebase aligned with these conventions:
 
@@ -99,6 +142,8 @@ Please keep the codebase aligned with these conventions:
 - Use Pydantic models from `app/models/` for validation and response contracts.
 - Prefer dependency injection and reusable helpers over duplicated logic.
 - Keep production code free of debug output such as `print()`, `console.log()`, or temporary alerts.
+- Prefer asynchronous APIs whenever appropriate.
+- Keep database access isolated within repository classes.
 
 ## Security and data handling
 
@@ -106,30 +151,29 @@ Please treat user and system data carefully:
 
 - Never commit secrets, tokens, private keys, passwords, or real personal data.
 - Use environment variables for configuration.
+- Never expose internal stack traces or implementation details through API responses.
 - Do not log sensitive information such as access tokens, refresh tokens, or password values.
+- Apply the principle of least privilege when introducing new permissions or roles.
 - Validate inputs and handle errors safely.
 
 ## Testing expectations
 
-Before opening a pull request, verify your changes locally:
+Before opening a Pull Request, ensure:
 
-```bash
-pytest
-```
+- All existing tests pass.
+- New functionality includes tests whenever practical.
+- New or modified endpoints have been verified manually.
+- The application starts successfully with your changes.
 
-If you add or change behavior, add or update tests whenever possible so regressions are easier to catch.
+## Submitting a Pull Request
 
-## Pull request checklist
+Please ensure your contribution is ready for review before opening a Pull Request.
 
-Before submitting a PR, confirm that:
-
-- Your branch is based on the latest `main`.
-- Your changes are scoped and documented clearly.
-- New behavior is covered by tests when applicable.
-- No secrets or local-only configuration are included.
-- The API still runs locally and relevant endpoints behave as expected.
-
-Use a PR description like this:
+1. Keep each Pull Request focused on a single logical change.
+2. Rebase or update your branch with the latest `main`.
+3. Ensure all tests pass.
+4. Link the related Issue whenever applicable.
+5. Complete the Pull Request template.
 
 ```md
 ### Summary
@@ -144,6 +188,36 @@ Use a PR description like this:
 - [ ] Reviewed for security and configuration safety
 ```
 
-## License
+## ✍️ Developer Certificate of Origin (DCO)
 
-By contributing to this project, you agree that your changes will be distributed under the repository license.
+Sunreach Backend uses the **Developer Certificate of Origin (DCO)** instead of a Contributor License Agreement (CLA).
+
+By signing off your commits, you certify that you have the right to submit your contribution under the project's license.
+
+Every commit must include a `Signed-off-by` line.
+
+Create signed commits using:
+
+```bash
+git commit -s -m "Your commit message"
+```
+
+Git will automatically append:
+
+```text
+Signed-off-by: Your Name <your.email@example.com>
+```
+
+If you forgot to sign a commit:
+
+```bash
+git commit --amend --signoff
+```
+
+Pull Requests containing unsigned commits may be rejected until all commits are properly signed.
+
+For more information, see the `DCO` file included in this repository.
+
+## 📄 License
+
+Unless explicitly stated otherwise, all accepted contributions will be licensed under the terms of the **GNU Affero General Public License v3.0 (or any later version)**, consistent with the project's `LICENSE` file.
