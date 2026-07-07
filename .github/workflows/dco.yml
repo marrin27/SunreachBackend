@@ -16,4 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: tim-actions/dco@v1
+      - uses: tim-actions/dco@master
+        with:
+          commits: 1

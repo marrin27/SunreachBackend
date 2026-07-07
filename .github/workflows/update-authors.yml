@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
 
       - name: Generate Contributors List
-        uses: minicli/action-contributors@v1
+        uses: minicli/action-contributors@v3.3
         env:
           CONTRIB_REPOSITORY: ${{ github.repository }}
           CONTRIB_OUTPUT_FILE: AUTHORS.md
