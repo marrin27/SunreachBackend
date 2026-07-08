@@ -31,7 +31,7 @@ jobs:
           CONTRIB_IGNORE: github-actions[bot],dependabot[bot]
 
       - name: Commit and Push Changes
-        uses: test-room-7/action-update-file@v1
+        uses: test-room-7/action-update-file@v2
         with:
           file-path: AUTHORS.md
           commit-msg: "docs(authors): update contributors list [skip ci]"
