@@ -9,8 +9,8 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
 from app.dependencies.services import get_feed_interaction_service, get_feed_service
 from app.models.feed import (
-    FeedCreateRequest,
     FeedCommentsPageResponse,
+    FeedCreateRequest,
     FeedDetailResponse,
     FeedEntityType,
     FeedResponse,
@@ -20,7 +20,6 @@ from app.models.feed import (
 from app.models.feed_interaction import FeedInteractionResponse, VoteRequest
 from app.services.feed_interaction_service import FeedInteractionService
 from app.services.feed_service import FeedService
-
 
 router = APIRouter(prefix="/feeds", tags=["feed"])
 

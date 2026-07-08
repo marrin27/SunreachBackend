@@ -7,7 +7,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 FeedSource = Literal["global", "users", "forums"]
 FeedEntityType = Literal["news", "opinion"]
 FeedRouteScope = Literal["u", "f"]
@@ -91,14 +90,14 @@ class FeedResponse(BaseModel):
 
 class FeedDetailResponse(BaseModel):
     item: FeedItem
-    parentComments: list["FeedComment"] = Field(default_factory=list)
+    parentComments: list[FeedComment] = Field(default_factory=list)
     parentCommentsLimit: int = 10
     parentCommentsNextCursor: str | None = None
     hasMoreParentComments: bool = False
 
 
 class FeedCommentsPageResponse(BaseModel):
-    items: list["FeedComment"]
+    items: list[FeedComment]
     nextCursor: str | None = None
     hasMore: bool
     limit: int

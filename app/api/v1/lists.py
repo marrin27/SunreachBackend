@@ -8,15 +8,12 @@ from app.dependencies.auth import get_current_user_document
 from app.dependencies.services import get_list_service
 from app.models.list import (
     ListCreateRequest,
-    ListFeedCreateRequest,
     ListFeedItemResponse,
-    ListFeedPositionUpdateRequest,
+    ListFeedsPageResponse,
     ListPageResponse,
     ListResponse,
-    ListFeedsPageResponse,
 )
 from app.services.list_service import ListService
-
 
 router = APIRouter(prefix="/lists", tags=["lists"])
 

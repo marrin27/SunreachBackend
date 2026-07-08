@@ -8,7 +8,6 @@ from bson import ObjectId
 
 from app.models.feed import FeedContainerType, FeedEntityType, FeedRouteScope
 
-
 FEED_SORT = [
     ("publishedAt", -1),
     ("_id", -1),

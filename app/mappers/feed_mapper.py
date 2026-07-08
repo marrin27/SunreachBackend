@@ -7,8 +7,8 @@ from bson import ObjectId
 
 from app.models.feed import (
     FeedAuthorSummary,
-    FeedForumSummary,
     FeedEntityType,
+    FeedForumSummary,
     FeedItem,
 )
 

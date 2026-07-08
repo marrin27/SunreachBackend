@@ -1,7 +1,10 @@
 """Structured logging configuration using Structlog and rotating file handlers."""
 
-import logging, structlog, os
+import logging
+import os
 from logging.handlers import TimedRotatingFileHandler
+
+import structlog
 
 # Create the logs directory and configure a daily rotating file handler.
 os.makedirs("logs", exist_ok=True)

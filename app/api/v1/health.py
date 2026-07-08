@@ -6,7 +6,6 @@ from fastapi import APIRouter, Request, status
 
 from app.database.mongodb import ping_mongodb
 
-
 router = APIRouter(tags=["health"])
 
 

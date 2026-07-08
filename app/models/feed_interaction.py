@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 
 from app.models.feed import FeedEntityType
 
-
 VoteValue = Literal[-1, 1]
 
 

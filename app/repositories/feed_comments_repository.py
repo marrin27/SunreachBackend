@@ -7,7 +7,6 @@ from typing import Any
 
 from bson import ObjectId
 
-
 COMMENT_SORT = [
     ("createdAt", -1),
     ("_id", -1),

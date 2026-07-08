@@ -11,7 +11,6 @@ from app.repositories.feed_repository import FeedRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
 
-
 RECENT_NEWS_LIMIT = 10
 
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import os
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -14,7 +14,6 @@ from app.core.config import get_settings
 from app.models.media import MediaResponse
 from app.repositories.media_repository import MediaRepository
 from app.services.media_storage import MediaStorage
-
 
 settings = get_settings()
 
@@ -58,7 +57,7 @@ class MediaService:
         content_type = self._validate_content_type(file.content_type)
         original_filename = self._get_original_filename(file)
         media_id = uuid4().hex
-        created_at = datetime.now(timezone.utc)
+        created_at = datetime.now(UTC)
         object_key = self._build_object_key(
             media_id=media_id,
             original_filename=original_filename,

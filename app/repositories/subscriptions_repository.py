@@ -6,7 +6,6 @@ from typing import Any
 
 from bson import ObjectId
 
-
 ACTIVE_FOLLOW_STATUSES = ["active", "accepted", "following"]
 ACTIVE_MEMBERSHIP_STATUSES = ["active", "accepted", "member", "joined"]
 

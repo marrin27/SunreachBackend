@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 
@@ -22,7 +22,7 @@ class RefreshTokensRepository:
         expires_at: datetime,
     ) -> dict[str, Any]:
         """Create a refresh-token record for a token family."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         document = {
             "userId": user_id,
@@ -68,7 +68,7 @@ class RefreshTokensRepository:
             },
             {
                 "$set": {
-                    "revokedAt": datetime.now(timezone.utc),
+                    "revokedAt": datetime.now(UTC),
                     "reason": reason,
                     "replacedByJti": replaced_by_jti,
                 }
@@ -89,7 +89,7 @@ class RefreshTokensRepository:
             },
             {
                 "$set": {
-                    "revokedAt": datetime.now(timezone.utc),
+                    "revokedAt": datetime.now(UTC),
                     "reason": reason,
                 }
             },
@@ -109,7 +109,7 @@ class RefreshTokensRepository:
             },
             {
                 "$set": {
-                    "revokedAt": datetime.now(timezone.utc),
+                    "revokedAt": datetime.now(UTC),
                     "reason": reason,
                 }
             },

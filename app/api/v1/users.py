@@ -13,7 +13,6 @@ from app.models.user import UserDetailResponse, UserListResponse
 from app.services.feed_service import FeedService
 from app.services.user_service import UserService
 
-
 router = APIRouter(prefix="/users", tags=["users"])
 
 

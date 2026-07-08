@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import HTTPException, status
@@ -12,7 +12,6 @@ from app.models.list import (
 )
 from app.repositories.feed_repository import FeedRepository
 from app.repositories.lists_repository import ListsRepository
-
 
 ALLOWED_SORTS = {
     "recent",
@@ -40,7 +39,7 @@ class ListService:
         current_user: dict[str, Any],
         payload: ListCreateRequest,
     ) -> dict[str, Any]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         document: dict[str, Any] = {
             "title": payload.title,
             "description": payload.description,
@@ -105,7 +104,7 @@ class ListService:
             {
                 "listId": list_id,
                 "userId": current_user["_id"],
-                "createdAt": datetime.now(timezone.utc),
+                "createdAt": datetime.now(UTC),
             }
         )
 
@@ -142,7 +141,7 @@ class ListService:
 
         max_position = await self.lists_repository.find_max_position(payload.listId)
         position = max_position + 1000.0
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         list_feed_document: dict[str, Any] = {
             "listId": payload.listId,

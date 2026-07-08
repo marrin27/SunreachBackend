@@ -20,21 +20,22 @@ from app.dependencies.mongodb import (
     get_user_lists_collection,
     get_users_collection,
 )
-from app.repositories.feed_repository import FeedRepository
 from app.repositories.feed_comments_repository import FeedCommentsRepository
 from app.repositories.feed_interactions_repository import FeedInteractionsRepository
+from app.repositories.feed_repository import FeedRepository
 from app.repositories.lists_repository import ListsRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
 from app.services.auth_service import AuthService
-from app.services.feed_service import FeedService
 from app.services.feed_interaction_service import FeedInteractionService
+from app.services.feed_service import FeedService
+from app.services.list_service import ListService
 from app.services.media_service import MediaService
 from app.services.media_storage import MediaStorage, build_media_storage
 from app.services.user_service import UserService
-from app.services.list_service import ListService
+
 
 def get_users_repository(
     users_collection: Any = Depends(get_users_collection),

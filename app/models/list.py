@@ -5,7 +5,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 ListVisibility = Literal["public", "private"]
 ListSortCriteria = Literal[
     "recent",

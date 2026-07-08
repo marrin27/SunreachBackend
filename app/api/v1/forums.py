@@ -25,7 +25,6 @@ from app.repositories.feed_repository import FeedRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.services.feed_service import FeedService
 
-
 router = APIRouter(prefix="/forums", tags=["forums"])
 
 

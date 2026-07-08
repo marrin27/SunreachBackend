@@ -6,7 +6,6 @@ from datetime import date, datetime
 
 import pytz
 
-
 try:
     from dateutil.parser import isoparse
 

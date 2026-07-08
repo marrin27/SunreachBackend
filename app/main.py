@@ -21,7 +21,6 @@ from app.middlewares.logs.logging import LoggingMiddleware
 from app.services.firebase import init_firebase
 from app.services.rate_limit import limiter
 
-
 settings = get_settings()
 
 

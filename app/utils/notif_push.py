@@ -1,9 +1,10 @@
 """Firebase Cloud Messaging helpers for sending push notifications."""
 
-from firebase_admin import messaging
-from typing import List
 
-def send_push(tokens: List[str], title: str, body: str, data: dict = {}) -> dict:
+from firebase_admin import messaging
+
+
+def send_push(tokens: list[str], title: str, body: str, data: dict = {}) -> dict:
     """Send a push notification via FCM to a single token or multiple tokens."""
     try:
         if len(tokens) == 1:

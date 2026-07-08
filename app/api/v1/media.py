@@ -9,7 +9,6 @@ from app.dependencies.services import get_media_service
 from app.models.media import MediaResponse
 from app.services.media_service import MediaService
 
-
 router = APIRouter(prefix="/media", tags=["media"])
 
 

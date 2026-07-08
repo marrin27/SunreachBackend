@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import secrets
 import string
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 from bson import ObjectId
@@ -13,9 +13,9 @@ from pymongo.errors import DuplicateKeyError
 
 from app.mappers.feed_mapper import build_feed_item
 from app.models.feed import (
-    FeedCreateRequest,
     FeedComment,
     FeedCommentsPageResponse,
+    FeedCreateRequest,
     FeedDetailResponse,
     FeedEntityType,
     FeedItem,
@@ -23,8 +23,8 @@ from app.models.feed import (
     FeedRouteScope,
     FeedSource,
 )
-from app.repositories.feed_interactions_repository import FeedInteractionsRepository
 from app.repositories.feed_comments_repository import FeedCommentsRepository
+from app.repositories.feed_interactions_repository import FeedInteractionsRepository
 from app.repositories.feed_repository import FeedRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.utils.feed_cursor import (
@@ -35,7 +35,6 @@ from app.utils.feed_cursor import (
     encode_feed_cursor,
 )
 from app.utils.normalization import normalize_handle
-
 
 PUBLIC_ID_ALPHABET = string.ascii_letters + string.digits
 PUBLIC_ID_LENGTH = 8
@@ -66,7 +65,7 @@ class FeedService:
         payload: FeedCreateRequest,
     ) -> FeedDetailResponse:
         """Create a published feed document after enforcing model invariants."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         author_id = str(current_user["_id"])
         container_id = str(payload.container.id)
 

@@ -16,7 +16,6 @@ from app.models.auth import (
 from app.models.user import PublicUserProfile
 from app.services.auth_service import AuthService
 
-
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 

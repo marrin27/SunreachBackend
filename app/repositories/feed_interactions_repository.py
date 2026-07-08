@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal
-
 
 InteractionKind = Literal["vote", "repost"]
 
@@ -28,7 +27,7 @@ class FeedInteractionsRepository:
             user_id=user_id,
             kind="vote",
         )
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         if existing is None:
             document = {
@@ -105,7 +104,7 @@ class FeedInteractionsRepository:
             user_id=user_id,
             kind="repost",
         )
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         if existing is None:
             document = {

@@ -6,13 +6,11 @@ import asyncio
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
-from typing import Deque, Dict, Set
 
 from fastapi import FastAPI, Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import get_settings
-
 
 settings = get_settings()
 
@@ -25,7 +23,7 @@ class GuardConfig:
     threshold: int = int(settings.abuse_threshold)
     base_ban: int = int(settings.abuse_base_ban)
     ban_factor: float = float(settings.abuse_ban_factor)
-    exclude_paths: Set[str] = field(default_factory=lambda: {"/health"})
+    exclude_paths: set[str] = field(default_factory=lambda: {"/health"})
 
 
 # Each entry maps an HTTP status code to (threshold, should_ban).
@@ -48,9 +46,9 @@ class AbuseGuard(BaseHTTPMiddleware):
     def __init__(self, app: FastAPI, config: GuardConfig | None = None) -> None:
         super().__init__(app)
         self.cfg = config or GuardConfig()
-        self._errors: Dict[str, Deque[float]] = defaultdict(deque)
-        self._bans: Dict[str, tuple[float, int]] = {}
-        self._last_ban: Dict[str, tuple[float, float]] = {}
+        self._errors: dict[str, deque[float]] = defaultdict(deque)
+        self._bans: dict[str, tuple[float, int]] = {}
+        self._last_ban: dict[str, tuple[float, float]] = {}
         self._lock = asyncio.Lock()
 
     async def dispatch(self, request: Request, call_next):

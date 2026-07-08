@@ -2,7 +2,7 @@ from __future__ import annotations
 
 """Authentication service layer for validating users and issuing access tokens."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import HTTPException, status
@@ -33,9 +33,9 @@ from app.repositories.users_repository import UsersRepository
 def _as_utc_aware(value: datetime) -> datetime:
     """Treat MongoDB naive datetimes as UTC before comparing expirations."""
     if value.tzinfo is None or value.tzinfo.utcoffset(value) is None:
-        return value.replace(tzinfo=timezone.utc)
+        return value.replace(tzinfo=UTC)
 
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 class AuthService:
@@ -131,7 +131,7 @@ class AuthService:
         if not isinstance(expires_at, datetime):
             raise self._invalid_refresh_token_exception()
 
-        if _as_utc_aware(expires_at) <= datetime.now(timezone.utc):
+        if _as_utc_aware(expires_at) <= datetime.now(UTC):
             await self.refresh_tokens_repository.revoke_by_token_hash(
                 token_hash=token_hash,
                 reason="expired",

@@ -1,8 +1,10 @@
 """Translation utilities using the googletrans library."""
 
+import asyncio
+import inspect
 from functools import partial
-import asyncio, inspect
-from googletrans import Translator        # googletrans==4.0.0-rc1
+
+from googletrans import Translator  # googletrans==4.0.0-rc1
 
 translator = Translator(service_urls=["translate.googleapis.com"])
 

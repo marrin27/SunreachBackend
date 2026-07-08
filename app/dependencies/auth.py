@@ -14,7 +14,6 @@ from app.mappers.user_mapper import build_public_user_profile
 from app.models.user import PublicUserProfile
 from app.repositories.users_repository import UsersRepository
 
-
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
