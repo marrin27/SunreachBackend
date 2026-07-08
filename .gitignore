@@ -93,7 +93,6 @@ Thumbs.db
 
 dump/
 *.bson
-*.json.gz
 
 # =========================
 # Docker local overrides
@@ -108,3 +107,11 @@ docker-compose.override.yml
 tmp/
 temp/
 .cache/
+
+# Python version management
+.python-version
+.ipynb_checkpoints/
+*.sqlite3
+*.db
+.prof
+*.prof
