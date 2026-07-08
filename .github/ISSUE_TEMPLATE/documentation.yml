@@ -1,0 +1,33 @@
+name: Documentation
+description: Report documentation errors or suggest documentation improvements.
+title: "[Docs]: "
+labels:
+  - documentation
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help us improve the documentation.
+
+  - type: textarea
+    id: affected
+    attributes:
+      label: Affected Documentation
+      description: Which page or document is affected?
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Issue
+      description: Describe what is incorrect, missing, or unclear.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested Improvement
+      description: Describe how the documentation could be improved.

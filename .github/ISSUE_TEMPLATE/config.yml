@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Security Vulnerabilities
+    about: Please report security vulnerabilities according to SECURITY.md instead of opening a public issue.
+    url: https://github.com/marrin27/SunreachBackend/blob/main/SECURITY.md
