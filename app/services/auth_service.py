@@ -89,8 +89,8 @@ class AuthService:
                 payload.refreshToken,
                 expected_type="refresh",
             )
-        except InvalidTokenError:
-            raise self._invalid_refresh_token_exception()
+        except InvalidTokenError as err:
+            raise self._invalid_refresh_token_exception() from err
 
         user_id = token_payload["sub"]
         token_jti = token_payload["jti"]

@@ -4,8 +4,10 @@
 from firebase_admin import messaging
 
 
-def send_push(tokens: list[str], title: str, body: str, data: dict = {}) -> dict:
+def send_push(tokens: list[str], title: str, body: str, data: dict | None = None) -> dict:
     """Send a push notification via FCM to a single token or multiple tokens."""
+    if data is None:
+        data = {}
     try:
         if len(tokens) == 1:
             msg = messaging.Message(

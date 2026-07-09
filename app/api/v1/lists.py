@@ -114,7 +114,8 @@ async def add_feed_to_list(
     list_service: ListService = Depends(get_list_service),
 ) -> ListFeedItemResponse:
     """Add a feed to a list and keep preview data synchronized."""
-    return await list_service.add_feed_to_list( # need to adjust to use path parameters instead of request body
+    return await list_service.add_feed_to_list( 
+    # need to adjust to use path parameters instead of request body
         current_user=current_user,
         list_id=id,
         feed_id=feedId,
@@ -133,7 +134,8 @@ async def update_list_feed_position(
     list_service: ListService = Depends(get_list_service),
 ) -> ListFeedItemResponse:
     """Update the position for a single list-feed relation."""
-    return await list_service.update_list_feed_position( # need to adjust to use path parameters instead of request body
+    return await list_service.update_list_feed_position( 
+        # need to adjust to use path parameters instead of request body
         current_user=current_user,
         list_id=id,
         feed_id=feedId,

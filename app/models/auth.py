@@ -28,7 +28,7 @@ class LoginRequest(BaseModel):
                 valid_email = validate_email(value, check_deliverability=False)
                 return valid_email.email
             except EmailNotValidError as exc:
-                raise ValueError(f"Invalid email: {str(exc)}")
+                raise ValueError(f"Invalid email: {str(exc)}") from exc
 
         return value
 

@@ -93,6 +93,7 @@ Thumbs.db
 
 dump/
 *.bson
+app/utils/generate_password_hash.py
 
 # =========================
 # Docker local overrides

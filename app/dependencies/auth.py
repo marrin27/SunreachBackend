@@ -41,8 +41,8 @@ async def get_current_user_document(
             credentials.credentials,
             expected_type="access",
         )
-    except InvalidTokenError:
-        raise _credentials_exception()
+    except InvalidTokenError as err:
+        raise _credentials_exception() from err
 
     user_id = payload["sub"]
 
