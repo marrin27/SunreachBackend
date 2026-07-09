@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-"""Public user profile models used by the API responses."""
-
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.feed import FeedItem
 
+"""Public user profile models used by the API responses."""
 
 class ProfileStats(BaseModel):
     """Public-facing counts of user relationships and content statistics."""

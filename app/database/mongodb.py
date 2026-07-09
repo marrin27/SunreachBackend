@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-"""MongoDB connection helpers and automatic index creation."""
-
 from typing import Any
 
 from fastapi import FastAPI
 from pymongo import ASCENDING, DESCENDING, AsyncMongoClient
 
 from app.core.config import get_settings
+
+"""MongoDB connection helpers and automatic index creation."""
 
 settings = get_settings()
 

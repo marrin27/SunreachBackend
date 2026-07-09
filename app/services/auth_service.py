@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-"""Authentication service layer for validating users and issuing access tokens."""
-
 from datetime import UTC, datetime
 from typing import Any
 
@@ -29,6 +27,7 @@ from app.models.auth import (
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
 from app.repositories.users_repository import UsersRepository
 
+"""Authentication service layer for validating users and issuing access tokens."""
 
 def _as_utc_aware(value: datetime) -> datetime:
     """Treat MongoDB naive datetimes as UTC before comparing expirations."""

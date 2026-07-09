@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-"""FastAPI dependency providers for MongoDB database access."""
-
 from typing import Any
 
 from fastapi import Depends, HTTPException, Request, status
 
 from app.core.config import get_settings
+
+"""FastAPI dependency providers for MongoDB database access."""
 
 settings = get_settings()
 

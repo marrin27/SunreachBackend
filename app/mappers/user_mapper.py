@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-"""Utilities for converting raw user documents into public API profiles."""
-
 from typing import Any
 
 from app.models.user import PublicUserProfile
+
+"""Utilities for converting raw user documents into public API profiles."""
 
 
 def _safe_int(value: Any, default: int = 0) -> int:

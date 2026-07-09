@@ -21,3 +21,6 @@ select = [
 ]
 
 ignore = []
+
+[lint.per-file-ignores]
+"app/api/**/*.py" = ["B008"]

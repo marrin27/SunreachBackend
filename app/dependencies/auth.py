@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-"""Authentication dependency providers for verifying bearer tokens and users."""
-
 from typing import Any
 
 from fastapi import Depends, HTTPException, status
@@ -13,6 +11,8 @@ from app.dependencies.services import get_users_repository
 from app.mappers.user_mapper import build_public_user_profile
 from app.models.user import PublicUserProfile
 from app.repositories.users_repository import UsersRepository
+
+"""Authentication dependency providers for verifying bearer tokens and users."""
 
 bearer_scheme = HTTPBearer(auto_error=False)
 

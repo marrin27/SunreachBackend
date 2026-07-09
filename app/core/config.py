@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-"""Application settings and configuration helpers."""
-
 from functools import lru_cache
 from typing import Annotated, Any
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+"""Application settings and configuration helpers."""
 
 class Settings(BaseSettings):
     """
