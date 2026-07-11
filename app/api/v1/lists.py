@@ -9,6 +9,7 @@ from app.dependencies.services import get_list_service
 from app.models.list import (
     ListCreateRequest,
     ListFeedItemResponse,
+    ListFeedPositionUpdateRequest,
     ListFeedsPageResponse,
     ListPageResponse,
     ListResponse,
@@ -114,8 +115,7 @@ async def add_feed_to_list(
     list_service: ListService = Depends(get_list_service),
 ) -> ListFeedItemResponse:
     """Add a feed to a list and keep preview data synchronized."""
-    return await list_service.add_feed_to_list( 
-    # need to adjust to use path parameters instead of request body
+    return await list_service.add_feed_to_list(
         current_user=current_user,
         list_id=id,
         feed_id=feedId,
@@ -128,17 +128,18 @@ async def add_feed_to_list(
     status_code=status.HTTP_200_OK,
 )
 async def update_list_feed_position(
+    payload: ListFeedPositionUpdateRequest,
     id: str = Path(..., description="Identifier of the list to which the feed will be added."),
     feedId: str = Path(..., description="Identifier of the feed whose position will be updated."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
 ) -> ListFeedItemResponse:
     """Update the position for a single list-feed relation."""
-    return await list_service.update_list_feed_position( 
-        # need to adjust to use path parameters instead of request body
+    return await list_service.update_list_feed_position(
         current_user=current_user,
         list_id=id,
         feed_id=feedId,
+        payload=payload,
     )
 
 
@@ -160,4 +161,6 @@ async def delete_list_feed(
     )
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 

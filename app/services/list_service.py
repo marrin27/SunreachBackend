@@ -7,7 +7,6 @@ from fastapi import HTTPException, status
 
 from app.models.list import (
     ListCreateRequest,
-    ListFeedCreateRequest,
     ListFeedPositionUpdateRequest,
 )
 from app.repositories.feed_repository import FeedRepository
@@ -113,15 +112,14 @@ class ListService:
     async def add_feed_to_list(
         self,
         current_user: dict[str, Any],
-        payload: ListFeedCreateRequest,
+        list_id: str,
+        feed_id: str,
     ) -> dict[str, Any]:
-        list_document = await self._get_list_or_404(payload.listId)
+        list_document = await self._get_list_or_404(list_id)
         self._assert_write_permission(list_document, current_user)
 
-        feed_documents = await self.feed_repository.find_feeds_by_ids(
-            [payload.feedId]
-        )
-        feed_document = feed_documents.get(payload.feedId)
+        feed_documents = await self.feed_repository.find_feeds_by_ids([feed_id])
+        feed_document = feed_documents.get(feed_id)
 
         if feed_document is None:
             raise HTTPException(
@@ -130,8 +128,8 @@ class ListService:
             )
 
         existing = await self.lists_repository.find_list_feed_by_list_and_feed(
-            payload.listId,
-            payload.feedId,
+            list_id,
+            feed_id,
         )
         if existing is not None:
             raise HTTPException(
@@ -139,13 +137,13 @@ class ListService:
                 detail="Feed already exists in this list.",
             )
 
-        max_position = await self.lists_repository.find_max_position(payload.listId)
+        max_position = await self.lists_repository.find_max_position(list_id)
         position = max_position + 1000.0
         now = datetime.now(UTC)
 
         list_feed_document: dict[str, Any] = {
-            "listId": payload.listId,
-            "feedId": payload.feedId,
+            "listId": list_id,
+            "feedId": feed_id,
             "addedAt": now,
             "position": position,
         }
@@ -197,13 +195,18 @@ class ListService:
     async def update_list_feed_position(
         self,
         current_user: dict[str, Any],
-        list_feed_id: str,
+        list_id: str,
+        feed_id: str,
         payload: ListFeedPositionUpdateRequest,
     ) -> dict[str, Any]:
-        list_feed_document = await self._get_list_feed_or_404(list_feed_id)
+        list_feed_document = await self._get_list_feed_for_list_and_feed_or_404(
+            list_id=list_id,
+            feed_id=feed_id,
+        )
         list_document = await self._get_list_or_404(list_feed_document["listId"])
         self._assert_write_permission(list_document, current_user)
 
+        list_feed_id = str(list_feed_document["_id"])
         updated = await self.lists_repository.update_list_feed_position(
             list_feed_id,
             payload.position,
@@ -230,12 +233,17 @@ class ListService:
     async def delete_list_feed(
         self,
         current_user: dict[str, Any],
-        list_feed_id: str,
+        list_id: str,
+        feed_id: str,
     ) -> None:
-        list_feed_document = await self._get_list_feed_or_404(list_feed_id)
+        list_feed_document = await self._get_list_feed_for_list_and_feed_or_404(
+            list_id=list_id,
+            feed_id=feed_id,
+        )
         list_document = await self._get_list_or_404(list_feed_document["listId"])
         self._assert_write_permission(list_document, current_user)
 
+        list_feed_id = str(list_feed_document["_id"])
         deleted = await self.lists_repository.delete_list_feed(list_feed_id)
         if deleted == 0:
             raise HTTPException(
@@ -417,6 +425,23 @@ class ListService:
             )
         return list_feed_document
 
+    async def _get_list_feed_for_list_and_feed_or_404(
+        self,
+        *,
+        list_id: str,
+        feed_id: str,
+    ) -> dict[str, Any]:
+        list_feed_document = await self.lists_repository.find_list_feed_by_list_and_feed(
+            list_id,
+            feed_id,
+        )
+        if list_feed_document is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="List feed relation not found.",
+            )
+        return list_feed_document
+
     @staticmethod
     def _assert_read_permission(
         list_document: dict[str, Any],
@@ -440,3 +465,5 @@ class ListService:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only the creator can modify the list.",
             )
+
+

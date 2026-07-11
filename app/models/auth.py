@@ -26,7 +26,7 @@ class LoginRequest(BaseModel):
         if "@" in value and not value.startswith("@"):
             try:
                 valid_email = validate_email(value, check_deliverability=False)
-                return valid_email.email
+                return valid_email.normalized
             except EmailNotValidError as exc:
                 raise ValueError(f"Invalid email: {str(exc)}") from exc
 
@@ -74,3 +74,4 @@ class RefreshTokenResponse(TokenPairResponse):
 
 class LogoutResponse(BaseModel):
     message: str
+
