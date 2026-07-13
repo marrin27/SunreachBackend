@@ -1,6 +1,8 @@
-# Sunreach
+# Sunreach Backend
 
-Backend API for the Sunreach social platform built with FastAPI, Python 3.13 and MongoDB.
+Backend API powering the Sunreach social platform.
+
+Sunreach is an open-source social news platform focused on modularity, scalability, accessibility and community-driven discussions. This repository contains the FastAPI backend responsible for authentication, business logic, media management and data persistence.
 
 The current implemented surface is authentication and session management:
 
@@ -10,6 +12,16 @@ The current implemented surface is authentication and session management:
 - Rotating refresh tokens stored in MongoDB.
 - Logout by refresh-token revocation.
 - Current-user profile lookup with Bearer authentication.
+  
+## Features
+
+- JWT authentication
+- Refresh token rotation
+- MongoDB persistence
+- Media management
+- Feed interactions
+- OpenAPI documentation
+- Modular architecture
 
 ## Tech Stack
 
@@ -22,6 +34,12 @@ The current implemented surface is authentication and session management:
 - PyJWT
 - Argon2 password hashing through `pwdlib[argon2]`
 - SlowAPI rate limiting
+
+## Project Status
+
+🚧 Sunreach Backend is currently under active development.
+
+The API is not considered production-ready yet. Features and endpoints may change before the first stable release.
 
 ## Project Structure
 
@@ -509,3 +527,17 @@ Do not store plain-text passwords in MongoDB or seed files.
 - Store only refresh-token hashes in MongoDB.
 - Never expose `passwordHash`, `emailNormalized`, `handleNormalized`, refresh-token documents, or `isActive` in public API responses.
 - Keep access-token lifetimes short and rely on refresh-token rotation for longer sessions.
+
+## Documentation
+
+- CONTRIBUTING.md
+- CODE_OF_CONDUCT.md
+- SECURITY.md
+- DCO
+- LICENSE
+
+## License
+
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later).
+
+See the LICENSE file for details.
