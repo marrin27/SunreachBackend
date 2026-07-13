@@ -101,4 +101,3 @@ def decode_comment_cursor(cursor: str) -> dict[str, str]:
         "createdAt": created_at,
         "_id": comment_id,
     }
-
