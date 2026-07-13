@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     api_v1_prefix: str = Field(default="/api/v1", alias="API_V1_PREFIX")
 
     # MongoDB
-    mongo_uri: str = Field(default="mongodb://localhost:27017", alias="MONGO_URI")
+    mongo_uri: str = Field(..., alias="MONGO_URI")
     mongo_db_name: str = Field(default="news_social_app", alias="MONGO_DB_NAME")
     mongo_users_collection: str = Field(default="users", alias="MONGO_USERS_COLLECTION")
     mongo_refresh_tokens_collection: str = Field(
@@ -66,10 +66,7 @@ class Settings(BaseSettings):
     )
         
     # JWT
-    jwt_secret_key: SecretStr = Field(
-        default=SecretStr("change_me_with_a_secure_random_secret"),
-        alias="JWT_SECRET_KEY",
-    )
+    jwt_secret_key: SecretStr = Field(..., alias="JWT_SECRET_KEY")
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
     
     access_token_expire_minutes: int = Field(
@@ -115,13 +112,10 @@ class Settings(BaseSettings):
         default=209_715_200,
         alias="MAX_MEDIA_SIZE_BYTES",
     )
-    minio_endpoint: str = Field(default="localhost:9000", alias="MINIO_ENDPOINT")
-    minio_access_key: str = Field(default="devuser", alias="MINIO_ACCESS_KEY")
-    minio_secret_key: SecretStr = Field(
-        default=SecretStr("devpassword"),
-        alias="MINIO_SECRET_KEY",
-    )
-    minio_bucket: str = Field(default="media", alias="MINIO_BUCKET")
+    minio_endpoint: str = Field(..., alias="MINIO_ENDPOINT")
+    minio_access_key: str = Field(..., alias="MINIO_ACCESS_KEY")
+    minio_secret_key: SecretStr = Field(..., alias="MINIO_SECRET_KEY")
+    minio_bucket: str = Field(..., alias="MINIO_BUCKET")
     minio_secure: bool = Field(default=False, alias="MINIO_SECURE")
     media_url_ttl_minutes: int = Field(default=30, alias="MEDIA_URL_TTL_MINUTES")
 
