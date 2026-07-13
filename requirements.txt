@@ -17,7 +17,7 @@ slowapi>=0.1.9,<1.0.0
 structlog>=24.1.0,<25.0.0
 
 # Optional existing services from the reused backend
-firebase-admin>=6.7.0,<8.0.0
+firebase-admin>=7.5.0,<8.0.0
 
 # Useful API extras
 email-validator>=2.2.0,<3.0.0
