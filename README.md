@@ -1,8 +1,12 @@
-# Sunreach Backend
+# 📰 Sunreach (Backend)
 
-Backend API powering the Sunreach social platform.
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/status-early%20alpha-orange)]()
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Sunreach is an open-source social news platform focused on modularity, scalability, accessibility and community-driven discussions. This repository contains the FastAPI backend responsible for authentication, business logic, media management and data persistence.
+**Sunreach Backend** is the backend API powering the **Sunreach** social news platform.
+
+Built with **FastAPI**, **MongoDB**, and modern Python technologies, it provides authentication, business logic, media management, persistence, and the REST API consumed by the frontend application.
 
 The current implemented surface is authentication and session management:
 
@@ -12,8 +16,11 @@ The current implemented surface is authentication and session management:
 - Rotating refresh tokens stored in MongoDB.
 - Logout by refresh-token revocation.
 - Current-user profile lookup with Bearer authentication.
+
+> ⚠️ **Important Notice for Contributors**
+> This project is currently in an **early, incomplete, and highly active development phase (Early Alpha)**. Breaking changes may occur while the architecture evolves.
   
-## Features
+## ✨ Features
 
 - JWT authentication
 - Refresh token rotation
@@ -23,7 +30,7 @@ The current implemented surface is authentication and session management:
 - OpenAPI documentation
 - Modular architecture
 
-## Tech Stack
+## 🛠️ Tech Stack
 
 - Python 3.13
 - FastAPI
@@ -35,13 +42,49 @@ The current implemented surface is authentication and session management:
 - Argon2 password hashing through `pwdlib[argon2]`
 - SlowAPI rate limiting
 
-## Project Status
+---
 
-🚧 Sunreach Backend is currently under active development.
+## 🚧 Project Status
 
-The API is not considered production-ready yet. Features and endpoints may change before the first stable release.
+Sunreach Backend is currently under active development.
 
-## Project Structure
+Features, APIs, database schemas, and internal architecture may change before the first stable release.
+
+Community contributions are welcome, although some discussions may take place before large architectural changes are accepted.
+
+---
+
+## 🗺️ System Architecture
+
+To accelerate development and separate concerns cleanly, the ecosystem is decoupled into two dedicated repositories:
+1. **Backend (This Repo):** Manages database orchestration, persistent authentication, media handling, and core business logic.
+2. **Frontend (Sister Repo):** [Sunreach](https://github.com/marrin27/Sunreach) User interface layers, routing mechanics, view styling, and local feature simulation.
+   
+Below is a small architecture overview to help contributors understand the main runtime components and their interactions.
+
+```mermaid
+flowchart LR
+    Browser[Frontend App]
+    Browser -->|HTTP/REST| API["FastAPI Backend<br/>(app/)"]
+
+    API --> AuthService["Auth Service<br/>(services/auth_service.py)"]
+    API --> FeedService["Feed Service<br/>(services/feed_service.py)"]
+    API --> MediaService["Media Service<br/>(services/media_service.py)"]
+
+    AuthService --> MongoDB[(MongoDB)]
+    FeedService --> MongoDB
+    MediaService --> Storage["Local Storage / MinIO"]
+
+    API --> Firebase["Firebase<br/>(optional notifications)"]
+
+    Storage -->|S3 API| MinIO[(MinIO / S3)]
+```
+
+This diagram shows how the frontend communicates with the FastAPI backend, which exposes API routes and delegates to internal service layers and persistence/storage backends.
+   
+---
+
+## 🗂️ Project Structure
 
 ```txt
 app/
@@ -78,7 +121,7 @@ app/
     `-- normalization.py
 ```
 
-## Requirements
+## ⚙️ Development Setup
 
 Create a virtual environment with Python 3.13 and install the dependencies from `requirements.txt`.
 
@@ -104,36 +147,34 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Environment Variables
+## 🌱 Environment Variables
 
 Create a `.env` file in the backend root. Example:
 
 ```env
 APP_NAME=Sunreach
 APP_VERSION=0.1.0
-APP_HOST=0.0.0.0
-APP_PORT=8000
-APP_RELOAD=true
+APP_HOST=ip_host
+APP_PORT=port_host
+APP_RELOAD=Boolean
 
-MONGO_URI=mongodb://localhost:27017
-MONGO_DB_NAME=development
-MONGO_USERS_COLLECTION=users
-MONGO_REFRESH_TOKENS_COLLECTION=refresh_tokens
+MONGO_URI=Uri_mongoDB
+MONGO_DB_NAME=mongoDB_database_name
 
-JWT_SECRET_KEY=replace_with_a_secure_random_secret
-JWT_ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=15
-REFRESH_TOKEN_EXPIRE_DAYS=30
+MONGO_USERS_COLLECTION=MongoDB_users_collection
+MONGO_REFRESH_TOKENS_COLLECTION=MongoDB_refresh_tokens_collection
 
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000
+JWT_SECRET_KEY=JWT_secret_key
+JWT_ALGORITHM=JWT_algorithm
+ACCESS_TOKEN_EXPIRE_MINUTES=Access_token_expiration_time_in_minutes
 
-ABUSE_WINDOW=60
-ABUSE_THRESHOLD=100
-ABUSE_BASE_BAN=300
-ABUSE_BAN_FACTOR=2
-RATE_LIMIT=100/minute
+CORS_ALLOWED_ORIGINS=CORS_allowed_origins
 
-FIREBASE_ENABLED=false
+ABUSE_WINDOW=ABUSE_window
+ABUSE_THRESHOLD=ABUSE_threshold
+ABUSE_BASE_BAN=ABUSE_base_ban
+ABUSE_BAN_FACTOR=ABUSE_ban_factor
+
 ```
 
 Generate a local JWT secret:
@@ -144,7 +185,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 Do not use the default or example secret outside local development.
 
-## Run The API
+## 🚀 Run the API
 
 ```powershell
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -157,7 +198,7 @@ API:  http://localhost:8000
 Docs: http://localhost:8000/docs
 ```
 
-## Health Endpoints
+## ❤️ Health Endpoints
 
 ```txt
 GET /api/v1/healthz
@@ -168,7 +209,7 @@ GET /api/v1/readyz
 
 `/readyz` checks that the API can reach MongoDB.
 
-## Authentication Endpoints
+## 🔐 Authentication Endpoints
 
 ```txt
 POST /api/v1/auth/login
@@ -317,7 +358,7 @@ Authorization: Bearer ACCESS_JWT
 The response has `items` with public user profiles and `count` with the number
 of returned users.
 
-## Media Storage
+## 🖼️ Media Storage
 
 The media endpoints use a storage abstraction instead of exposing local file
 paths from the API. The active driver is selected with `STORAGE_DRIVER`.
@@ -411,7 +452,7 @@ Authorization: Bearer ACCESS_JWT
 Deleting media removes the object from the configured storage and marks the
 metadata document as deleted.
 
-## Feed Interactions
+## 📰 Feed Interactions
 
 Feed interactions are stored in the `feed_interaction` collection.
 
@@ -446,7 +487,7 @@ When requesting `GET /api/v1/feeds?source=users`, reposted posts from the
 authenticated user and followed users are eligible for the feed. Forum-only
 posts are only included if the authenticated user belongs to the post forum.
 
-## MongoDB Collections
+## 🗄️ MongoDB Collections
 
 ### Users
 
@@ -519,7 +560,7 @@ python app\utils\generate_password_hash.py "DevPassword123!" --verify "$argon2id
 
 Do not store plain-text passwords in MongoDB or seed files.
 
-## Security Notes
+## 🔒 Security Notes
 
 - Never commit `.env`.
 - Use a strong `JWT_SECRET_KEY` outside local development.
@@ -528,16 +569,36 @@ Do not store plain-text passwords in MongoDB or seed files.
 - Never expose `passwordHash`, `emailNormalized`, `handleNormalized`, refresh-token documents, or `isActive` in public API responses.
 - Keep access-token lifetimes short and rely on refresh-token rotation for longer sessions.
 
-## Documentation
+---
+
+## 🤝 Code Quality & Contribution Policies
+
+We welcome community contributions to improve Sunreach Backend.
+
+Before opening a Pull Request, please ensure:
+
+- Run `ruff check .` successfully.
+- Run `python -m pytest` successfully.
+- Keep commits signed using the Developer Certificate of Origin (DCO).
+- Follow the project's `CODE_OF_CONDUCT.md`.
+- Report security issues according to `SECURITY.md`.
+  
+---
+
+## 📚 Documentation
 
 - CONTRIBUTING.md
 - CODE_OF_CONDUCT.md
 - SECURITY.md
+- AUTHORS.md
 - DCO
 - LICENSE
 
-## License
+## 📄 License & Shared Ownership
 
-Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later).
+This project is open-source software distributed under the terms of the **GNU AGPL v3 (Affero General Public License)**.
 
-See the LICENSE file for details.
+*   **Authorship Rights:** You maintain individual ownership of your specific contributions, and your profile will be recorded inside `AUTHORS.md`.
+* **Contributions:** By contributing to this project, you agree that your contributions will be licensed under the GNU AGPL v3 (or any later version), while retaining copyright over your own contributions.
+*   **Copyleft Security:** Under AGPL v3 terms, anyone hosting a modified version of this frontend or its companion backend as a network service **is legally bound to make their source code adjustments publicly available**.
+*   Full text documentation can be read inside the `LICENSE` file.
