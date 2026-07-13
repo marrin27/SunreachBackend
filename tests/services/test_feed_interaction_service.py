@@ -1,4 +1,3 @@
-import pytest
 
 from app.services.feed_interaction_service import FeedInteractionService
 
@@ -65,7 +64,14 @@ class FakeFeedInteractionsRepository:
 
 
 async def test_vote_updates_counters_when_value_changes():
-    feed_repository = FakeFeedRepository(document={"_id": "feed-1", "type": "news", "visibility": {"scope": "global"}, "authorId": "user-2"})
+    feed_repository = FakeFeedRepository(
+        document={
+            "_id": "feed-1",
+            "type": "news",
+            "visibility": {"scope": "global"},
+            "authorId": "user-2",
+        }
+    )
     subscriptions_repository = FakeSubscriptionsRepository(can_interact=True)
     interactions_repository = FakeFeedInteractionsRepository(
         interaction={
@@ -99,7 +105,14 @@ async def test_vote_updates_counters_when_value_changes():
 
 
 async def test_repost_increments_counter_only_when_new_repost_is_created():
-    feed_repository = FakeFeedRepository(document={"_id": "feed-1", "type": "news", "visibility": {"scope": "global"}, "authorId": "user-2"})
+    feed_repository = FakeFeedRepository(
+        document={
+            "_id": "feed-1",
+            "type": "news",
+            "visibility": {"scope": "global"},
+            "authorId": "user-2",
+        }
+    )
     subscriptions_repository = FakeSubscriptionsRepository(can_interact=True)
     interactions_repository = FakeFeedInteractionsRepository(
         interaction={

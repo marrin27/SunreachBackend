@@ -1,7 +1,6 @@
 from app.dependencies.auth import get_current_public_user
 from app.dependencies.services import get_auth_service
 
-
 PUBLIC_USER = {
     "_id": "user-1",
     "displayName": "Reader One",

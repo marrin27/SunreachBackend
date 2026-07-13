@@ -1,4 +1,3 @@
-import pytest
 
 from app.core.security import create_refresh_token, hash_password
 from app.models.auth import LoginRequest, RefreshTokenRequest

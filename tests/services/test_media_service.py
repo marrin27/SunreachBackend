@@ -1,5 +1,3 @@
-import tempfile
-from pathlib import Path
 
 import pytest
 
@@ -80,7 +78,14 @@ async def test_upload_file_persists_media_and_returns_metadata():
 
 
 async def test_delete_media_rejects_non_owner_and_marks_deleted_on_success():
-    repository = FakeMediaRepository(document={"_id": "media-1", "object_key": "images/2026/07/media-1.png", "status": "ready", "created_by": "user-2"})
+    repository = FakeMediaRepository(
+        document={
+            "_id": "media-1",
+            "object_key": "images/2026/07/media-1.png",
+            "status": "ready",
+            "created_by": "user-2",
+        }
+    )
     storage = FakeMediaStorage()
     service = MediaService(media_repository=repository, media_storage=storage)
 
@@ -89,7 +94,12 @@ async def test_delete_media_rejects_non_owner_and_marks_deleted_on_success():
 
     assert exc_info.value.status_code == 403
 
-    repository.document = {"_id": "media-1", "object_key": "images/2026/07/media-1.png", "status": "ready", "created_by": "user-1"}
+    repository.document = {
+        "_id": "media-1",
+        "object_key": "images/2026/07/media-1.png",
+        "status": "ready",
+        "created_by": "user-1",
+    }
     await service.delete_media(media_id="media-1", current_user={"_id": "user-1"})
 
     assert repository.deleted == ["media-1"]

@@ -1,4 +1,3 @@
-import pytest
 
 from app.services.list_service import ListService
 
@@ -71,7 +70,11 @@ class FakeListsRepository:
 
 class FakeFeedRepository:
     def __init__(self, feed_doc=None):
-        self.feed_doc = feed_doc or {"_id": "feed-1", "publishedAt": "2026-07-11T00:00:00+00:00", "stats": {"likes": 1, "comments": 0, "reposts": 0, "views": 0}}
+        self.feed_doc = feed_doc or {
+            "_id": "feed-1",
+            "publishedAt": "2026-07-11T00:00:00+00:00",
+            "stats": {"likes": 1, "comments": 0, "reposts": 0, "views": 0},
+        }
         self.calls = []
 
     async def find_feeds_by_ids(self, feed_ids):
@@ -85,7 +88,16 @@ async def test_create_list_persists_document_with_normalized_metadata():
 
     response = await service.create_list(
         current_user={"_id": "user-1"},
-        payload=type("Payload", (), {"title": "Reading list", "description": "Saved stories", "visibility": "private", "defaultSort": "manual"})(),
+        payload=type(
+            "Payload",
+            (),
+            {
+                "title": "Reading list",
+                "description": "Saved stories",
+                "visibility": "private",
+                "defaultSort": "manual",
+            },
+        )(),
     )
 
     assert response["title"] == "Reading list"
@@ -94,7 +106,14 @@ async def test_create_list_persists_document_with_normalized_metadata():
 
 
 async def test_add_feed_to_list_uses_next_position_and_refreshes_preview():
-    lists_repository = FakeListsRepository(list_doc={"_id": "list-1", "createdByUserId": "user-1", "visibility": "private", "defaultSort": "manual"})
+    lists_repository = FakeListsRepository(
+        list_doc={
+            "_id": "list-1",
+            "createdByUserId": "user-1",
+            "visibility": "private",
+            "defaultSort": "manual",
+        }
+    )
     feed_repository = FakeFeedRepository()
     service = ListService(lists_repository=lists_repository, feed_repository=feed_repository)
 
