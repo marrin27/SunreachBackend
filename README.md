@@ -57,31 +57,46 @@ Community contributions are welcome, although some discussions may take place be
 ## 🗺️ System Architecture
 
 To accelerate development and separate concerns cleanly, the ecosystem is decoupled into two dedicated repositories:
+
 1. **Backend (This Repo):** Manages database orchestration, persistent authentication, media handling, and core business logic.
 2. **Frontend (Sister Repo):** [Sunreach](https://github.com/marrin27/Sunreach) User interface layers, routing mechanics, view styling, and local feature simulation.
-   
-Below is a small architecture overview to help contributors understand the main runtime components and their interactions.
+
+Below is a directory-focused architecture overview showing how parts of the backend interact at runtime.
 
 ```mermaid
-flowchart LR
-    Browser[Frontend App]
-    Browser -->|HTTP/REST| API["FastAPI Backend<br/>(app/)"]
+flowchart TD
+  subgraph App
+    API["api/<br/>(HTTP routes)"]
+    DEP["dependencies/<br/>(Dependency providers)"]
+    SRV["services/<br/>(Business logic)"]
+    REP["repositories/<br/>(Data access)"]
+    DB["database/<br/>(MongoDB)"]
+    MODELS["models/<br/>(Pydantic models)"]
+    MAPPERS["mappers/<br/>(DTO ↔ Model mapping)"]
+    MID["middlewares/<br/>(Request middleware)"]
+    CORE["core/<br/>(Configuration & security)"]
+    UTILS["utils/<br/>(Shared helpers)"]
+    MEDIA["services/media_storage.py<br/>(Storage driver)"]
+  end
 
-    API --> AuthService["Auth Service<br/>(services/auth_service.py)"]
-    API --> FeedService["Feed Service<br/>(services/feed_service.py)"]
-    API --> MediaService["Media Service<br/>(services/media_service.py)"]
+  API --> DEP
+  API --> CORE
+  API --> MID
 
-    AuthService --> MongoDB[(MongoDB)]
-    FeedService --> MongoDB
-    MediaService --> Storage["Local Storage / MinIO"]
+  DEP --> SRV
 
-    API --> Firebase["Firebase<br/>(optional notifications)"]
+  SRV --> REP
+  SRV --> MAPPERS
+  SRV --> MEDIA
 
-    Storage -->|S3 API| MinIO[(MinIO / S3)]
+  MAPPERS --> MODELS
+  REP --> DB
+
+  MEDIA --> Storage[(Local / MinIO / S3)]
 ```
 
-This diagram shows how the frontend communicates with the FastAPI backend, which exposes API routes and delegates to internal service layers and persistence/storage backends.
-   
+Flow summary: requests hit `api/`, dependency providers in `dependencies/` wire services, `services/` implement business logic and call `repositories/` to persist data to `database/`. `mappers/` and `models/` handle data transformation, while `core/`, `middlewares/`, and `utils/` provide cross-cutting functionality.
+
 ---
 
 ## 🗂️ Project Structure
@@ -598,7 +613,7 @@ Before opening a Pull Request, please ensure:
 
 This project is open-source software distributed under the terms of the **GNU AGPL v3 (Affero General Public License)**.
 
-*   **Authorship Rights:** You maintain individual ownership of your specific contributions, and your profile will be recorded inside `AUTHORS.md`.
-* **Contributions:** By contributing to this project, you agree that your contributions will be licensed under the GNU AGPL v3 (or any later version), while retaining copyright over your own contributions.
-*   **Copyleft Security:** Under AGPL v3 terms, anyone hosting a modified version of this frontend or its companion backend as a network service **is legally bound to make their source code adjustments publicly available**.
-*   Full text documentation can be read inside the `LICENSE` file.
+- **Authorship Rights:** You maintain individual ownership of your specific contributions, and your profile will be recorded inside `AUTHORS.md`.
+- **Contributions:** By contributing to this project, you agree that your contributions will be licensed under the GNU AGPL v3 (or any later version), while retaining copyright over your own contributions.
+- **Copyleft Security:** Under AGPL v3 terms, anyone hosting a modified version of this frontend or its companion backend as a network service **is legally bound to make their source code adjustments publicly available**.
+- Full text documentation can be read inside the `LICENSE` file.
