@@ -2,17 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 
 from app.dependencies.auth import get_current_public_user
 from app.dependencies.services import get_auth_service
-from app.models.auth import (
-    LoginRequest,
-    LoginResponse,
-    LogoutResponse,
-    RefreshTokenRequest,
-    RefreshTokenResponse,
-)
+from app.models.auth import LoginRequest, LoginResponse, LogoutResponse, RefreshTokenResponse
 from app.models.user import PublicUserProfile
 from app.services.auth_service import AuthService
 
@@ -26,11 +20,14 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 )
 async def login(
     payload: LoginRequest,
+    response: Response,
     auth_service: AuthService = Depends(get_auth_service),
 ) -> LoginResponse:
     """Authenticate a user and issue a fresh token pair."""
-    return await auth_service.login(payload)
+    result = await auth_service.login(payload, response)
 
+    return result
+   
 
 @router.post(
     "/refresh",
@@ -38,11 +35,21 @@ async def login(
     status_code=status.HTTP_200_OK,
 )
 async def refresh_token(
-    payload: RefreshTokenRequest,
+    response: Response,
+    refresh_token: str | None = Cookie(default=None, alias="refreshToken"),
     auth_service: AuthService = Depends(get_auth_service),
 ) -> RefreshTokenResponse:
-    """Rotate a valid refresh token and return a new token pair."""
-    return await auth_service.refresh(payload)
+    """Rotate a valid refresh-token cookie and return a new access token."""
+    if refresh_token is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing refresh token.",
+        )
+
+    result = await auth_service.refresh(refresh_token, response)
+
+
+    return result
 
 
 @router.post(
@@ -51,11 +58,13 @@ async def refresh_token(
     status_code=status.HTTP_200_OK,
 )
 async def logout(
-    payload: RefreshTokenRequest,
+    response: Response,
+    refresh_token: str | None = Cookie(default=None, alias="refreshToken"),
     auth_service: AuthService = Depends(get_auth_service),
 ) -> LogoutResponse:
-    """Revoke the provided refresh token."""
-    return await auth_service.logout(payload)
+    """Revoke the refresh token carried by the cookie and clear it."""
+    result = await auth_service.logout(refresh_token, response)
+    return result
 
 
 @router.get(

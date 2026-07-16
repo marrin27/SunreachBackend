@@ -39,39 +39,27 @@ class LoginRequest(BaseModel):
         description="User password.",
     )
 
-
-class RefreshTokenRequest(BaseModel):
-    refreshToken: str = Field(
-        ...,
-        min_length=20,
-        description="Refresh token received during login or a previous refresh.",
+    remember: bool = Field(
+        default=True,
+        description="Whether the refresh-token cookie should persist beyond the browser session.",
     )
 
 
-class LogoutRequest(BaseModel):
-    refreshToken: str = Field(
-        ...,
-        min_length=20,
-        description="Refresh token to revoke.",
-    )
+class AccessTokenResponse(BaseModel):
+    """Public response shape returned to the client. Never includes the refresh token."""
 
-
-class TokenPairResponse(BaseModel):
     accessToken: str
-    refreshToken: str
     tokenType: Literal["bearer"] = "bearer"
     expiresIn: int
-    refreshExpiresIn: int
 
 
-class LoginResponse(TokenPairResponse):
+class LoginResponse(AccessTokenResponse):
     user: PublicUserProfile
 
 
-class RefreshTokenResponse(TokenPairResponse):
+class RefreshTokenResponse(AccessTokenResponse):
     pass
 
 
 class LogoutResponse(BaseModel):
     message: str
-

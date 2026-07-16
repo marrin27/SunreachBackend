@@ -20,6 +20,7 @@ class RefreshTokensRepository:
         family_id: str,
         token_hash: str,
         expires_at: datetime,
+        remember: bool = True,
     ) -> dict[str, Any]:
         """Create a refresh-token record for a token family."""
         now = datetime.now(UTC)
@@ -29,6 +30,7 @@ class RefreshTokensRepository:
             "jti": jti,
             "familyId": family_id,
             "tokenHash": token_hash,
+            "remember": remember,
             "createdAt": now,
             "expiresAt": expires_at,
             "revokedAt": None,

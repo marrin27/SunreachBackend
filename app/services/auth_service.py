@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException, Response, status
 from jwt.exceptions import InvalidTokenError
 
 from app.core.security import (
@@ -21,13 +21,15 @@ from app.models.auth import (
     LoginRequest,
     LoginResponse,
     LogoutResponse,
-    RefreshTokenRequest,
     RefreshTokenResponse,
 )
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
 from app.repositories.users_repository import UsersRepository
 
 """Authentication service layer for validating users and issuing access tokens."""
+
+REFRESH_COOKIE_NAME = "refreshToken"
+REFRESH_COOKIE_PATH = "/api/v1/auth"
 
 def _as_utc_aware(value: datetime) -> datetime:
     """Treat MongoDB naive datetimes as UTC before comparing expirations."""
@@ -50,8 +52,8 @@ class AuthService:
         self.refresh_tokens_repository = refresh_tokens_repository
 
 
-    async def login(self, payload: LoginRequest) -> LoginResponse:
-        """Validate credentials and return an access token with public user profile."""
+    async def login(self, payload: LoginRequest, response: Response) -> dict[str, Any]:
+        """Validate credentials and issue a fresh token pair for the user."""
         user_doc = await self.users_repository.find_by_identifier(payload.identifier)
 
         if user_doc is None:
@@ -69,24 +71,37 @@ class AuthService:
                 detail="Account is disabled.",
             )
 
-        token_pair = await self._create_and_store_token_pair(user_doc)
-
-        return LoginResponse(
-            accessToken=token_pair["accessToken"],
-            refreshToken=token_pair["refreshToken"],
-            expiresIn=get_access_token_expire_seconds(),
-            refreshExpiresIn=get_refresh_token_expire_seconds(),
-            user=build_public_user_profile(user_doc),
+        token_pair = await self._create_and_store_token_pair(
+            user_doc,
+            remember=payload.remember,
         )
 
-    async def refresh(
-        self,
-        payload: RefreshTokenRequest,
-    ) -> RefreshTokenResponse:
+        result= {
+            **token_pair,
+            "expiresIn": get_access_token_expire_seconds(),
+            "refreshExpiresIn": get_refresh_token_expire_seconds(),
+            "user": build_public_user_profile(user_doc),
+        }
+        
+        self._set_refresh_cookie(
+            response,
+            refresh_token=result["refreshToken"],
+            max_age=result["refreshExpiresIn"],
+            remember=payload.remember,
+        )
+        
+        return LoginResponse(
+            accessToken=result["accessToken"],
+            expiresIn=result["expiresIn"],
+            user=result["user"],
+        )
+    
+
+    async def refresh(self, refresh_token: str, response: Response) -> dict[str, Any]:
         """Rotate a valid refresh token and revoke the previous token."""
         try:
             token_payload = decode_token(
-                payload.refreshToken,
+                refresh_token,
                 expected_type="refresh",
             )
         except InvalidTokenError as err:
@@ -99,7 +114,7 @@ class AuthService:
         if not isinstance(family_id, str) or not family_id:
             raise self._invalid_refresh_token_exception()
 
-        token_hash = hash_refresh_token(payload.refreshToken)
+        token_hash = hash_refresh_token(refresh_token)
 
         stored_token = await self.refresh_tokens_repository.find_by_token_hash(
             token_hash
@@ -154,9 +169,12 @@ class AuthService:
                 detail="Account is disabled.",
             )
 
+        remember = bool(stored_token.get("remember", True))
+
         token_pair = await self._create_and_store_token_pair(
             user_doc,
             family_id=family_id,
+            remember=remember,
         )
 
         await self.refresh_tokens_repository.revoke_by_token_hash(
@@ -165,29 +183,46 @@ class AuthService:
             replaced_by_jti=token_pair["refreshJti"],
         )
 
-        return RefreshTokenResponse(
-            accessToken=token_pair["accessToken"],
-            refreshToken=token_pair["refreshToken"],
-            expiresIn=get_access_token_expire_seconds(),
-            refreshExpiresIn=get_refresh_token_expire_seconds(),
+        result ={
+            **token_pair,
+            "expiresIn": get_access_token_expire_seconds(),
+            "refreshExpiresIn": get_refresh_token_expire_seconds(),
+            "remember": remember,
+        }
+        
+        self._set_refresh_cookie(
+            response,
+            refresh_token=result["refreshToken"],
+            max_age=result["refreshExpiresIn"],
+            remember=result["remember"],
         )
 
-    async def logout(self, payload: RefreshTokenRequest) -> LogoutResponse:
-        """Revoke a refresh token if it is valid, returning an idempotent response."""
+        return RefreshTokenResponse(
+            accessToken=result["accessToken"],
+            expiresIn=result["expiresIn"],
+        )
+
+    async def logout(self, refresh_token: str | None, response: Response) -> LogoutResponse:
+        """Revoke a refresh token if present and valid, returning an idempotent response."""
+        if not refresh_token:
+            return LogoutResponse(message="Session closed.")
+
         try:
             decode_token(
-                payload.refreshToken,
+                refresh_token,
                 expected_type="refresh",
             )
         except InvalidTokenError:
             return LogoutResponse(message="Session closed.")
 
-        token_hash = hash_refresh_token(payload.refreshToken)
+        token_hash = hash_refresh_token(refresh_token)
 
         await self.refresh_tokens_repository.revoke_by_token_hash(
             token_hash=token_hash,
             reason="logout",
         )
+        
+        self._clear_refresh_cookie(response)
 
         return LogoutResponse(message="Session closed.")
 
@@ -195,6 +230,7 @@ class AuthService:
         self,
         user_doc: dict[str, Any],
         family_id: str | None = None,
+        remember: bool = True,
     ) -> dict[str, Any]:
         """Issue a new access/refresh pair and persist the refresh token hash."""
         user_id = str(user_doc["_id"])
@@ -217,6 +253,7 @@ class AuthService:
             family_id=refresh_family_id,
             token_hash=hash_refresh_token(refresh_token),
             expires_at=refresh_expires_at,
+            remember=remember,
         )
 
         return {
@@ -227,8 +264,9 @@ class AuthService:
             "refreshJti": refresh_jti,
             "refreshFamilyId": refresh_family_id,
             "refreshExpiresAt": refresh_expires_at,
-        }    
-    
+        }
+        
+        
     @staticmethod
     def _get_password_hash(user_doc: dict[str, Any]) -> str | None:
         """Extract the password hash from a user document using common key names."""
@@ -256,3 +294,28 @@ class AuthService:
             detail="Invalid or expired refresh token.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    @staticmethod
+    def _set_refresh_cookie(
+        response: Response,
+        *,
+        refresh_token: str,
+        max_age: int,
+        remember: bool,
+    ) -> None:
+        """Attach the refresh token as an httpOnly cookie. Never exposed to JS."""
+        response.set_cookie(
+            key=REFRESH_COOKIE_NAME,
+            value=refresh_token,
+            max_age=max_age if remember else None,
+            path=REFRESH_COOKIE_PATH,
+            httponly=True,
+            secure=True,
+            samesite="lax",
+        )
+
+    @staticmethod
+    def _clear_refresh_cookie(response: Response) -> None:
+        """Expire the refresh-token cookie on logout."""
+        response.delete_cookie(key=REFRESH_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
+
