@@ -22,7 +22,7 @@ firebase-admin>=7.5.0,<8.0.0
 # Useful API extras
 email-validator>=2.2.0,<3.0.0
 python-multipart>=0.0.20,<1.0.0
-orjson>=3.10.0,<4.0.0
+orjson>=3.11.9,<4.0.0
 
 # Testing
 pytest>=8.3.0,<9.0.0
