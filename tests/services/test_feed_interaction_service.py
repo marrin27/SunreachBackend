@@ -12,8 +12,8 @@ class FakeFeedRepository:
     async def find_user_by_handle(self, handle):
         return {"_id": "user-2", "handle": handle}
 
-    async def find_forum_by_route_slug(self, route_slug):
-        return {"_id": "forum-1", "routeSlug": route_slug}
+    async def find_forum_by_forum_id(self, forum_id):
+        return {"_id": "forum-1", "routeSlug": forum_id}
 
     async def find_by_public_route(self, **kwargs):
         self.find_calls.append(kwargs)
@@ -92,9 +92,9 @@ async def test_vote_updates_counters_when_value_changes():
     response = await service.vote(
         current_user={"_id": "user-1"},
         scope="u",
-        owner_slug="reader",
+        handle_id="reader",
         feed_type="news",
-        public_id="public-1",
+        feed_id="public-1",
         value=1,
     )
 
@@ -133,9 +133,9 @@ async def test_repost_increments_counter_only_when_new_repost_is_created():
     response = await service.repost(
         current_user={"_id": "user-1"},
         scope="u",
-        owner_slug="reader",
+        handle_id="reader",
         feed_type="news",
-        public_id="public-1",
+        feed_id="public-1",
     )
 
     assert response.kind == "repost"

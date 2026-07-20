@@ -30,12 +30,12 @@ async def list_users(
 
 
 @router.get(
-    "/{handle}/feeds",
+    "/{user_id}/feeds",
     response_model=FeedResponse,
     status_code=status.HTTP_200_OK,
 )
 async def list_user_feeds(
-    handle: str,
+    user_id: str,
     types: Annotated[
         list[FeedEntityType] | None,
         Query(description="Return types. Repeatable: types=news&types=opinion."),
@@ -53,7 +53,7 @@ async def list_user_feeds(
 ) -> FeedResponse:
     """Return visible feeds published in a user's profile container."""
     return await feed_service.list_user_feeds(
-        handle=handle,
+        user_id=user_id,
         current_user=current_user,
         types=types,
         limit=limit,

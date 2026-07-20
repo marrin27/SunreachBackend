@@ -31,18 +31,18 @@ class FeedInteractionService:
         *,
         current_user: dict[str, Any],
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
         value: int,
     ) -> FeedInteractionResponse:
         """Register a like or dislike and keep entity counters in sync."""
         document = await self._resolve_interactable_feed(
             current_user=current_user,
             scope=scope,
-            owner_slug=owner_slug,
+            handle_id=handle_id,
             feed_type=feed_type,
-            public_id=public_id,
+            feed_id=feed_id,
         )
         feed_id = str(document["_id"])
         user_id = str(current_user["_id"])
@@ -71,17 +71,17 @@ class FeedInteractionService:
         *,
         current_user: dict[str, Any],
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
     ) -> None:
         """Remove a user's active vote and revert the related public counter."""
         document = await self._resolve_interactable_feed(
             current_user=current_user,
             scope=scope,
-            owner_slug=owner_slug,
+            handle_id=handle_id,
             feed_type=feed_type,
-            public_id=public_id,
+            feed_id=feed_id,
         )
         feed_id = str(document["_id"])
         user_id = str(current_user["_id"])
@@ -103,17 +103,17 @@ class FeedInteractionService:
         *,
         current_user: dict[str, Any],
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
     ) -> FeedInteractionResponse:
         """Register an idempotent repost and update counters when needed."""
         document = await self._resolve_interactable_feed(
             current_user=current_user,
             scope=scope,
-            owner_slug=owner_slug,
+            handle_id=handle_id,
             feed_type=feed_type,
-            public_id=public_id,
+            feed_id=feed_id,
         )
         feed_id = str(document["_id"])
         user_id = str(current_user["_id"])
@@ -141,17 +141,17 @@ class FeedInteractionService:
         *,
         current_user: dict[str, Any],
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
     ) -> dict[str, Any]:
         """Resolve a public feed route and ensure the user can interact with it."""
-        owner = await self._resolve_owner(scope=scope, owner_slug=owner_slug)
+        owner = await self._resolve_owner(scope=scope, handle_id=handle_id)
         document = await self.feed_repository.find_by_public_route(
             container_type=self.feed_repository.owner_type_from_scope(scope),
             container_id=str(owner["_id"]),
             feed_type=feed_type,
-            public_id=public_id,
+            feed_id=feed_id,
         )
 
         if document is None:
@@ -172,15 +172,15 @@ class FeedInteractionService:
         self,
         *,
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
     ) -> dict[str, Any]:
         if scope == "u":
             owner = await self.feed_repository.find_user_by_handle(
-                normalize_handle(owner_slug)
+                normalize_handle(handle_id)
             )
             detail = "User not found."
         else:
-            owner = await self.feed_repository.find_forum_by_route_slug(owner_slug)
+            owner = await self.feed_repository.find_forum_by_forum_id(handle_id)
             detail = "Forum not found."
 
         if owner is None:

@@ -50,18 +50,18 @@ async def get_my_lists(
 
 
 @router.post(
-    "/{id}",
+    "/{list_id}",
     status_code=status.HTTP_201_CREATED,
 )
 async def save_public_list(
-    id: str = Path(..., description="Identifier of the public list to follow."),
+    list_id: str = Path(..., description="Identifier of the public list to follow."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
 ) -> Response:
     """Save or follow a public list created by another user."""
     created = await list_service.save_public_list(
         current_user=current_user,
-        list_id=id,
+        list_id=list_id,
     )
 
     if created:
@@ -71,12 +71,12 @@ async def save_public_list(
 
 
 @router.get(
-    "/{id}/feeds",
+    "/{list_id}/feeds",
     response_model=ListFeedsPageResponse,
     status_code=status.HTTP_200_OK,
 )
 async def get_list_feeds(
-    id: str = Path(..., description="Identifier of the list."),
+    list_id: str = Path(..., description="Identifier of the list."),
     sort: Annotated[
         str | None,
         Query(
@@ -97,70 +97,68 @@ async def get_list_feeds(
     """Return the feeds attached to a list, applying dynamic sorting and pagination."""
     return await list_service.list_list_feeds(
         current_user=current_user,
-        list_id=id,
+        list_id=list_id,
         sort=sort,
         limit=limit,
         skip=skip,
     )
 
+
 @router.post(
-    "/{id}/feeds/{feedId}",
+    "/{list_id}/feeds/{feed_id}",
     response_model=ListFeedItemResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def add_feed_to_list(
-    id: str = Path(..., description="Identifier of the list to which the feed will be added."),
-    feedId: str = Path(..., description="Identifier of the feed to add to the list."),
+    list_id: str = Path(..., description="Identifier of the list to which the feed will be added."),
+    feed_id: str = Path(..., description="Identifier of the feed to add to the list."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
 ) -> ListFeedItemResponse:
     """Add a feed to a list and keep preview data synchronized."""
     return await list_service.add_feed_to_list(
         current_user=current_user,
-        list_id=id,
-        feed_id=feedId,
+        list_id=list_id,
+        feed_id=feed_id,
     )
 
 
 @router.patch(
-    "/{id}/feeds/{feedId}/position",
+    "/{list_id}/feeds/{feed_id}/position",
     response_model=ListFeedItemResponse,
     status_code=status.HTTP_200_OK,
 )
 async def update_list_feed_position(
     payload: ListFeedPositionUpdateRequest,
-    id: str = Path(..., description="Identifier of the list to which the feed will be added."),
-    feedId: str = Path(..., description="Identifier of the feed whose position will be updated."),
+    list_id: str = Path(..., description="Identifier of the list to which the feed will be added."),
+    feed_id: str = Path(..., description="Identifier of the feed whose position will be updated."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
 ) -> ListFeedItemResponse:
     """Update the position for a single list-feed relation."""
     return await list_service.update_list_feed_position(
         current_user=current_user,
-        list_id=id,
-        feed_id=feedId,
+        list_id=list_id,
+        feed_id=feed_id,
         payload=payload,
     )
 
 
 @router.delete(
-    "/{id}/feeds/{feedId}",
+    "/{list_id}/feeds/{feed_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_list_feed(
-    id: str = Path(..., description="Identifier of the list from which the feed will be removed."),
-    feedId: str = Path(..., description="Identifier of the feed to remove from the list."),
+    list_id: str = Path(..., description="Identifier of the list from which the feed will be removed."),
+    feed_id: str = Path(..., description="Identifier of the feed to remove from the list."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
 ) -> Response:
     """Remove a feed from a list and refresh the list preview."""
     await list_service.delete_list_feed(
         current_user=current_user,
-        list_id=id,
-        feed_id=feedId,
+        list_id=list_id,
+        feed_id=feed_id,
     )
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-

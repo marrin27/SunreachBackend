@@ -156,9 +156,9 @@ def test_get_feed_detail_endpoint_passes_route_parameters(client):
     _, kwargs = feed_service.calls[0]
     assert kwargs == {
         "scope": "u",
-        "owner_slug": "reader",
+        "handle_id": "reader",
         "feed_type": "news",
-        "public_id": "public-1",
+        "feed_id": "public-1",
         "current_user": OPTIONAL_USER,
     }
 
@@ -172,7 +172,7 @@ def test_list_parent_comments_endpoint_passes_pagination(client):
     _, kwargs = feed_service.calls[0]
     assert kwargs["limit"] == 3
     assert kwargs["cursor"] == "c1"
-    assert kwargs["public_id"] == "public-1"
+    assert kwargs["feed_id"] == "public-1"
 
 
 def test_list_comment_replies_endpoint_passes_comment_id(client):

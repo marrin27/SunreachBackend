@@ -69,12 +69,12 @@ async def list_joined_forums(
 
 
 @router.get(
-    "/{route_slug}/feeds",
+    "/{forum_id}/feeds",
     response_model=FeedResponse,
     status_code=status.HTTP_200_OK,
 )
 async def list_forum_feeds(
-    route_slug: str,
+    forum_id: str,
     types: Annotated[
         list[FeedEntityType] | None,
         Query(description="Return types. Repeatable: types=news&types=opinion."),
@@ -92,7 +92,7 @@ async def list_forum_feeds(
 ) -> FeedResponse:
     """Return visible feeds published in a forum container."""
     return await feed_service.list_forum_feeds(
-        route_slug=route_slug,
+        forum_id=forum_id,
         current_user=current_user,
         types=types,
         limit=limit,

@@ -96,7 +96,7 @@ class FeedRepository:
         container_type: FeedContainerType,
         container_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
     ) -> dict[str, Any] | None:
         """Find a published feed by the public URL route identity."""
         return await self.feeds_collection.find_one(
@@ -104,7 +104,7 @@ class FeedRepository:
                 "container.type": container_type,
                 "container.id": {"$in": self._id_variants(container_id)},
                 "type": feed_type,
-                "publicId": public_id,
+                "publicId": feed_id,
                 "status": "published",
             }
         )
@@ -129,9 +129,9 @@ class FeedRepository:
             }
         )
 
-    async def find_forum_by_route_slug(self, route_slug: str) -> dict[str, Any] | None:
+    async def find_forum_by_forum_id(self, forum_id: str) -> dict[str, Any] | None:
         """Find a forum by route slug."""
-        return await self.forums_collection.find_one({"routeSlug": route_slug})
+        return await self.forums_collection.find_one({"routeSlug": forum_id})
 
     async def find_forum_by_id(self, forum_id: str) -> dict[str, Any] | None:
         """Find a forum by string or ObjectId identifier."""
@@ -250,7 +250,7 @@ class FeedRepository:
         container_type: FeedContainerType,
         container_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
     ) -> bool:
         """Return whether a public route identity is already used."""
         document = await self.feeds_collection.find_one(
@@ -258,7 +258,7 @@ class FeedRepository:
                 "container.type": container_type,
                 "container.id": {"$in": self._id_variants(container_id)},
                 "type": feed_type,
-                "publicId": public_id,
+                "publicId": feed_id,
             },
             {"_id": 1},
         )

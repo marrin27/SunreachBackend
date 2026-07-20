@@ -74,7 +74,7 @@ def test_list_forum_feeds_passes_route_and_query_parameters(client):
 
     assert response.status_code == 200
     assert feed_service.calls[0] == {
-        "route_slug": "daily",
+        "forum_id": "daily",
         "current_user": OPTIONAL_USER,
         "types": ["opinion"],
         "limit": 4,

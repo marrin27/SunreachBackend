@@ -36,9 +36,9 @@ from app.utils.feed_cursor import (
 )
 from app.utils.normalization import normalize_handle
 
-PUBLIC_ID_ALPHABET = string.ascii_letters + string.digits
-PUBLIC_ID_LENGTH = 8
-MAX_PUBLIC_ID_ATTEMPTS = 8
+feed_id_ALPHABET = string.ascii_letters + string.digits
+feed_id_LENGTH = 8
+MAX_feed_id_ATTEMPTS = 8
 PARENT_COMMENTS_PREVIEW_LIMIT = 10
 
 
@@ -102,10 +102,10 @@ class FeedService:
             },
         }
 
-        for _ in range(MAX_PUBLIC_ID_ATTEMPTS):
+        for _ in range(MAX_feed_id_ATTEMPTS):
             document = {
                 **base_document,
-                "publicId": self._generate_public_id(),
+                "publicId": self._generate_feed_id(),
             }
 
             try:
@@ -181,17 +181,17 @@ class FeedService:
         self,
         *,
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
         current_user: dict[str, Any] | None,
     ) -> FeedDetailResponse:
         """Resolve a public feed route and authorize access to the feed."""
         document = await self._resolve_public_feed_document(
             scope=scope,
-            owner_slug=owner_slug,
+            handle_id=handle_id,
             feed_type=feed_type,
-            public_id=public_id,
+            feed_id=feed_id,
             current_user=current_user,
         )
 
@@ -201,9 +201,9 @@ class FeedService:
         self,
         *,
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
         current_user: dict[str, Any] | None,
         limit: int,
         cursor: str | None,
@@ -211,9 +211,9 @@ class FeedService:
         """Return one page of parent comments for a public feed route."""
         document = await self._resolve_public_feed_document(
             scope=scope,
-            owner_slug=owner_slug,
+            handle_id=handle_id,
             feed_type=feed_type,
-            public_id=public_id,
+            feed_id=feed_id,
             current_user=current_user,
         )
         cursor_payload = self._decode_comment_cursor(cursor)
@@ -233,9 +233,9 @@ class FeedService:
         self,
         *,
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
         comment_id: str,
         current_user: dict[str, Any] | None,
         limit: int,
@@ -244,9 +244,9 @@ class FeedService:
         """Return one page of replies for a parent comment in a public feed route."""
         document = await self._resolve_public_feed_document(
             scope=scope,
-            owner_slug=owner_slug,
+            handle_id=handle_id,
             feed_type=feed_type,
-            public_id=public_id,
+            feed_id=feed_id,
             current_user=current_user,
         )
         parent_comment = await self.feed_comments_repository.find_comment_by_id(
@@ -277,14 +277,14 @@ class FeedService:
     async def list_user_feeds(
         self,
         *,
-        handle: str,
+        user_id: str,
         current_user: dict[str, Any] | None,
         types: list[FeedEntityType] | None,
         limit: int,
         cursor: str | None,
     ) -> FeedResponse:
         """List visible feeds published in a user's profile container."""
-        user = await self.feed_repository.find_user_by_handle(normalize_handle(handle))
+        user = await self.feed_repository.find_user_by_handle(normalize_handle(user_id))
 
         if user is None:
             raise HTTPException(
@@ -305,14 +305,14 @@ class FeedService:
     async def list_forum_feeds(
         self,
         *,
-        route_slug: str,
+        forum_id: str,
         current_user: dict[str, Any] | None,
         types: list[FeedEntityType] | None,
         limit: int,
         cursor: str | None,
     ) -> FeedResponse:
         """List visible feeds published in a forum container."""
-        forum = await self.feed_repository.find_forum_by_route_slug(route_slug)
+        forum = await self.feed_repository.find_forum_by_forum_id(forum_id)
 
         if forum is None:
             raise HTTPException(
@@ -425,15 +425,15 @@ class FeedService:
         self,
         *,
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
     ) -> dict[str, Any]:
         if scope == "u":
             owner = await self.feed_repository.find_user_by_handle(
-                normalize_handle(owner_slug)
+                normalize_handle(handle_id)
             )
             detail = "User not found."
         else:
-            owner = await self.feed_repository.find_forum_by_route_slug(owner_slug)
+            owner = await self.feed_repository.find_forum_by_forum_id(handle_id)
             detail = "Forum not found."
 
         if owner is None:
@@ -445,19 +445,19 @@ class FeedService:
         self,
         *,
         scope: FeedRouteScope,
-        owner_slug: str,
+        handle_id: str,
         feed_type: FeedEntityType,
-        public_id: str,
+        feed_id: str,
         current_user: dict[str, Any] | None,
     ) -> dict[str, Any]:
         """Resolve a public feed route and enforce visibility rules."""
-        owner = await self._resolve_owner(scope=scope, owner_slug=owner_slug)
+        owner = await self._resolve_owner(scope=scope, handle_id=handle_id)
         container_type = self.feed_repository.owner_type_from_scope(scope)
         document = await self.feed_repository.find_by_public_route(
             container_type=container_type,
             container_id=str(owner["_id"]),
             feed_type=feed_type,
-            public_id=public_id,
+            feed_id=feed_id,
         )
 
         if document is None:
@@ -937,8 +937,8 @@ class FeedService:
             return None
 
     @staticmethod
-    def _generate_public_id() -> str:
-        return "".join(secrets.choice(PUBLIC_ID_ALPHABET) for _ in range(PUBLIC_ID_LENGTH))
+    def _generate_feed_id() -> str:
+        return "".join(secrets.choice(feed_id_ALPHABET) for _ in range(feed_id_LENGTH))
 
     @staticmethod
     def _bad_feed_request(detail: str) -> HTTPException:

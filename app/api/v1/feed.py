@@ -77,38 +77,38 @@ async def create_feed(
 
 
 @router.get(
-    "/{scope}/{owner_slug}/{feed_type}/{public_id}",
+    "/{scope}/{handle_id}/{feed_type}/{feed_id}",
     response_model=FeedDetailResponse,
     status_code=status.HTTP_200_OK,
 )
 async def get_feed_detail(
     scope: FeedRouteScope,
-    owner_slug: str,
+    handle_id: str,
     feed_type: FeedEntityType,
-    public_id: str,
+    feed_id: str,
     current_user: dict | None = Depends(get_optional_current_user_document),
     feed_service: FeedService = Depends(get_feed_service),
 ) -> FeedDetailResponse:
     """Resolve and return a public feed route."""
     return await feed_service.get_public_detail(
         scope=scope,
-        owner_slug=owner_slug,
+        handle_id=handle_id,
         feed_type=feed_type,
-        public_id=public_id,
+        feed_id=feed_id,
         current_user=current_user,
     )
 
 
 @router.get(
-    "/{scope}/{owner_slug}/{feed_type}/{public_id}/comments",
+    "/{scope}/{handle_id}/{feed_type}/{feed_id}/comments",
     response_model=FeedCommentsPageResponse,
     status_code=status.HTTP_200_OK,
 )
 async def list_feed_parent_comments(
     scope: FeedRouteScope,
-    owner_slug: str,
+    handle_id: str,
     feed_type: FeedEntityType,
-    public_id: str,
+    feed_id: str,
     limit: Annotated[
         int,
         Query(ge=1, le=50, description="Maximum number of comments."),
@@ -123,9 +123,9 @@ async def list_feed_parent_comments(
     """Return a page of parent comments for a public feed route."""
     return await feed_service.list_parent_comments(
         scope=scope,
-        owner_slug=owner_slug,
+        handle_id=handle_id,
         feed_type=feed_type,
-        public_id=public_id,
+        feed_id=feed_id,
         current_user=current_user,
         limit=limit,
         cursor=cursor,
@@ -133,15 +133,15 @@ async def list_feed_parent_comments(
 
 
 @router.get(
-    "/{scope}/{owner_slug}/{feed_type}/{public_id}/comments/{comment_id}/replies",
+    "/{scope}/{handle_id}/{feed_type}/{feed_id}/comments/{comment_id}/replies",
     response_model=FeedCommentsPageResponse,
     status_code=status.HTTP_200_OK,
 )
 async def list_feed_comment_replies(
     scope: FeedRouteScope,
-    owner_slug: str,
+    handle_id: str,
     feed_type: FeedEntityType,
-    public_id: str,
+    feed_id: str,
     comment_id: str,
     limit: Annotated[
         int,
@@ -157,9 +157,9 @@ async def list_feed_comment_replies(
     """Return a page of replies for one feed parent comment."""
     return await feed_service.list_comment_replies(
         scope=scope,
-        owner_slug=owner_slug,
+        handle_id=handle_id,
         feed_type=feed_type,
-        public_id=public_id,
+        feed_id=feed_id,
         comment_id=comment_id,
         current_user=current_user,
         limit=limit,
@@ -168,15 +168,15 @@ async def list_feed_comment_replies(
 
 
 @router.post(
-    "/{scope}/{owner_slug}/{feed_type}/{public_id}/vote",
+    "/{scope}/{handle_id}/{feed_type}/{feed_id}/vote",
     response_model=FeedInteractionResponse,
     status_code=status.HTTP_200_OK,
 )
 async def vote_feed_item(
     scope: FeedRouteScope,
-    owner_slug: str,
+    handle_id: str,
     feed_type: FeedEntityType,
-    public_id: str,
+    feed_id: str,
     payload: VoteRequest,
     current_user: dict = Depends(get_current_user_document),
     feed_interaction_service: FeedInteractionService = Depends(
@@ -187,22 +187,22 @@ async def vote_feed_item(
     return await feed_interaction_service.vote(
         current_user=current_user,
         scope=scope,
-        owner_slug=owner_slug,
+        handle_id=handle_id,
         feed_type=feed_type,
-        public_id=public_id,
+        feed_id=feed_id,
         value=payload.value,
     )
 
 
 @router.delete(
-    "/{scope}/{owner_slug}/{feed_type}/{public_id}/vote",
+    "/{scope}/{handle_id}/{feed_type}/{feed_id}/vote",
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_feed_item_vote(
     scope: FeedRouteScope,
-    owner_slug: str,
+    handle_id: str,
     feed_type: FeedEntityType,
-    public_id: str,
+    feed_id: str,
     current_user: dict = Depends(get_current_user_document),
     feed_interaction_service: FeedInteractionService = Depends(
         get_feed_interaction_service
@@ -212,24 +212,24 @@ async def delete_feed_item_vote(
     await feed_interaction_service.delete_vote(
         current_user=current_user,
         scope=scope,
-        owner_slug=owner_slug,
+        handle_id=handle_id,
         feed_type=feed_type,
-        public_id=public_id,
+        feed_id=feed_id,
     )
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
-    "/{scope}/{owner_slug}/{feed_type}/{public_id}/repost",
+    "/{scope}/{handle_id}/{feed_type}/{feed_id}/repost",
     response_model=FeedInteractionResponse,
     status_code=status.HTTP_200_OK,
 )
 async def repost_feed_item(
     scope: FeedRouteScope,
-    owner_slug: str,
+    handle_id: str,
     feed_type: FeedEntityType,
-    public_id: str,
+    feed_id: str,
     current_user: dict = Depends(get_current_user_document),
     feed_interaction_service: FeedInteractionService = Depends(
         get_feed_interaction_service
@@ -239,7 +239,7 @@ async def repost_feed_item(
     return await feed_interaction_service.repost(
         current_user=current_user,
         scope=scope,
-        owner_slug=owner_slug,
+        handle_id=handle_id,
         feed_type=feed_type,
-        public_id=public_id,
+        feed_id=feed_id,
     )

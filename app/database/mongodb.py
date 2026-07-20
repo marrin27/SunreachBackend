@@ -171,7 +171,7 @@ async def create_mongodb_indexes(db: Any) -> None:
             ("routeSlug", 1),
         ],
         unique=True,
-        name="uniq_forum_route_slug",
+        name="uniq_forum_forum_id",
     )
 
     await media_collection.create_index(
