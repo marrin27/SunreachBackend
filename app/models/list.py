@@ -42,10 +42,6 @@ class ListPageResponse(BaseModel):
     count: int
 
 
-class ListFeedCreateRequest(BaseModel):
-    listId: str
-    feedId: str
-
 
 class ListFeedPositionUpdateRequest(BaseModel):
     position: float

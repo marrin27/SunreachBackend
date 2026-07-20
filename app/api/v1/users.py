@@ -30,12 +30,12 @@ async def list_users(
 
 
 @router.get(
-    "/{user_id}/feeds",
+    "/{userId}/feeds",
     response_model=FeedResponse,
     status_code=status.HTTP_200_OK,
 )
 async def list_user_feeds(
-    user_id: str,
+    userId: str,
     types: Annotated[
         list[FeedEntityType] | None,
         Query(description="Return types. Repeatable: types=news&types=opinion."),
@@ -53,7 +53,7 @@ async def list_user_feeds(
 ) -> FeedResponse:
     """Return visible feeds published in a user's profile container."""
     return await feed_service.list_user_feeds(
-        user_id=user_id,
+        user_id=userId,
         current_user=current_user,
         types=types,
         limit=limit,
@@ -62,14 +62,14 @@ async def list_user_feeds(
 
 
 @router.get(
-    "/{user_id}",
+    "/{userId}",
     response_model=UserDetailResponse,
     status_code=status.HTTP_200_OK,
 )
 async def get_user(
-    user_id: str,
+    userId: str,
     _: dict = Depends(get_current_user_document),
     user_service: UserService = Depends(get_user_service),
 ) -> UserDetailResponse:
     """Return a public user profile with its latest published news."""
-    return await user_service.get_user(user_id=user_id)
+    return await user_service.get_user(user_id=userId)

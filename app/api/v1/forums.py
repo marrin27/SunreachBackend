@@ -35,9 +35,7 @@ router = APIRouter(prefix="/forums", tags=["forums"])
 )
 async def list_joined_forums(
     current_user: dict = Depends(get_current_user_document),
-    subscriptions_repository: SubscriptionsRepository = Depends(
-        get_subscriptions_repository
-    ),
+    subscriptions_repository: SubscriptionsRepository = Depends(get_subscriptions_repository),
     feed_repository: FeedRepository = Depends(get_feed_repository),
 ) -> ForumListResponse:
     """Return forums joined by the authenticated user."""
@@ -69,12 +67,12 @@ async def list_joined_forums(
 
 
 @router.get(
-    "/{forum_id}/feeds",
+    "/{forumId}/feeds",
     response_model=FeedResponse,
     status_code=status.HTTP_200_OK,
 )
 async def list_forum_feeds(
-    forum_id: str,
+    forumId: str,
     types: Annotated[
         list[FeedEntityType] | None,
         Query(description="Return types. Repeatable: types=news&types=opinion."),
@@ -92,7 +90,7 @@ async def list_forum_feeds(
 ) -> FeedResponse:
     """Return visible feeds published in a forum container."""
     return await feed_service.list_forum_feeds(
-        forum_id=forum_id,
+        forum_id=forumId,
         current_user=current_user,
         types=types,
         limit=limit,

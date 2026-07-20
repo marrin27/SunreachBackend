@@ -77,38 +77,38 @@ async def create_feed(
 
 
 @router.get(
-    "/{scope}/{handle_id}/{feed_type}/{feed_id}",
+    "/{scope}/{handleId}/{feedType}/{feedId}",
     response_model=FeedDetailResponse,
     status_code=status.HTTP_200_OK,
 )
 async def get_feed_detail(
     scope: FeedRouteScope,
-    handle_id: str,
-    feed_type: FeedEntityType,
-    feed_id: str,
+    handleId: str,
+    feedType: FeedEntityType,
+    feedId: str,
     current_user: dict | None = Depends(get_optional_current_user_document),
     feed_service: FeedService = Depends(get_feed_service),
 ) -> FeedDetailResponse:
     """Resolve and return a public feed route."""
     return await feed_service.get_public_detail(
         scope=scope,
-        handle_id=handle_id,
-        feed_type=feed_type,
-        feed_id=feed_id,
+        handle_id=handleId,
+        feed_type=feedType,
+        feed_id=feedId,
         current_user=current_user,
     )
 
 
 @router.get(
-    "/{scope}/{handle_id}/{feed_type}/{feed_id}/comments",
+    "/{scope}/{handleId}/{feedType}/{feedId}/comments",
     response_model=FeedCommentsPageResponse,
     status_code=status.HTTP_200_OK,
 )
 async def list_feed_parent_comments(
     scope: FeedRouteScope,
-    handle_id: str,
-    feed_type: FeedEntityType,
-    feed_id: str,
+    handleId: str,
+    feedType: FeedEntityType,
+    feedId: str,
     limit: Annotated[
         int,
         Query(ge=1, le=50, description="Maximum number of comments."),
@@ -123,9 +123,9 @@ async def list_feed_parent_comments(
     """Return a page of parent comments for a public feed route."""
     return await feed_service.list_parent_comments(
         scope=scope,
-        handle_id=handle_id,
-        feed_type=feed_type,
-        feed_id=feed_id,
+        handle_id=handleId,
+        feed_type=feedType,
+        feed_id=feedId,
         current_user=current_user,
         limit=limit,
         cursor=cursor,
@@ -133,16 +133,16 @@ async def list_feed_parent_comments(
 
 
 @router.get(
-    "/{scope}/{handle_id}/{feed_type}/{feed_id}/comments/{comment_id}/replies",
+    "/{scope}/{handleId}/{feedType}/{feedId}/comments/{commentId}/replies",
     response_model=FeedCommentsPageResponse,
     status_code=status.HTTP_200_OK,
 )
 async def list_feed_comment_replies(
     scope: FeedRouteScope,
-    handle_id: str,
-    feed_type: FeedEntityType,
-    feed_id: str,
-    comment_id: str,
+    handleId: str,
+    feedType: FeedEntityType,
+    feedId: str,
+    commentId: str,
     limit: Annotated[
         int,
         Query(ge=1, le=50, description="Maximum number of replies."),
@@ -157,10 +157,10 @@ async def list_feed_comment_replies(
     """Return a page of replies for one feed parent comment."""
     return await feed_service.list_comment_replies(
         scope=scope,
-        handle_id=handle_id,
-        feed_type=feed_type,
-        feed_id=feed_id,
-        comment_id=comment_id,
+        handle_id=handleId,
+        feed_type=feedType,
+        feed_id=feedId,
+        comment_id=commentId,
         current_user=current_user,
         limit=limit,
         cursor=cursor,
@@ -168,78 +168,72 @@ async def list_feed_comment_replies(
 
 
 @router.post(
-    "/{scope}/{handle_id}/{feed_type}/{feed_id}/vote",
+    "/{scope}/{handleId}/{feedType}/{feedId}/vote",
     response_model=FeedInteractionResponse,
     status_code=status.HTTP_200_OK,
 )
 async def vote_feed_item(
     scope: FeedRouteScope,
-    handle_id: str,
-    feed_type: FeedEntityType,
-    feed_id: str,
+    handleId: str,
+    feedType: FeedEntityType,
+    feedId: str,
     payload: VoteRequest,
     current_user: dict = Depends(get_current_user_document),
-    feed_interaction_service: FeedInteractionService = Depends(
-        get_feed_interaction_service
-    ),
+    feed_interaction_service: FeedInteractionService = Depends(get_feed_interaction_service),
 ) -> FeedInteractionResponse:
     """Register or update the authenticated user's vote for a feed item."""
     return await feed_interaction_service.vote(
         current_user=current_user,
         scope=scope,
-        handle_id=handle_id,
-        feed_type=feed_type,
-        feed_id=feed_id,
+        handle_id=handleId,
+        feed_type=feedType,
+        feed_id=feedId,
         value=payload.value,
     )
 
 
 @router.delete(
-    "/{scope}/{handle_id}/{feed_type}/{feed_id}/vote",
+    "/{scope}/{handleId}/{feedType}/{feedId}/vote",
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_feed_item_vote(
     scope: FeedRouteScope,
-    handle_id: str,
-    feed_type: FeedEntityType,
-    feed_id: str,
+    handleId: str,
+    feedType: FeedEntityType,
+    feedId: str,
     current_user: dict = Depends(get_current_user_document),
-    feed_interaction_service: FeedInteractionService = Depends(
-        get_feed_interaction_service
-    ),
+    feed_interaction_service: FeedInteractionService = Depends(get_feed_interaction_service),
 ) -> Response:
     """Remove the authenticated user's vote from a feed item."""
     await feed_interaction_service.delete_vote(
         current_user=current_user,
         scope=scope,
-        handle_id=handle_id,
-        feed_type=feed_type,
-        feed_id=feed_id,
+        handle_id=handleId,
+        feed_type=feedType,
+        feed_id=feedId,
     )
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
-    "/{scope}/{handle_id}/{feed_type}/{feed_id}/repost",
+    "/{scope}/{handleId}/{feedType}/{feedId}/repost",
     response_model=FeedInteractionResponse,
     status_code=status.HTTP_200_OK,
 )
 async def repost_feed_item(
     scope: FeedRouteScope,
-    handle_id: str,
-    feed_type: FeedEntityType,
-    feed_id: str,
+    handleId: str,
+    feedType: FeedEntityType,
+    feedId: str,
     current_user: dict = Depends(get_current_user_document),
-    feed_interaction_service: FeedInteractionService = Depends(
-        get_feed_interaction_service
-    ),
+    feed_interaction_service: FeedInteractionService = Depends(get_feed_interaction_service),
 ) -> FeedInteractionResponse:
     """Register the authenticated user's repost for a feed item."""
     return await feed_interaction_service.repost(
         current_user=current_user,
         scope=scope,
-        handle_id=handle_id,
-        feed_type=feed_type,
-        feed_id=feed_id,
+        handle_id=handleId,
+        feed_type=feedType,
+        feed_id=feedId,
     )

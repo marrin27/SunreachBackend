@@ -30,31 +30,31 @@ async def upload_media(
 
 
 @router.get(
-    "/{media_id}",
+    "/{mediaId}",
     response_model=MediaResponse,
     status_code=status.HTTP_200_OK,
 )
 async def get_media(
-    media_id: str,
+    mediaId: str,
     _: dict = Depends(get_current_user_document),
     media_service: MediaService = Depends(get_media_service),
 ) -> MediaResponse:
     """Return media metadata and a frontend-usable URL."""
-    return await media_service.get_media(media_id)
+    return await media_service.get_media(mediaId)
 
 
 @router.delete(
-    "/{media_id}",
+    "/{mediaId}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_media(
-    media_id: str,
+    mediaId: str,
     current_user: dict = Depends(get_current_user_document),
     media_service: MediaService = Depends(get_media_service),
 ) -> Response:
     """Delete a media object and its stored metadata."""
     await media_service.delete_media(
-        media_id=media_id,
+        media_id=mediaId,
         current_user=current_user,
     )
 
