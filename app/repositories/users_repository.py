@@ -37,6 +37,13 @@ class UsersRepository:
             filters.append({"_id": ObjectId(user_id)})
 
         return await self.users_collection.find_one({"$or": filters})
+    
+    async def find_by_handle(self, handle: str) -> dict[str, Any] | None:
+        """Find a user document by its normalized handle."""
+        handle_normalized = normalize_handle(handle)
+        return await self.users_collection.find_one(
+            {"handleNormalized": handle_normalized}
+        )
 
     async def find_by_ids(self, user_ids: list[str]) -> list[dict[str, Any]]:
         """Find active users while preserving the requested identifier order."""
@@ -75,3 +82,4 @@ class UsersRepository:
             variants.append(ObjectId(value))
 
         return variants
+

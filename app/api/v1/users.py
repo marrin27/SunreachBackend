@@ -28,6 +28,18 @@ async def list_users(
     """Return users followed by the authenticated user."""
     return await user_service.list_followed_users(current_user=current_user)
 
+@router.get(
+    "/by-handle/{handle}",
+    response_model=UserDetailResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def get_user_by_handle(
+    handle: str,
+    _: dict = Depends(get_current_user_document),
+    user_service: UserService = Depends(get_user_service),
+) -> UserDetailResponse:
+    """Return a public user profile with its latest published news, resolved by handle."""
+    return await user_service.get_user_by_handle(handle=handle)
 
 @router.get(
     "/{userId}/feeds",

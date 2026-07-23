@@ -85,6 +85,17 @@ class UserService:
             hasMoreNews=has_more_news,
             recentNewsLimit=RECENT_NEWS_LIMIT,
         )
+        
+    async def get_user_by_handle(self, *, handle: str) -> UserDetailResponse:
+        user_doc = await self.users_repository.find_by_handle(handle)
+
+        if user_doc is None or not user_doc.get("isActive", True):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found.",
+            )
+            
+        return await self.get_user(user_id=str(user_doc["_id"]))
 
     @staticmethod
     def _build_public_news_query(user_id: str) -> dict[str, Any]:
