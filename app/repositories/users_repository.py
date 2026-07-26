@@ -14,6 +14,18 @@ class UsersRepository:
 
     def __init__(self, users_collection: Any) -> None:
         self.users_collection = users_collection
+        
+    async def find_by_id_or_handle(self, identifier: str) -> dict[str, Any] | None:
+        """Find a user document by Mongo ObjectId when the identifier looks like
+        one, otherwise by handle.
+
+        Handles are unique and public, so any non-ObjectId-looking identifier is
+        treated as a handle lookup. This lets callers pass whichever identifier
+        they already have without needing two separate endpoints.
+        """
+        if ObjectId.is_valid(identifier):
+            return await self.find_by_id(identifier)
+        return await self.find_by_handle(identifier)
 
     async def find_by_identifier(self, identifier: str) -> dict[str, Any] | None:
         """Find a user document by normalized email or handle."""

@@ -29,19 +29,6 @@ async def list_users(
     return await user_service.list_followed_users(current_user=current_user)
 
 @router.get(
-    "/by-handle/{handle}",
-    response_model=UserDetailResponse,
-    status_code=status.HTTP_200_OK,
-)
-async def get_user_by_handle(
-    handle: str,
-    _: dict = Depends(get_current_user_document),
-    user_service: UserService = Depends(get_user_service),
-) -> UserDetailResponse:
-    """Return a public user profile with its latest published news, resolved by handle."""
-    return await user_service.get_user_by_handle(handle=handle)
-
-@router.get(
     "/{userId}/feeds",
     response_model=FeedResponse,
     status_code=status.HTTP_200_OK,
@@ -74,14 +61,17 @@ async def list_user_feeds(
 
 
 @router.get(
-    "/{userId}",
+    "/{identifier}",
     response_model=UserDetailResponse,
     status_code=status.HTTP_200_OK,
 )
 async def get_user(
-    userId: str,
+    identifier: str,
     _: dict = Depends(get_current_user_document),
     user_service: UserService = Depends(get_user_service),
 ) -> UserDetailResponse:
-    """Return a public user profile with its latest published news."""
-    return await user_service.get_user(user_id=userId)
+    """Return a public user profile with its latest published news.
+
+    Accepts either a backend user id (Mongo ObjectId) or a public handle.
+    """
+    return await user_service.get_user(identifier=identifier)
