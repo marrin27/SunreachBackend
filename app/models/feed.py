@@ -120,6 +120,7 @@ class FeedComment(BaseModel):
     intent: str | None = None
     isVerified: bool | None = None
     mode: str | None = None
+    positionId: str | None = None
     createdAt: datetime
     updatedAt: datetime
 

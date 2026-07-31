@@ -832,11 +832,12 @@ class FeedService:
                 "intent": jsonable_document.get("intent"),
                 "isVerified": jsonable_document.get("isVerified"),
                 "mode": jsonable_document.get("mode"),
+                "positionId": jsonable_document.get("positionId"),
                 "createdAt": jsonable_document["createdAt"],
                 "updatedAt": jsonable_document["updatedAt"],
             }
         )
-
+        
     @classmethod
     def _to_jsonable(cls, value: Any) -> Any:
         if isinstance(value, ObjectId):
