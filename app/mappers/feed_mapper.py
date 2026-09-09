@@ -87,6 +87,9 @@ def build_feed_item(
         entity_type=entity_type,
         include_all_pages=include_all_pages,
     )
+    
+    if entity_type == "news":
+        prepared_document = _resolve_news_reputation(prepared_document)
 
     return FeedItem(
         entityType=entity_type,
@@ -98,6 +101,28 @@ def build_feed_item(
         forum=_build_forum_summary(forum_doc),
     )
 
+def _resolve_news_reputation(document: dict[str, Any]) -> dict[str, Any]:
+    """Ensure every news item has a `reputation` object, WITHOUT
+    recomputing status here.
+
+    Status is written exactly once, at verdict time, by the classification
+    job (see app/services/news_reputation.py's
+    resolve_news_reputation_status — currently invoked by
+    scripts/backfill_news_reputation_scores.py as a stand-in for that job).
+    It is intentionally NOT recomputed on every read: a verdict reflects
+    the score, signals, and threshold rules in effect at the moment it was
+    produced, and must stay stable even if those rules are tuned later —
+    otherwise old, already-judged content would silently reclassify itself
+    the moment a threshold changes, which is the opposite of what a
+    verdict should mean.
+
+    This function only fills in an honest default for news items that
+    have no verdict yet.
+    """
+    if not isinstance(document.get("reputation"), dict):
+        document["reputation"] = {"status": "pending", "score": None}
+
+    return document
 
 def _prepare_feed_pages(
     *,
@@ -105,23 +130,23 @@ def _prepare_feed_pages(
     entity_type: FeedEntityType,
     include_all_pages: bool,
 ) -> dict[str, Any]:
-    """Expose page count while hiding secondary pages from list responses."""
+    """Expose page count while hiding secondary pages from list responses.
+
+    `pageCount` always means "extra pages beyond the main one" (0 when the
+    news has no extra pages) — never "total pages". Callers that want the
+    total shown to the user (main page counts as page 1) must add 1
+    themselves; this field never does it inconsistently on their behalf.
+    """
     data_key = "newsData" if entity_type == "news" else "opinionData"
     subtype_data = document.get(data_key)
 
-    if not isinstance(subtype_data, dict):
-        document["pageCount"] = 1
-        return document
-
-    pages = subtype_data.get("pages")
-
-    if not isinstance(pages, list) or not pages:
-        document["pageCount"] = 1
-        return document
+    pages = subtype_data.get("pages") if isinstance(subtype_data, dict) else None
+    if not isinstance(pages, list):
+        pages = []
 
     document["pageCount"] = len(pages)
 
-    if not include_all_pages:
+    if not include_all_pages and pages:
         subtype_data["pages"] = pages[:1]
 
     return document

@@ -86,6 +86,7 @@ class FeedService:
             "newsData": payload.newsData,
             "opinionData": payload.opinionData,
             "publishedAt": payload.publishedAt or now,
+            "reputation": {"status": "pending", "score": None} if payload.type == "news" else None,
             "stats": {
                 "comments": 0,
                 "dislikes": 0,
