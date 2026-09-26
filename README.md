@@ -26,7 +26,7 @@ The current implemented surface is authentication and session management:
 - Refresh token rotation
 - MongoDB persistence
 - Media management
-- Feed interactions
+- Post interactions
 - OpenAPI documentation
 - Modular architecture
 
@@ -234,8 +234,8 @@ GET  /api/v1/auth/me
 POST /api/v1/media
 GET  /api/v1/media/{media_id}
 DELETE /api/v1/media/{media_id}
-POST /api/v1/feeds/{entity_type}/{post_id}/vote
-POST /api/v1/feeds/{entity_type}/{post_id}/repost
+POST /api/v1/posts/{entity_type}/{post_id}/vote
+POST /api/v1/posts/{entity_type}/{post_id}/repost
 GET  /api/v1/users
 GET  /api/v1/users/{user_id}
 ```
@@ -356,7 +356,7 @@ GET /api/v1/users/USER_ID
 Authorization: Bearer ACCESS_JWT
 ```
 
-`recentNews` uses the same feed-item shape as `/api/v1/feeds`. If the user has
+`recentNews` uses the same post-item shape as `/api/v1/posts`. If the user has
 more news than the preview returns, `hasMoreNews` is `true` and
 `recentNewsLimit` reports the preview size.
 
@@ -467,14 +467,14 @@ Authorization: Bearer ACCESS_JWT
 Deleting media removes the object from the configured storage and marks the
 metadata document as deleted.
 
-## 📰 Feed Interactions
+## 📰 Post Interactions
 
-Feed interactions are stored in the `feed_interaction` collection.
+Post interactions are stored in the `post_interaction` collection.
 
 ### Vote
 
 ```http
-POST /api/v1/feeds/news/POST_ID/vote
+POST /api/v1/posts/news/POST_ID/vote
 Authorization: Bearer ACCESS_JWT
 Content-Type: application/json
 ```
@@ -491,15 +491,15 @@ the existing vote and adjust `stats.likes` / `stats.dislikes`.
 ### Repost
 
 ```http
-POST /api/v1/feeds/news/POST_ID/repost
+POST /api/v1/posts/news/POST_ID/repost
 Authorization: Bearer ACCESS_JWT
 ```
 
 Reposts are idempotent for the same user and post. They increment
 `stats.retweets` only when the repost becomes active for the first time.
 
-When requesting `GET /api/v1/feeds?source=users`, reposted posts from the
-authenticated user and followed users are eligible for the feed. Forum-only
+When requesting `GET /api/v1/posts?source=users`, reposted posts from the
+authenticated user and followed users are eligible for the post. Forum-only
 posts are only included if the authenticated user belongs to the post forum.
 
 ## 🗄️ MongoDB Collections

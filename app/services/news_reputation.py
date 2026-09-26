@@ -108,7 +108,7 @@ def resolve_news_reputation_status(
 
     Raises `NewsReputationResolutionError` for a malformed score so the
     caller can degrade to UNAVAILABLE instead of serving an incorrect
-    status or crashing the whole feed response.
+    status or crashing the whole post response.
     """
     if is_disguised_as_opinion:
         return "disguised-as-opinion"

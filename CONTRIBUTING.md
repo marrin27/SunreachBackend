@@ -45,7 +45,7 @@ To keep the network graph clean, always branch off from `main` using the followi
 | Branch Type | Target Domain | Example Reference |
 | :--- | :--- | :--- |
 | `feature/` | New UI capabilities or modules. | `feature/language-selector` |
-| `fix/` | Bug remedies or visual regressions. | `fix/feed-card-mobile-spacing` |
+| `fix/` | Bug remedies or visual regressions. | `fix/post-card-mobile-spacing` |
 | `refactor/` | Structural code adjustments without feature mutations. | `refactor/profile-repository-cleanup` |
 | `a11y/` | Direct accessibility compliance enhancements. | `a11y/keyboard-traversal-focus` |
 | `i18n/` | Localization resources and translation schemas. | `i18n/add-french-dictionary` |
