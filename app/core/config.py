@@ -48,7 +48,7 @@ class Settings(BaseSettings):
         alias="MONGO_REFRESH_TOKENS_COLLECTION",
     )
     
-    mongo_feeds_collection: str = Field(default="feeds", alias="MONGO_FEEDS_COLLECTION")
+    mongo_feeds_collection: str = Field(default="feeds", alias="MONGO_POSTS_COLLECTION")
     mongo_follows_collection: str = Field(default="follows", alias="MONGO_FOLLOWS_COLLECTION")
     mongo_forum_memberships_collection: str = Field(
         default="forum_memberships",
@@ -58,11 +58,11 @@ class Settings(BaseSettings):
     mongo_media_collection: str = Field(default="media", alias="MONGO_MEDIA_COLLECTION")
     mongo_feed_interactions_collection: str = Field(
         default="feed_interactions",
-        alias="MONGO_FEED_INTERACTIONS_COLLECTION",
+        alias="MONGO_POST_INTERACTIONS_COLLECTION",
     )
     mongo_feed_comments_collection: str = Field(
         default="feed_comments",
-        alias="MONGO_FEED_COMMENTS_COLLECTION",
+        alias="MONGO_POST_COMMENTS_COLLECTION",
     )
         
     # JWT

@@ -8,7 +8,7 @@ from bson import ObjectId
 
 from app.models.feed import FeedContainerType, FeedEntityType, FeedRouteScope
 
-FEED_SORT = [
+POST_SORT = [
     ("publishedAt", -1),
     ("_id", -1),
 ]
@@ -41,7 +41,7 @@ class FeedRepository:
         limit: int,
     ) -> list[dict[str, Any]]:
         """Find feed documents ordered by publication time."""
-        cursor = self.feeds_collection.find(query).sort(FEED_SORT).limit(limit)
+        cursor = self.feeds_collection.find(query).sort(POST_SORT).limit(limit)
 
         return [document async for document in cursor]
 
