@@ -15,7 +15,7 @@ from starlette.staticfiles import StaticFiles
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.database.mongodb import close_mongodb, connect_mongodb
-from app.middlewares.BloqueoIP.anti_abuse import AbuseGuard, GuardConfig
+from app.middlewares.IPBlocking.anti_abuse import AbuseGuard, GuardConfig
 from app.middlewares.logs.errors import http_exception_handler, validation_exception_handler
 from app.middlewares.logs.logging import LoggingMiddleware
 from app.services.firebase import init_firebase
