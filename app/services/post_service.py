@@ -1,4 +1,4 @@
-"""Business rules for unified feed creation, lookup, and listing."""
+"""Business rules for unified post creation, lookup, and listing."""
 
 from __future__ import annotations
 
@@ -11,60 +11,60 @@ from bson import ObjectId
 from fastapi import HTTPException, status
 from pymongo.errors import DuplicateKeyError
 
-from app.mappers.feed_mapper import build_feed_item
-from app.models.feed import (
-    FeedComment,
-    FeedCommentsPageResponse,
-    FeedCreateRequest,
-    FeedDetailResponse,
-    FeedEntityType,
-    FeedItem,
-    FeedResponse,
-    FeedRouteScope,
-    FeedSource,
+from app.mappers.post_mapper import build_post_item
+from app.models.post import (
+    PostComment,
+    PostCommentsPageResponse,
+    PostCreateRequest,
+    PostDetailResponse,
+    PostEntityType,
+    PostItem,
+    PostResponse,
+    PostRouteScope,
+    PostSource,
 )
-from app.repositories.feed_comments_repository import FeedCommentsRepository
-from app.repositories.feed_interactions_repository import FeedInteractionsRepository
-from app.repositories.feed_repository import FeedRepository
+from app.repositories.post_comments_repository import PostCommentsRepository
+from app.repositories.post_interactions_repository import PostInteractionsRepository
+from app.repositories.post_repository import PostRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
-from app.utils.feed_cursor import (
-    InvalidFeedCursorError,
-    decode_comment_cursor,
-    decode_feed_cursor,
-    encode_comment_cursor,
-    encode_feed_cursor,
-)
 from app.utils.normalization import normalize_handle
+from app.utils.post_cursor import (
+    InvalidPostCursorError,
+    decode_comment_cursor,
+    decode_post_cursor,
+    encode_comment_cursor,
+    encode_post_cursor,
+)
 
-feed_id_ALPHABET = string.ascii_letters + string.digits
-feed_id_LENGTH = 8
-MAX_feed_id_ATTEMPTS = 8
+post_id_ALPHABET = string.ascii_letters + string.digits
+post_id_LENGTH = 8
+MAX_post_id_ATTEMPTS = 8
 PARENT_COMMENTS_PREVIEW_LIMIT = 10
 
 
-class FeedService:
-    """Coordinate feed validation, authorization, and response hydration."""
+class PostService:
+    """Coordinate post validation, authorization, and response hydration."""
 
     def __init__(
         self,
         *,
-        feed_repository: FeedRepository,
-        feed_comments_repository: FeedCommentsRepository,
+        post_repository: PostRepository,
+        post_comments_repository: PostCommentsRepository,
         subscriptions_repository: SubscriptionsRepository,
-        feed_interactions_repository: FeedInteractionsRepository,
+        post_interactions_repository: PostInteractionsRepository,
     ) -> None:
-        self.feed_repository = feed_repository
-        self.feed_comments_repository = feed_comments_repository
+        self.post_repository = post_repository
+        self.post_comments_repository = post_comments_repository
         self.subscriptions_repository = subscriptions_repository
-        self.feed_interactions_repository = feed_interactions_repository
+        self.post_interactions_repository = post_interactions_repository
 
-    async def create_feed(
+    async def create_post(
         self,
         *,
         current_user: dict[str, Any],
-        payload: FeedCreateRequest,
-    ) -> FeedDetailResponse:
-        """Create a published feed document after enforcing model invariants."""
+        payload: PostCreateRequest,
+    ) -> PostDetailResponse:
+        """Create a published post document after enforcing model invariants."""
         now = datetime.now(UTC)
         author_id = str(current_user["_id"])
         container_id = str(payload.container.id)
@@ -103,19 +103,19 @@ class FeedService:
             },
         }
 
-        for _ in range(MAX_feed_id_ATTEMPTS):
+        for _ in range(MAX_post_id_ATTEMPTS):
             document = {
                 **base_document,
-                "publicId": self._generate_feed_id(),
+                "publicId": self._generate_post_id(),
             }
 
             try:
-                stored_document = await self.feed_repository.insert_feed(document)
+                stored_document = await self.post_repository.insert_post(document)
             except DuplicateKeyError:
                 continue
 
-            return FeedDetailResponse(
-                item=await self._build_feed_item(
+            return PostDetailResponse(
+                item=await self._build_post_item(
                     stored_document,
                     include_all_pages=True,
                 )
@@ -123,19 +123,19 @@ class FeedService:
 
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Could not generate a unique public feed id.",
+            detail="Could not generate a unique public post id.",
         )
 
-    async def get_feed(
+    async def get_post(
         self,
         *,
         current_user: dict[str, Any],
-        source: FeedSource,
-        types: list[FeedEntityType] | None,
+        source: PostSource,
+        types: list[PostEntityType] | None,
         limit: int,
         cursor: str | None,
-    ) -> FeedResponse:
-        """Return a home feed page with global news and permitted opinions."""
+    ) -> PostResponse:
+        """Return a home post page with global news and permitted opinions."""
         selected_types = types or ["news", "opinion"]
         cursor_payload = self._decode_cursor(cursor)
         current_user_id = str(current_user["_id"])
@@ -145,7 +145,7 @@ class FeedService:
         joined_forum_ids = await self.subscriptions_repository.find_joined_forum_ids(
             current_user_id
         )
-        query = self._build_home_feed_query(
+        query = self._build_home_post_query(
             current_user_id=current_user_id,
             followed_user_ids=followed_user_ids,
             joined_forum_ids=joined_forum_ids,
@@ -153,12 +153,12 @@ class FeedService:
             source=source,
             cursor_payload=cursor_payload,
         )
-        documents = await self.feed_repository.find_feeds(
+        documents = await self.post_repository.find_posts(
             query=query,
             limit=limit + 1,
         )
 
-        repost_documents = await self._find_visible_reposted_feeds(
+        repost_documents = await self._find_visible_reposted_posts(
             current_user_id=current_user_id,
             followed_user_ids=followed_user_ids,
             joined_forum_ids=joined_forum_ids,
@@ -167,10 +167,10 @@ class FeedService:
             limit=limit + 1,
             cursor_payload=cursor_payload,
         )
-        merged_documents = self._merge_feed_documents(documents + repost_documents)
+        merged_documents = self._merge_post_documents(documents + repost_documents)
         page_documents = merged_documents[:limit]
 
-        return await self._build_feed_response(
+        return await self._build_post_response(
             documents=page_documents,
             has_more=len(merged_documents) > limit,
             limit=limit,
@@ -181,45 +181,45 @@ class FeedService:
     async def get_public_detail(
         self,
         *,
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
         current_user: dict[str, Any] | None,
-    ) -> FeedDetailResponse:
-        """Resolve a public feed route and authorize access to the feed."""
-        document = await self._resolve_public_feed_document(
+    ) -> PostDetailResponse:
+        """Resolve a public post route and authorize access to the post."""
+        document = await self._resolve_public_post_document(
             scope=scope,
             handle_id=handle_id,
-            feed_type=feed_type,
-            feed_id=feed_id,
+            post_type=post_type,
+            post_id=post_id,
             current_user=current_user,
         )
 
-        return await self._build_feed_detail_response(document)
+        return await self._build_post_detail_response(document)
 
     async def list_parent_comments(
         self,
         *,
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
         current_user: dict[str, Any] | None,
         limit: int,
         cursor: str | None,
-    ) -> FeedCommentsPageResponse:
-        """Return one page of parent comments for a public feed route."""
-        document = await self._resolve_public_feed_document(
+    ) -> PostCommentsPageResponse:
+        """Return one page of parent comments for a public post route."""
+        document = await self._resolve_public_post_document(
             scope=scope,
             handle_id=handle_id,
-            feed_type=feed_type,
-            feed_id=feed_id,
+            post_type=post_type,
+            post_id=post_id,
             current_user=current_user,
         )
         cursor_payload = self._decode_comment_cursor(cursor)
-        comments = await self.feed_comments_repository.find_parent_comments(
-            feed_id=str(document["_id"]),
+        comments = await self.post_comments_repository.find_parent_comments(
+            post_id=str(document["_id"]),
             limit=limit + 1,
             cursor_payload=cursor_payload,
         )
@@ -233,25 +233,25 @@ class FeedService:
     async def list_comment_replies(
         self,
         *,
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
         comment_id: str,
         current_user: dict[str, Any] | None,
         limit: int,
         cursor: str | None,
-    ) -> FeedCommentsPageResponse:
-        """Return one page of replies for a parent comment in a public feed route."""
-        document = await self._resolve_public_feed_document(
+    ) -> PostCommentsPageResponse:
+        """Return one page of replies for a parent comment in a public post route."""
+        document = await self._resolve_public_post_document(
             scope=scope,
             handle_id=handle_id,
-            feed_type=feed_type,
-            feed_id=feed_id,
+            post_type=post_type,
+            post_id=post_id,
             current_user=current_user,
         )
-        parent_comment = await self.feed_comments_repository.find_comment_by_id(
-            feed_id=str(document["_id"]),
+        parent_comment = await self.post_comments_repository.find_comment_by_id(
+            post_id=str(document["_id"]),
             comment_id=comment_id,
         )
 
@@ -262,8 +262,8 @@ class FeedService:
             )
 
         cursor_payload = self._decode_comment_cursor(cursor)
-        replies = await self.feed_comments_repository.find_replies(
-            feed_id=str(document["_id"]),
+        replies = await self.post_comments_repository.find_replies(
+            post_id=str(document["_id"]),
             parent_comment=comment_id,
             limit=limit + 1,
             cursor_payload=cursor_payload,
@@ -275,17 +275,17 @@ class FeedService:
             parent_comment=comment_id,
         )
 
-    async def list_user_feeds(
+    async def list_user_posts(
         self,
         *,
         user_id: str,
         current_user: dict[str, Any] | None,
-        types: list[FeedEntityType] | None,
+        types: list[PostEntityType] | None,
         limit: int,
         cursor: str | None,
-    ) -> FeedResponse:
-        """List visible feeds published in a user's profile container."""
-        user = await self.feed_repository.find_user_by_handle(normalize_handle(user_id))
+    ) -> PostResponse:
+        """List visible posts published in a user's profile container."""
+        user = await self.post_repository.find_user_by_handle(normalize_handle(user_id))
 
         if user is None:
             raise HTTPException(
@@ -293,7 +293,7 @@ class FeedService:
                 detail="User not found.",
             )
 
-        return await self._list_container_feeds(
+        return await self._list_container_posts(
             container_type="user",
             container_id=str(user["_id"]),
             current_user=current_user,
@@ -303,17 +303,17 @@ class FeedService:
             source="users",
         )
 
-    async def list_forum_feeds(
+    async def list_forum_posts(
         self,
         *,
         forum_id: str,
         current_user: dict[str, Any] | None,
-        types: list[FeedEntityType] | None,
+        types: list[PostEntityType] | None,
         limit: int,
         cursor: str | None,
-    ) -> FeedResponse:
-        """List visible feeds published in a forum container."""
-        forum = await self.feed_repository.find_forum_by_forum_id(forum_id)
+    ) -> PostResponse:
+        """List visible posts published in a forum container."""
+        forum = await self.post_repository.find_forum_by_forum_id(forum_id)
 
         if forum is None:
             raise HTTPException(
@@ -321,7 +321,7 @@ class FeedService:
                 detail="Forum not found.",
             )
 
-        return await self._list_container_feeds(
+        return await self._list_container_posts(
             container_type="forum",
             container_id=str(forum["_id"]),
             current_user=current_user,
@@ -331,35 +331,35 @@ class FeedService:
             source="forums",
         )
 
-    async def _list_container_feeds(
+    async def _list_container_posts(
         self,
         *,
         container_type: str,
         container_id: str,
         current_user: dict[str, Any] | None,
-        types: list[FeedEntityType] | None,
+        types: list[PostEntityType] | None,
         limit: int,
         cursor: str | None,
-        source: FeedSource,
-    ) -> FeedResponse:
+        source: PostSource,
+    ) -> PostResponse:
         selected_types = types or ["news", "opinion"]
         cursor_payload = self._decode_cursor(cursor)
-        query = self._build_container_feed_query(
+        query = self._build_container_post_query(
             container_type=container_type,
             container_id=container_id,
             selected_types=selected_types,
             cursor_payload=cursor_payload,
         )
-        documents = await self.feed_repository.find_feeds(query=query, limit=limit + 1)
+        documents = await self.post_repository.find_posts(query=query, limit=limit + 1)
         visible_documents = []
 
         for document in documents:
-            if await self._can_view_feed(document, current_user):
+            if await self._can_view_post(document, current_user):
                 visible_documents.append(document)
 
         page_documents = visible_documents[:limit]
 
-        return await self._build_feed_response(
+        return await self._build_post_response(
             documents=page_documents,
             has_more=len(visible_documents) > limit,
             limit=limit,
@@ -370,7 +370,7 @@ class FeedService:
     def _validate_create_payload(
         self,
         *,
-        payload: FeedCreateRequest,
+        payload: PostCreateRequest,
         author_id: str,
     ) -> None:
         """Validate type, container, visibility, and subtype data invariants."""
@@ -378,32 +378,32 @@ class FeedService:
 
         if payload.type == "news":
             if visibility_scope != "global":
-                raise self._bad_feed_request("News feeds must be globally visible.")
+                raise self._bad_post_request("News posts must be globally visible.")
             if payload.newsData is None:
-                raise self._bad_feed_request("News feeds require newsData.")
+                raise self._bad_post_request("News posts require newsData.")
             if payload.opinionData is not None:
-                raise self._bad_feed_request("News feeds cannot include opinionData.")
+                raise self._bad_post_request("News posts cannot include opinionData.")
             return
 
         if visibility_scope == "global":
-            raise self._bad_feed_request(
-                "Opinion feeds can only use followers or forum visibility."
+            raise self._bad_post_request(
+                "Opinion posts can only use followers or forum visibility."
             )
         if payload.opinionData is None:
-            raise self._bad_feed_request("Opinion feeds require opinionData.")
+            raise self._bad_post_request("Opinion posts require opinionData.")
         if payload.newsData is not None:
-            raise self._bad_feed_request("Opinion feeds cannot include newsData.")
+            raise self._bad_post_request("Opinion posts cannot include newsData.")
         if visibility_scope == "followers" and payload.container.type != "user":
-            raise self._bad_feed_request(
+            raise self._bad_post_request(
                 "Follower-visible opinions must belong to a user container."
             )
         if visibility_scope == "forum" and payload.container.type != "forum":
-            raise self._bad_feed_request(
+            raise self._bad_post_request(
                 "Forum-visible opinions must belong to a forum container."
             )
         if payload.container.type == "user" and str(payload.container.id) != author_id:
-            raise self._bad_feed_request(
-                "User-container feeds must belong to the authenticated user."
+            raise self._bad_post_request(
+                "User-container posts must belong to the authenticated user."
             )
 
     async def _ensure_container_exists(
@@ -413,10 +413,10 @@ class FeedService:
         container_id: str,
     ) -> None:
         if container_type == "user":
-            owner = await self.feed_repository.find_user_by_id(container_id)
+            owner = await self.post_repository.find_user_by_id(container_id)
             detail = "User container not found."
         else:
-            owner = await self.feed_repository.find_forum_by_id(container_id)
+            owner = await self.post_repository.find_forum_by_id(container_id)
             detail = "Forum container not found."
 
         if owner is None:
@@ -425,16 +425,16 @@ class FeedService:
     async def _resolve_owner(
         self,
         *,
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
     ) -> dict[str, Any]:
         if scope == "u":
-            owner = await self.feed_repository.find_user_by_handle(
+            owner = await self.post_repository.find_user_by_handle(
                 normalize_handle(handle_id)
             )
             detail = "User not found."
         else:
-            owner = await self.feed_repository.find_forum_by_forum_id(handle_id)
+            owner = await self.post_repository.find_forum_by_forum_id(handle_id)
             detail = "Forum not found."
 
         if owner is None:
@@ -442,50 +442,50 @@ class FeedService:
 
         return owner
 
-    async def _resolve_public_feed_document(
+    async def _resolve_public_post_document(
         self,
         *,
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
         current_user: dict[str, Any] | None,
     ) -> dict[str, Any]:
-        """Resolve a public feed route and enforce visibility rules."""
+        """Resolve a public post route and enforce visibility rules."""
         owner = await self._resolve_owner(scope=scope, handle_id=handle_id)
-        container_type = self.feed_repository.owner_type_from_scope(scope)
-        document = await self.feed_repository.find_by_public_route(
+        container_type = self.post_repository.owner_type_from_scope(scope)
+        document = await self.post_repository.find_by_public_route(
             container_type=container_type,
             container_id=str(owner["_id"]),
-            feed_type=feed_type,
-            feed_id=feed_id,
+            post_type=post_type,
+            post_id=post_id,
         )
 
         if document is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Feed not found.",
+                detail="Post not found.",
             )
 
-        if not await self._can_view_feed(document, current_user):
+        if not await self._can_view_post(document, current_user):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="You cannot view this feed.",
+                detail="You cannot view this post.",
             )
 
         return document
 
-    async def _can_view_feed(
+    async def _can_view_post(
         self,
         document: dict[str, Any],
         current_user: dict[str, Any] | None,
     ) -> bool:
         visibility = document.get("visibility") or {}
         visibility_scope = visibility.get("scope")
-        feed_type = document.get("type")
+        post_type = document.get("type")
 
         if visibility_scope == "global":
-            return feed_type == "news"
+            return post_type == "news"
 
         if current_user is None:
             return False
@@ -515,32 +515,32 @@ class FeedService:
 
         return False
 
-    async def _find_visible_reposted_feeds(
+    async def _find_visible_reposted_posts(
         self,
         *,
         current_user_id: str,
         followed_user_ids: list[str],
         joined_forum_ids: list[str],
-        selected_types: list[FeedEntityType],
-        source: FeedSource,
+        selected_types: list[PostEntityType],
+        source: PostSource,
         limit: int,
         cursor_payload: dict[str, Any] | None,
     ) -> list[dict[str, Any]]:
         if source == "forums":
             return []
 
-        reposts = await self.feed_interactions_repository.find_active_reposts_by_user_ids(
+        reposts = await self.post_interactions_repository.find_active_reposts_by_user_ids(
             [current_user_id, *followed_user_ids],
             limit=limit,
             cursor_payload=cursor_payload,
         )
-        feeds_by_id = await self.feed_repository.find_feeds_by_ids(
-            [str(repost["feedId"]) for repost in reposts]
+        posts_by_id = await self.post_repository.find_posts_by_ids(
+            [str(repost["postId"]) for repost in reposts]
         )
         visible_documents = []
 
         for repost in reposts:
-            document = feeds_by_id.get(str(repost["feedId"]))
+            document = posts_by_id.get(str(repost["postId"]))
 
             if document is None or document.get("type") not in selected_types:
                 continue
@@ -557,14 +557,14 @@ class FeedService:
 
         return visible_documents
 
-    def _build_home_feed_query(
+    def _build_home_post_query(
         self,
         *,
         current_user_id: str,
         followed_user_ids: list[str],
         joined_forum_ids: list[str],
-        selected_types: list[FeedEntityType],
-        source: FeedSource,
+        selected_types: list[PostEntityType],
+        source: PostSource,
         cursor_payload: dict[str, Any] | None,
     ) -> dict[str, Any]:
         visibility_filters: list[dict[str, Any]] = []
@@ -640,18 +640,18 @@ class FeedService:
 
         return query
 
-    def _build_container_feed_query(
+    def _build_container_post_query(
         self,
         *,
         container_type: str,
         container_id: str,
-        selected_types: list[FeedEntityType],
+        selected_types: list[PostEntityType],
         cursor_payload: dict[str, Any] | None,
     ) -> dict[str, Any]:
         query: dict[str, Any] = {
             "status": "published",
             "container.type": container_type,
-            "container.id": {"$in": self.feed_repository.id_variants(container_id)},
+            "container.id": {"$in": self.post_repository.id_variants(container_id)},
             "type": {"$in": selected_types},
         }
 
@@ -666,7 +666,7 @@ class FeedService:
         current_user_id: str,
         followed_user_ids: list[str],
         joined_forum_ids: list[str],
-        source: FeedSource,
+        source: PostSource,
     ) -> bool:
         visibility_scope = (document.get("visibility") or {}).get("scope")
         container = document.get("container") or {}
@@ -693,30 +693,30 @@ class FeedService:
 
         return False
 
-    async def _build_feed_response(
+    async def _build_post_response(
         self,
         *,
         documents: list[dict[str, Any]],
         has_more: bool,
         limit: int,
-        source: FeedSource,
-        selected_types: list[FeedEntityType],
-    ) -> FeedResponse:
+        source: PostSource,
+        selected_types: list[PostEntityType],
+    ) -> PostResponse:
         items = [
-            await self._build_feed_item(document, include_all_pages=False)
+            await self._build_post_item(document, include_all_pages=False)
             for document in documents
         ]
         next_cursor = None
 
         if has_more and items:
             last_item = items[-1]
-            next_cursor = encode_feed_cursor(
+            next_cursor = encode_post_cursor(
                 published_at=last_item.publishedAt,
                 entity_id=last_item.entityId,
                 entity_type=last_item.entityType,
             )
 
-        return FeedResponse(
+        return PostResponse(
             items=items,
             nextCursor=next_cursor,
             hasMore=has_more,
@@ -725,19 +725,19 @@ class FeedService:
             types=selected_types,
         )
 
-    async def _build_feed_detail_response(
+    async def _build_post_detail_response(
         self,
         document: dict[str, Any],
-    ) -> FeedDetailResponse:
+    ) -> PostDetailResponse:
         """Build a detail response with all pages and a parent-comment preview."""
-        parent_comments = await self.feed_comments_repository.find_parent_comments(
-            feed_id=str(document["_id"]),
+        parent_comments = await self.post_comments_repository.find_parent_comments(
+            post_id=str(document["_id"]),
             limit=PARENT_COMMENTS_PREVIEW_LIMIT + 1,
         )
         page_comments = parent_comments[:PARENT_COMMENTS_PREVIEW_LIMIT]
 
-        return FeedDetailResponse(
-            item=await self._build_feed_item(document, include_all_pages=True),
+        return PostDetailResponse(
+            item=await self._build_post_item(document, include_all_pages=True),
             parentComments=[
                 self._build_comment_response(comment)
                 for comment in page_comments
@@ -757,11 +757,11 @@ class FeedService:
         comments: list[dict[str, Any]],
         limit: int,
         parent_comment: str | None,
-    ) -> FeedCommentsPageResponse:
+    ) -> PostCommentsPageResponse:
         page_comments = comments[:limit]
         has_more = len(comments) > limit
 
-        return FeedCommentsPageResponse(
+        return PostCommentsPageResponse(
             items=[self._build_comment_response(comment) for comment in page_comments],
             nextCursor=self._build_comment_next_cursor(page_comments)
             if has_more
@@ -785,23 +785,23 @@ class FeedService:
             comment_id=str(last_comment["_id"]),
         )
 
-    async def _build_feed_item(
+    async def _build_post_item(
         self,
         document: dict[str, Any],
         *,
         include_all_pages: bool,
-    ) -> FeedItem:
+    ) -> PostItem:
         author_id = str(document.get("authorId"))
         container = document.get("container") or {}
         forum_id = str(container.get("id")) if container.get("type") == "forum" else None
-        users_by_id = await self.feed_repository.find_users_by_ids({author_id})
+        users_by_id = await self.post_repository.find_users_by_ids({author_id})
         forums_by_id = (
-            await self.feed_repository.find_forums_by_ids({forum_id})
+            await self.post_repository.find_forums_by_ids({forum_id})
             if forum_id
             else {}
         )
 
-        return build_feed_item(
+        return build_post_item(
             entity_type=document["type"],
             document=document,
             author_doc=users_by_id.get(author_id),
@@ -810,13 +810,13 @@ class FeedService:
         )
 
     @classmethod
-    def _build_comment_response(cls, document: dict[str, Any]) -> FeedComment:
+    def _build_comment_response(cls, document: dict[str, Any]) -> PostComment:
         jsonable_document = cls._to_jsonable(document)
 
-        return FeedComment.model_validate(
+        return PostComment.model_validate(
             {
                 "_id": str(jsonable_document["_id"]),
-                "feedId": str(jsonable_document["feedId"]),
+                "postId": str(jsonable_document["postId"]),
                 "authorId": str(jsonable_document["authorId"]),
                 "parentComment": (
                     str(jsonable_document["parentComment"])
@@ -838,7 +838,7 @@ class FeedService:
                 "updatedAt": jsonable_document["updatedAt"],
             }
         )
-        
+
     @classmethod
     def _to_jsonable(cls, value: Any) -> Any:
         if isinstance(value, ObjectId):
@@ -862,7 +862,7 @@ class FeedService:
         return value
 
     @staticmethod
-    def _merge_feed_documents(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def _merge_post_documents(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
         documents_by_id: dict[str, dict[str, Any]] = {}
 
         for document in documents:
@@ -886,7 +886,7 @@ class FeedService:
         if cursor_payload is None:
             return
 
-        published_at = FeedService._parse_cursor_datetime(cursor_payload["publishedAt"])
+        published_at = PostService._parse_cursor_datetime(cursor_payload["publishedAt"])
         entity_id = cursor_payload["_id"]
 
         if published_at is None:
@@ -911,8 +911,8 @@ class FeedService:
             return None
 
         try:
-            return decode_feed_cursor(cursor)
-        except InvalidFeedCursorError as exc:
+            return decode_post_cursor(cursor)
+        except InvalidPostCursorError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid cursor.",
@@ -925,7 +925,7 @@ class FeedService:
 
         try:
             return decode_comment_cursor(cursor)
-        except InvalidFeedCursorError as exc:
+        except InvalidPostCursorError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid cursor.",
@@ -939,9 +939,9 @@ class FeedService:
             return None
 
     @staticmethod
-    def _generate_feed_id() -> str:
-        return "".join(secrets.choice(feed_id_ALPHABET) for _ in range(feed_id_LENGTH))
+    def _generate_post_id() -> str:
+        return "".join(secrets.choice(post_id_ALPHABET) for _ in range(post_id_LENGTH))
 
     @staticmethod
-    def _bad_feed_request(detail: str) -> HTTPException:
+    def _bad_post_request(detail: str) -> HTTPException:
         return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)

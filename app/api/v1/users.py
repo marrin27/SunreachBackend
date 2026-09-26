@@ -7,10 +7,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
-from app.dependencies.services import get_feed_service, get_user_service
-from app.models.feed import FeedEntityType, FeedResponse
+from app.dependencies.services import get_post_service, get_user_service
+from app.models.post import PostEntityType, PostResponse
 from app.models.user import UserDetailResponse, UserListResponse
-from app.services.feed_service import FeedService
+from app.services.post_service import PostService
 from app.services.user_service import UserService
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -29,14 +29,14 @@ async def list_users(
     return await user_service.list_followed_users(current_user=current_user)
 
 @router.get(
-    "/{userId}/feeds",
-    response_model=FeedResponse,
+    "/{userId}/posts",
+    response_model=PostResponse,
     status_code=status.HTTP_200_OK,
 )
-async def list_user_feeds(
+async def list_user_posts(
     userId: str,
     types: Annotated[
-        list[FeedEntityType] | None,
+        list[PostEntityType] | None,
         Query(description="Return types. Repeatable: types=news&types=opinion."),
     ] = None,
     limit: Annotated[
@@ -48,10 +48,10 @@ async def list_user_feeds(
         Query(description="Pagination cursor returned by the previous response."),
     ] = None,
     current_user: dict | None = Depends(get_optional_current_user_document),
-    feed_service: FeedService = Depends(get_feed_service),
-) -> FeedResponse:
-    """Return visible feeds published in a user's profile container."""
-    return await feed_service.list_user_feeds(
+    post_service: PostService = Depends(get_post_service),
+) -> PostResponse:
+    """Return visible posts published in a user's profile container."""
+    return await post_service.list_user_posts(
         user_id=userId,
         current_user=current_user,
         types=types,

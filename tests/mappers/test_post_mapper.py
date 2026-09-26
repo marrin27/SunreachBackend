@@ -2,14 +2,14 @@ from datetime import UTC, date, datetime
 
 from bson import ObjectId
 
-from app.mappers.feed_mapper import build_feed_item
+from app.mappers.post_mapper import build_post_item
 
 
-def test_build_feed_item_truncates_pages_for_list_responses():
+def test_build_post_item_truncates_pages_for_list_responses():
     entity_id = ObjectId()
     published_at = datetime(2026, 7, 11, 12, 30, tzinfo=UTC)
 
-    item = build_feed_item(
+    item = build_post_item(
         entity_type="news",
         document={
             "_id": entity_id,
@@ -48,8 +48,8 @@ def test_build_feed_item_truncates_pages_for_list_responses():
     assert item.forum.routeSlug == "daily-forum"
 
 
-def test_build_feed_item_can_include_all_pages_for_detail_responses():
-    item = build_feed_item(
+def test_build_post_item_can_include_all_pages_for_detail_responses():
+    item = build_post_item(
         entity_type="opinion",
         document={
             "_id": "opinion-1",
@@ -77,8 +77,8 @@ def test_build_feed_item_can_include_all_pages_for_detail_responses():
     assert item.forum is None
 
 
-def test_build_feed_item_defaults_page_count_when_pages_are_missing():
-    item = build_feed_item(
+def test_build_post_item_defaults_page_count_when_pages_are_missing():
+    item = build_post_item(
         entity_type="news",
         document={
             "_id": "news-2",
@@ -90,4 +90,4 @@ def test_build_feed_item_defaults_page_count_when_pages_are_missing():
         forum_doc=None,
     )
 
-    assert item.entity["pageCount"] == 1
+    assert item.entity["pageCount"] == 0

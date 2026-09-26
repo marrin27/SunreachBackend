@@ -7,10 +7,10 @@ from fastapi import HTTPException, status
 
 from app.models.list import (
     ListCreateRequest,
-    ListFeedPositionUpdateRequest,
+    ListPostPositionUpdateRequest,
 )
-from app.repositories.feed_repository import FeedRepository
 from app.repositories.lists_repository import ListsRepository
+from app.repositories.post_repository import PostRepository
 
 ALLOWED_SORTS = {
     "recent",
@@ -28,10 +28,10 @@ class ListService:
     def __init__(
         self,
         lists_repository: ListsRepository,
-        feed_repository: FeedRepository,
+        post_repository: PostRepository,
     ) -> None:
         self.lists_repository = lists_repository
-        self.feed_repository = feed_repository
+        self.post_repository = post_repository
 
     async def create_list(
         self,
@@ -109,56 +109,56 @@ class ListService:
 
         return True
 
-    async def add_feed_to_list(
+    async def add_post_to_list(
         self,
         current_user: dict[str, Any],
         list_id: str,
-        feed_id: str,
+        post_id: str,
     ) -> dict[str, Any]:
         list_document = await self._get_list_or_404(list_id)
         self._assert_write_permission(list_document, current_user)
 
-        feed_documents = await self.feed_repository.find_feeds_by_ids([feed_id])
-        feed_document = feed_documents.get(feed_id)
+        post_documents = await self.post_repository.find_posts_by_ids([post_id])
+        post_document = post_documents.get(post_id)
 
-        if feed_document is None:
+        if post_document is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Feed not found.",
+                detail="Post not found.",
             )
 
-        existing = await self.lists_repository.find_list_feed_by_list_and_feed(
+        existing = await self.lists_repository.find_list_post_by_list_and_post(
             list_id,
-            feed_id,
+            post_id,
         )
         if existing is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Feed already exists in this list.",
+                detail="Post already exists in this list.",
             )
 
         max_position = await self.lists_repository.find_max_position(list_id)
         position = max_position + 1000.0
         now = datetime.now(UTC)
 
-        list_feed_document: dict[str, Any] = {
+        list_post_document: dict[str, Any] = {
             "listId": list_id,
-            "feedId": feed_id,
+            "postId": post_id,
             "addedAt": now,
             "position": position,
         }
 
-        inserted = await self.lists_repository.insert_list_feed(list_feed_document)
+        inserted = await self.lists_repository.insert_list_post(list_post_document)
         await self._refresh_list_preview(list_document)
 
-        return self._format_list_feed_item(
+        return self._format_list_post_item(
             {
-                "listFeed": inserted,
-                "feed": feed_document,
+                "listPost": inserted,
+                "post": post_document,
             }
         )
 
-    async def list_list_feeds(
+    async def list_list_posts(
         self,
         current_user: dict[str, Any],
         list_id: str,
@@ -176,14 +176,14 @@ class ListService:
                 detail="Invalid sort criteria.",
             )
 
-        list_feed_documents = await self.lists_repository.find_list_feed_documents_for_list(
+        list_post_documents = await self.lists_repository.find_list_post_documents_for_list(
             list_id
         )
-        items = await self._build_list_feed_items(list_feed_documents)
-        sorted_items = self._sort_list_feed_items(items, sort_criteria)
+        items = await self._build_list_post_items(list_post_documents)
+        sorted_items = self._sort_list_post_items(items, sort_criteria)
         page_items = sorted_items[skip : skip + limit]
 
-        response_items = [self._format_list_feed_item(item) for item in page_items]
+        response_items = [self._format_list_post_item(item) for item in page_items]
 
         return {
             "items": response_items,
@@ -192,107 +192,107 @@ class ListService:
             "skip": skip,
         }
 
-    async def update_list_feed_position(
+    async def update_list_post_position(
         self,
         current_user: dict[str, Any],
         list_id: str,
-        feed_id: str,
-        payload: ListFeedPositionUpdateRequest,
+        post_id: str,
+        payload: ListPostPositionUpdateRequest,
     ) -> dict[str, Any]:
-        list_feed_document = await self._get_list_feed_for_list_and_feed_or_404(
+        list_post_document = await self._get_list_post_for_list_and_post_or_404(
             list_id=list_id,
-            feed_id=feed_id,
+            post_id=post_id,
         )
-        list_document = await self._get_list_or_404(list_feed_document["listId"])
+        list_document = await self._get_list_or_404(list_post_document["listId"])
         self._assert_write_permission(list_document, current_user)
 
-        list_feed_id = str(list_feed_document["_id"])
-        updated = await self.lists_repository.update_list_feed_position(
-            list_feed_id,
+        list_post_id = str(list_post_document["_id"])
+        updated = await self.lists_repository.update_list_post_position(
+            list_post_id,
             payload.position,
         )
 
         if updated is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="List feed relation not found.",
+                detail="List post relation not found.",
             )
 
-        feed_document = (
-            await self.feed_repository.find_feeds_by_ids([updated["feedId"]])
-        ).get(updated["feedId"])
+        post_document = (
+            await self.post_repository.find_posts_by_ids([updated["postId"]])
+        ).get(updated["postId"])
 
         await self._refresh_list_preview(list_document)
-        return self._format_list_feed_item(
+        return self._format_list_post_item(
             {
-                "listFeed": updated,
-                "feed": feed_document,
+                "listPost": updated,
+                "post": post_document,
             }
         )
 
-    async def delete_list_feed(
+    async def delete_list_post(
         self,
         current_user: dict[str, Any],
         list_id: str,
-        feed_id: str,
+        post_id: str,
     ) -> None:
-        list_feed_document = await self._get_list_feed_for_list_and_feed_or_404(
+        list_post_document = await self._get_list_post_for_list_and_post_or_404(
             list_id=list_id,
-            feed_id=feed_id,
+            post_id=post_id,
         )
-        list_document = await self._get_list_or_404(list_feed_document["listId"])
+        list_document = await self._get_list_or_404(list_post_document["listId"])
         self._assert_write_permission(list_document, current_user)
 
-        list_feed_id = str(list_feed_document["_id"])
-        deleted = await self.lists_repository.delete_list_feed(list_feed_id)
+        list_post_id = str(list_post_document["_id"])
+        deleted = await self.lists_repository.delete_list_post(list_post_id)
         if deleted == 0:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="List feed relation not found.",
+                detail="List post relation not found.",
             )
 
         await self._refresh_list_preview(list_document)
 
     async def _refresh_list_preview(self, list_document: dict[str, Any]) -> None:
         sort_criteria = list_document.get("defaultSort", "manual")
-        list_feed_documents = await self.lists_repository.find_list_feed_documents_for_list(
+        list_post_documents = await self.lists_repository.find_list_post_documents_for_list(
             str(list_document["_id"])
         )
-        items = await self._build_list_feed_items(list_feed_documents)
-        sorted_items = self._sort_list_feed_items(items, sort_criteria)
+        items = await self._build_list_post_items(list_post_documents)
+        sorted_items = self._sort_list_post_items(items, sort_criteria)
 
-        preview_feed = None
+        preview_post = None
         if sorted_items:
-            preview_feed = self._build_preview_payload(sorted_items[0]["feed"])
+            preview_post = self._build_preview_payload(sorted_items[0]["post"])
 
         await self.lists_repository.update_list_preview(
             str(list_document["_id"]),
-            preview_feed,
+            preview_post,
         )
 
-    async def _build_list_feed_items(
+    async def _build_list_post_items(
         self,
-        list_feed_documents: list[dict[str, Any]],
+        list_post_documents: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
-        feed_ids = [document["feedId"] for document in list_feed_documents]
-        feeds_by_id = await self.feed_repository.find_feeds_by_ids(feed_ids)
+        post_ids = [document["postId"] for document in list_post_documents]
+        posts_by_id = await self.post_repository.find_posts_by_ids(post_ids)
         items: list[dict[str, Any]] = []
 
-        for list_feed_document in list_feed_documents:
-            feed_document = feeds_by_id.get(list_feed_document["feedId"])
-            if feed_document is None:
+        for list_post_document in list_post_documents:
+            post_document = posts_by_id.get(list_post_document["postId"])
+            if post_document is None:
                 continue
 
             items.append(
                 {
-                    "listFeed": list_feed_document,
-                    "feed": feed_document,
+                    "listPost": list_post_document,
+                    "post": post_document,
                 }
             )
 
         return items
 
-    def _sort_list_feed_items(
+    def _sort_list_post_items(
         self,
         items: list[dict[str, Any]],
         sort_criteria: str,
@@ -301,8 +301,8 @@ class ListService:
             return sorted(
                 items,
                 key=lambda item: (
-                    float(item["listFeed"].get("position", 0.0)),
-                    str(item["feed"].get("_id", "")),
+                    float(item["listPost"].get("position", 0.0)),
+                    str(item["post"].get("_id", "")),
                 ),
             )
 
@@ -310,7 +310,7 @@ class ListService:
             return sorted(
                 items,
                 key=lambda item: (
-                    item["listFeed"].get("addedAt") or datetime.min,
+                    item["listPost"].get("addedAt") or datetime.min,
                 ),
                 reverse=True,
             )
@@ -318,14 +318,14 @@ class ListService:
         if sort_criteria == "addedFirst":
             return sorted(
                 items,
-                key=lambda item: item["listFeed"].get("addedAt") or datetime.min,
+                key=lambda item: item["listPost"].get("addedAt") or datetime.min,
             )
 
         if sort_criteria == "recent":
             return sorted(
                 items,
                 key=lambda item: (
-                    item["feed"].get("publishedAt") or datetime.min,
+                    item["post"].get("publishedAt") or datetime.min,
                 ),
                 reverse=True,
             )
@@ -333,15 +333,15 @@ class ListService:
         if sort_criteria == "oldest":
             return sorted(
                 items,
-                key=lambda item: item["feed"].get("publishedAt") or datetime.max,
+                key=lambda item: item["post"].get("publishedAt") or datetime.max,
             )
 
         if sort_criteria == "popular":
             return sorted(
                 items,
                 key=lambda item: (
-                    self._popularity_score(item["feed"]),
-                    item["feed"].get("publishedAt") or datetime.min,
+                    self._popularity_score(item["post"]),
+                    item["post"].get("publishedAt") or datetime.min,
                 ),
                 reverse=True,
             )
@@ -349,8 +349,8 @@ class ListService:
         return items
 
     @staticmethod
-    def _popularity_score(feed_document: dict[str, Any]) -> int:
-        stats = feed_document.get("stats") or {}
+    def _popularity_score(post_document: dict[str, Any]) -> int:
+        stats = post_document.get("stats") or {}
         return (
             int(stats.get("likes", 0))
             + int(stats.get("comments", 0))
@@ -359,41 +359,41 @@ class ListService:
         )
 
     @staticmethod
-    def _format_list_feed_item(item: dict[str, Any]) -> dict[str, Any]:
-        list_feed = item["listFeed"].copy()
-        list_feed["_id"] = str(list_feed["_id"])
-        list_feed["listId"] = str(list_feed["listId"])
-        list_feed["feedId"] = str(list_feed["feedId"])
+    def _format_list_post_item(item: dict[str, Any]) -> dict[str, Any]:
+        list_post = item["listPost"].copy()
+        list_post["_id"] = str(list_post["_id"])
+        list_post["listId"] = str(list_post["listId"])
+        list_post["postId"] = str(list_post["postId"])
 
-        feed_payload = dict(item["feed"]) if item["feed"] is not None else None
-        if isinstance(feed_payload, dict) and feed_payload.get("_id") is not None:
-            feed_payload["_id"] = str(feed_payload["_id"])
+        post_payload = dict(item["post"]) if item["post"] is not None else None
+        if isinstance(post_payload, dict) and post_payload.get("_id") is not None:
+            post_payload["_id"] = str(post_payload["_id"])
 
         return {
-            **list_feed,
-            "feed": feed_payload,
+            **list_post,
+            "post": post_payload,
         }
 
     @staticmethod
-    def _build_preview_payload(feed_document: dict[str, Any]) -> dict[str, Any]:
+    def _build_preview_payload(post_document: dict[str, Any]) -> dict[str, Any]:
         preview: dict[str, Any] = {
-            "_id": str(feed_document.get("_id")),
-            "publicId": feed_document.get("publicId"),
-            "publishedAt": feed_document.get("publishedAt"),
-            "entity": feed_document.get("entity"),
-            "author": feed_document.get("author"),
-            "forum": feed_document.get("forum"),
-            "stats": feed_document.get("stats"),
+            "_id": str(post_document.get("_id")),
+            "publicId": post_document.get("publicId"),
+            "publishedAt": post_document.get("publishedAt"),
+            "entity": post_document.get("entity"),
+            "author": post_document.get("author"),
+            "forum": post_document.get("forum"),
+            "stats": post_document.get("stats"),
         }
 
-        if "type" in feed_document:
-            preview["type"] = feed_document["type"]
+        if "type" in post_document:
+            preview["type"] = post_document["type"]
 
-        if "visibility" in feed_document:
-            preview["visibility"] = feed_document["visibility"]
+        if "visibility" in post_document:
+            preview["visibility"] = post_document["visibility"]
 
-        if "container" in feed_document:
-            preview["container"] = feed_document.get("container")
+        if "container" in post_document:
+            preview["container"] = post_document.get("container")
 
         return preview
 
@@ -414,33 +414,33 @@ class ListService:
             normalized["createdByUserId"] = str(normalized["createdByUserId"])
         return normalized
 
-    async def _get_list_feed_or_404(self, list_feed_id: str) -> dict[str, Any]:
-        list_feed_document = await self.lists_repository.find_list_feed_by_id(
-            list_feed_id
+    async def _get_list_post_or_404(self, list_post_id: str) -> dict[str, Any]:
+        list_post_document = await self.lists_repository.find_list_post_by_id(
+            list_post_id
         )
-        if list_feed_document is None:
+        if list_post_document is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="List feed relation not found.",
+                detail="List post relation not found.",
             )
-        return list_feed_document
+        return list_post_document
 
-    async def _get_list_feed_for_list_and_feed_or_404(
+    async def _get_list_post_for_list_and_post_or_404(
         self,
         *,
         list_id: str,
-        feed_id: str,
+        post_id: str,
     ) -> dict[str, Any]:
-        list_feed_document = await self.lists_repository.find_list_feed_by_list_and_feed(
+        list_post_document = await self.lists_repository.find_list_post_by_list_and_post(
             list_id,
-            feed_id,
+            post_id,
         )
-        if list_feed_document is None:
+        if list_post_document is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="List feed relation not found.",
+                detail="List post relation not found.",
             )
-        return list_feed_document
+        return list_post_document
 
     @staticmethod
     def _assert_read_permission(
@@ -465,5 +465,3 @@ class ListService:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only the creator can modify the list.",
             )
-
-

@@ -4,10 +4,10 @@ from typing import Any
 
 from fastapi import HTTPException, status
 
-from app.mappers.feed_mapper import build_feed_item
+from app.mappers.post_mapper import build_post_item
 from app.mappers.user_mapper import build_public_user_profile
 from app.models.user import UserDetailResponse, UserListResponse
-from app.repositories.feed_repository import FeedRepository
+from app.repositories.post_repository import PostRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
 
@@ -19,11 +19,11 @@ class UserService:
         self,
         *,
         users_repository: UsersRepository,
-        feed_repository: FeedRepository,
+        post_repository: PostRepository,
         subscriptions_repository: SubscriptionsRepository,
     ) -> None:
         self.users_repository = users_repository
-        self.feed_repository = feed_repository
+        self.post_repository = post_repository
         self.subscriptions_repository = subscriptions_repository
 
     async def list_followed_users(
@@ -55,7 +55,7 @@ class UserService:
             )
 
         user_document_id = str(user_doc["_id"])
-        recent_news = await self.feed_repository.find_feeds(
+        recent_news = await self.post_repository.find_posts(
             query=self._build_public_news_query(user_document_id),
             limit=RECENT_NEWS_LIMIT + 1,
         )
@@ -63,7 +63,7 @@ class UserService:
         page_news = recent_news[:RECENT_NEWS_LIMIT]
 
         forum_ids = self._collect_forum_ids(page_news)
-        forums_by_id = await self.feed_repository.find_forums_by_ids(forum_ids)
+        forums_by_id = await self.post_repository.find_forums_by_ids(forum_ids)
 
         response_news = []
 
@@ -71,7 +71,7 @@ class UserService:
             forum_id = self._extract_forum_id(news_doc)
 
             response_news.append(
-                build_feed_item(
+                build_post_item(
                     entity_type="news",
                     document=news_doc,
                     author_doc=user_doc,
@@ -85,7 +85,7 @@ class UserService:
             hasMoreNews=has_more_news,
             recentNewsLimit=RECENT_NEWS_LIMIT,
         )
-        
+
     @staticmethod
     def _build_public_news_query(user_id: str) -> dict[str, Any]:
         return {

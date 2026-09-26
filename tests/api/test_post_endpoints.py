@@ -1,24 +1,24 @@
 from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
-from app.dependencies.services import get_feed_interaction_service, get_feed_service
+from app.dependencies.services import get_post_interaction_service, get_post_service
 
 CURRENT_USER = {"_id": "user-1"}
 OPTIONAL_USER = {"_id": "viewer-1"}
 PUBLISHED_AT = "2026-07-11T12:00:00+00:00"
 
 
-def feed_item(entity_type="news"):
+def post_item(entity_type="news"):
     return {
         "entityType": entity_type,
-        "entityId": "feed-1",
+        "entityId": "post-1",
         "publicId": "public-1",
         "publishedAt": PUBLISHED_AT,
-        "entity": {"_id": "feed-1", "publicId": "public-1"},
+        "entity": {"_id": "post-1", "publicId": "public-1"},
     }
 
 
-def feed_response(source="global", types=None):
+def post_response(source="global", types=None):
     return {
-        "items": [feed_item()],
+        "items": [post_item()],
         "nextCursor": None,
         "hasMore": False,
         "limit": 20,
@@ -27,9 +27,9 @@ def feed_response(source="global", types=None):
     }
 
 
-def feed_detail_response(entity_type="news"):
+def post_detail_response(entity_type="news"):
     return {
-        "item": feed_item(entity_type),
+        "item": post_item(entity_type),
         "parentComments": [],
         "parentCommentsLimit": 10,
         "parentCommentsNextCursor": None,
@@ -49,7 +49,7 @@ def comments_response(parent_comment=None, limit=10):
 
 def interaction_response(kind="vote", value=1):
     return {
-        "feedId": "feed-1",
+        "postId": "post-1",
         "userId": "user-1",
         "entityType": "news",
         "kind": kind,
@@ -59,21 +59,21 @@ def interaction_response(kind="vote", value=1):
     }
 
 
-class FakeFeedService:
+class FakePostService:
     def __init__(self):
         self.calls = []
 
-    async def get_feed(self, **kwargs):
-        self.calls.append(("get_feed", kwargs))
-        return feed_response(source=kwargs["source"], types=kwargs["types"] or ["news"])
+    async def get_post(self, **kwargs):
+        self.calls.append(("get_post", kwargs))
+        return post_response(source=kwargs["source"], types=kwargs["types"] or ["news"])
 
-    async def create_feed(self, **kwargs):
-        self.calls.append(("create_feed", kwargs))
-        return feed_detail_response(kwargs["payload"].type)
+    async def create_post(self, **kwargs):
+        self.calls.append(("create_post", kwargs))
+        return post_detail_response(kwargs["payload"].type)
 
     async def get_public_detail(self, **kwargs):
         self.calls.append(("get_public_detail", kwargs))
-        return feed_detail_response(kwargs["feed_type"])
+        return post_detail_response(kwargs["post_type"])
 
     async def list_parent_comments(self, **kwargs):
         self.calls.append(("list_parent_comments", kwargs))
@@ -84,7 +84,7 @@ class FakeFeedService:
         return comments_response(parent_comment=kwargs["comment_id"], limit=kwargs["limit"])
 
 
-class FakeFeedInteractionService:
+class FakePostInteractionService:
     def __init__(self):
         self.calls = []
 
@@ -100,26 +100,26 @@ class FakeFeedInteractionService:
         return interaction_response(kind="repost", value=1)
 
 
-def install_feed_overrides(client, feed_service=None, interaction_service=None):
-    feed_service = feed_service or FakeFeedService()
-    interaction_service = interaction_service or FakeFeedInteractionService()
+def install_post_overrides(client, post_service=None, interaction_service=None):
+    post_service = post_service or FakePostService()
+    interaction_service = interaction_service or FakePostInteractionService()
     client.app.dependency_overrides[get_current_user_document] = lambda: CURRENT_USER
     client.app.dependency_overrides[get_optional_current_user_document] = lambda: OPTIONAL_USER
-    client.app.dependency_overrides[get_feed_service] = lambda: feed_service
-    client.app.dependency_overrides[get_feed_interaction_service] = lambda: interaction_service
-    return feed_service, interaction_service
+    client.app.dependency_overrides[get_post_service] = lambda: post_service
+    client.app.dependency_overrides[get_post_interaction_service] = lambda: interaction_service
+    return post_service, interaction_service
 
 
-def test_get_feed_endpoint_passes_query_parameters(client):
-    feed_service, _ = install_feed_overrides(client)
+def test_get_post_endpoint_passes_query_parameters(client):
+    post_service, _ = install_post_overrides(client)
 
     response = client.get(
-        "/api/v1/feeds?source=forums&types=news&types=opinion&limit=5&cursor=abc"
+        "/api/v1/posts?source=forums&types=news&types=opinion&limit=5&cursor=abc"
     )
 
     assert response.status_code == 200
-    call_name, kwargs = feed_service.calls[0]
-    assert call_name == "get_feed"
+    call_name, kwargs = post_service.calls[0]
+    assert call_name == "get_post"
     assert kwargs["current_user"] == CURRENT_USER
     assert kwargs["source"] == "forums"
     assert kwargs["types"] == ["news", "opinion"]
@@ -127,11 +127,11 @@ def test_get_feed_endpoint_passes_query_parameters(client):
     assert kwargs["cursor"] == "abc"
 
 
-def test_create_feed_endpoint_passes_request_body(client):
-    feed_service, _ = install_feed_overrides(client)
+def test_create_post_endpoint_passes_request_body(client):
+    post_service, _ = install_post_overrides(client)
 
     response = client.post(
-        "/api/v1/feeds",
+        "/api/v1/posts",
         json={
             "type": "news",
             "text": "A published update",
@@ -141,56 +141,56 @@ def test_create_feed_endpoint_passes_request_body(client):
     )
 
     assert response.status_code == 201
-    _, kwargs = feed_service.calls[0]
+    _, kwargs = post_service.calls[0]
     assert kwargs["current_user"] == CURRENT_USER
     assert kwargs["payload"].type == "news"
     assert kwargs["payload"].container.type == "user"
 
 
-def test_get_feed_detail_endpoint_passes_route_parameters(client):
-    feed_service, _ = install_feed_overrides(client)
+def test_get_post_detail_endpoint_passes_route_parameters(client):
+    post_service, _ = install_post_overrides(client)
 
-    response = client.get("/api/v1/feeds/u/reader/news/public-1")
+    response = client.get("/api/v1/posts/u/reader/news/public-1")
 
     assert response.status_code == 200
-    _, kwargs = feed_service.calls[0]
+    _, kwargs = post_service.calls[0]
     assert kwargs == {
         "scope": "u",
         "handle_id": "reader",
-        "feed_type": "news",
-        "feed_id": "public-1",
+        "post_type": "news",
+        "post_id": "public-1",
         "current_user": OPTIONAL_USER,
     }
 
 
 def test_list_parent_comments_endpoint_passes_pagination(client):
-    feed_service, _ = install_feed_overrides(client)
+    post_service, _ = install_post_overrides(client)
 
-    response = client.get("/api/v1/feeds/u/reader/news/public-1/comments?limit=3&cursor=c1")
+    response = client.get("/api/v1/posts/u/reader/news/public-1/comments?limit=3&cursor=c1")
 
     assert response.status_code == 200
-    _, kwargs = feed_service.calls[0]
+    _, kwargs = post_service.calls[0]
     assert kwargs["limit"] == 3
     assert kwargs["cursor"] == "c1"
-    assert kwargs["feed_id"] == "public-1"
+    assert kwargs["post_id"] == "public-1"
 
 
 def test_list_comment_replies_endpoint_passes_comment_id(client):
-    feed_service, _ = install_feed_overrides(client)
+    post_service, _ = install_post_overrides(client)
 
-    response = client.get("/api/v1/feeds/u/reader/news/public-1/comments/comment-1/replies?limit=2")
+    response = client.get("/api/v1/posts/u/reader/news/public-1/comments/comment-1/replies?limit=2")
 
     assert response.status_code == 200
-    _, kwargs = feed_service.calls[0]
+    _, kwargs = post_service.calls[0]
     assert kwargs["comment_id"] == "comment-1"
     assert kwargs["limit"] == 2
 
 
 def test_vote_endpoint_passes_vote_value(client):
-    _, interaction_service = install_feed_overrides(client)
+    _, interaction_service = install_post_overrides(client)
 
     response = client.post(
-        "/api/v1/feeds/u/reader/news/public-1/vote",
+        "/api/v1/posts/u/reader/news/public-1/vote",
         json={"value": -1},
     )
 
@@ -201,10 +201,10 @@ def test_vote_endpoint_passes_vote_value(client):
 
 
 def test_vote_endpoint_rejects_invalid_vote_value(client):
-    install_feed_overrides(client)
+    install_post_overrides(client)
 
     response = client.post(
-        "/api/v1/feeds/u/reader/news/public-1/vote",
+        "/api/v1/posts/u/reader/news/public-1/vote",
         json={"value": 0},
     )
 
@@ -212,9 +212,9 @@ def test_vote_endpoint_rejects_invalid_vote_value(client):
 
 
 def test_delete_vote_endpoint_returns_no_content(client):
-    _, interaction_service = install_feed_overrides(client)
+    _, interaction_service = install_post_overrides(client)
 
-    response = client.delete("/api/v1/feeds/u/reader/news/public-1/vote")
+    response = client.delete("/api/v1/posts/u/reader/news/public-1/vote")
 
     assert response.status_code == 204
     assert response.content == b""
@@ -222,9 +222,9 @@ def test_delete_vote_endpoint_returns_no_content(client):
 
 
 def test_repost_endpoint_delegates_to_interaction_service(client):
-    _, interaction_service = install_feed_overrides(client)
+    _, interaction_service = install_post_overrides(client)
 
-    response = client.post("/api/v1/feeds/u/reader/news/public-1/repost")
+    response = client.post("/api/v1/posts/u/reader/news/public-1/repost")
 
     assert response.status_code == 200
     assert response.json()["kind"] == "repost"

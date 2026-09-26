@@ -4,65 +4,65 @@ from typing import Any
 
 from fastapi import HTTPException, status
 
-from app.models.feed import FeedEntityType, FeedRouteScope
-from app.models.feed_interaction import FeedInteractionResponse
-from app.repositories.feed_interactions_repository import FeedInteractionsRepository
-from app.repositories.feed_repository import FeedRepository
+from app.models.post import PostEntityType, PostRouteScope
+from app.models.post_interaction import PostInteractionResponse
+from app.repositories.post_interactions_repository import PostInteractionsRepository
+from app.repositories.post_repository import PostRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.utils.normalization import normalize_handle
 
 
-class FeedInteractionService:
-    """Business rules for user interactions with feed entities."""
+class PostInteractionService:
+    """Business rules for user interactions with post entities."""
 
     def __init__(
         self,
         *,
-        feed_repository: FeedRepository,
+        post_repository: PostRepository,
         subscriptions_repository: SubscriptionsRepository,
-        feed_interactions_repository: FeedInteractionsRepository,
+        post_interactions_repository: PostInteractionsRepository,
     ) -> None:
-        self.feed_repository = feed_repository
+        self.post_repository = post_repository
         self.subscriptions_repository = subscriptions_repository
-        self.feed_interactions_repository = feed_interactions_repository
+        self.post_interactions_repository = post_interactions_repository
 
     async def vote(
         self,
         *,
         current_user: dict[str, Any],
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
         value: int,
-    ) -> FeedInteractionResponse:
+    ) -> PostInteractionResponse:
         """Register a like or dislike and keep entity counters in sync."""
-        document = await self._resolve_interactable_feed(
+        document = await self._resolve_interactable_post(
             current_user=current_user,
             scope=scope,
             handle_id=handle_id,
-            feed_type=feed_type,
-            feed_id=feed_id,
+            post_type=post_type,
+            post_id=post_id,
         )
-        feed_id = str(document["_id"])
+        post_id = str(document["_id"])
         user_id = str(current_user["_id"])
-        interaction, previous_value = await self.feed_interactions_repository.upsert_vote(
-            feed_id=feed_id,
+        interaction, previous_value = await self.post_interactions_repository.upsert_vote(
+            post_id=post_id,
             user_id=user_id,
             value=value,
         )
 
         if previous_value != value:
-            await self.feed_repository.apply_vote_delta(
-                entity_type=feed_type,
-                post_id=feed_id,
+            await self.post_repository.apply_vote_delta(
+                entity_type=post_type,
+                post_id=post_id,
                 previous_value=previous_value,
                 new_value=value,
             )
 
         return self._build_response(
             interaction=interaction,
-            entity_type=feed_type,
+            entity_type=post_type,
             kind="vote",
         )
 
@@ -70,30 +70,30 @@ class FeedInteractionService:
         self,
         *,
         current_user: dict[str, Any],
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
     ) -> None:
         """Remove a user's active vote and revert the related public counter."""
-        document = await self._resolve_interactable_feed(
+        document = await self._resolve_interactable_post(
             current_user=current_user,
             scope=scope,
             handle_id=handle_id,
-            feed_type=feed_type,
-            feed_id=feed_id,
+            post_type=post_type,
+            post_id=post_id,
         )
-        feed_id = str(document["_id"])
+        post_id = str(document["_id"])
         user_id = str(current_user["_id"])
-        previous_value = await self.feed_interactions_repository.delete_vote(
-            feed_id=feed_id,
+        previous_value = await self.post_interactions_repository.delete_vote(
+            post_id=post_id,
             user_id=user_id,
         )
 
         if previous_value is not None:
-            await self.feed_repository.apply_vote_delta(
-                entity_type=feed_type,
-                post_id=feed_id,
+            await self.post_repository.apply_vote_delta(
+                entity_type=post_type,
+                post_id=post_id,
                 previous_value=previous_value,
                 new_value=None,
             )
@@ -102,68 +102,68 @@ class FeedInteractionService:
         self,
         *,
         current_user: dict[str, Any],
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
-    ) -> FeedInteractionResponse:
+        post_type: PostEntityType,
+        post_id: str,
+    ) -> PostInteractionResponse:
         """Register an idempotent repost and update counters when needed."""
-        document = await self._resolve_interactable_feed(
+        document = await self._resolve_interactable_post(
             current_user=current_user,
             scope=scope,
             handle_id=handle_id,
-            feed_type=feed_type,
-            feed_id=feed_id,
+            post_type=post_type,
+            post_id=post_id,
         )
-        feed_id = str(document["_id"])
+        post_id = str(document["_id"])
         user_id = str(current_user["_id"])
         interaction, became_active = (
-            await self.feed_interactions_repository.upsert_repost(
-                feed_id=feed_id,
+            await self.post_interactions_repository.upsert_repost(
+                post_id=post_id,
                 user_id=user_id,
             )
         )
 
         if became_active:
-            await self.feed_repository.increment_reposts(
-                entity_type=feed_type,
-                post_id=feed_id,
+            await self.post_repository.increment_reposts(
+                entity_type=post_type,
+                post_id=post_id,
             )
 
         return self._build_response(
             interaction=interaction,
-            entity_type=feed_type,
+            entity_type=post_type,
             kind="repost",
         )
 
-    async def _resolve_interactable_feed(
+    async def _resolve_interactable_post(
         self,
         *,
         current_user: dict[str, Any],
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
     ) -> dict[str, Any]:
-        """Resolve a public feed route and ensure the user can interact with it."""
+        """Resolve a public post route and ensure the user can interact with it."""
         owner = await self._resolve_owner(scope=scope, handle_id=handle_id)
-        document = await self.feed_repository.find_by_public_route(
-            container_type=self.feed_repository.owner_type_from_scope(scope),
+        document = await self.post_repository.find_by_public_route(
+            container_type=self.post_repository.owner_type_from_scope(scope),
             container_id=str(owner["_id"]),
-            feed_type=feed_type,
-            feed_id=feed_id,
+            post_type=post_type,
+            post_id=post_id,
         )
 
         if document is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Feed item not found.",
+                detail="Post item not found.",
             )
 
-        if not await self._can_interact_with_feed(document, current_user):
+        if not await self._can_interact_with_post(document, current_user):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="You cannot interact with this feed.",
+                detail="You cannot interact with this post.",
             )
 
         return document
@@ -171,16 +171,16 @@ class FeedInteractionService:
     async def _resolve_owner(
         self,
         *,
-        scope: FeedRouteScope,
+        scope: PostRouteScope,
         handle_id: str,
     ) -> dict[str, Any]:
         if scope == "u":
-            owner = await self.feed_repository.find_user_by_handle(
+            owner = await self.post_repository.find_user_by_handle(
                 normalize_handle(handle_id)
             )
             detail = "User not found."
         else:
-            owner = await self.feed_repository.find_forum_by_forum_id(handle_id)
+            owner = await self.post_repository.find_forum_by_forum_id(handle_id)
             detail = "Forum not found."
 
         if owner is None:
@@ -188,7 +188,7 @@ class FeedInteractionService:
 
         return owner
 
-    async def _can_interact_with_feed(
+    async def _can_interact_with_post(
         self,
         document: dict[str, Any],
         current_user: dict[str, Any],
@@ -227,12 +227,12 @@ class FeedInteractionService:
     def _build_response(
         *,
         interaction: dict[str, Any],
-        entity_type: FeedEntityType | None = None,
+        entity_type: PostEntityType | None = None,
         kind: str = "vote",
-    ) -> FeedInteractionResponse:
+    ) -> PostInteractionResponse:
         """Return the persisted interaction state to keep clients synchronized."""
-        return FeedInteractionResponse(
-            feedId=str(interaction["feedId"]),
+        return PostInteractionResponse(
+            postId=str(interaction["postId"]),
             userId=str(interaction["userId"]),
             entityType=entity_type or interaction.get("entityType", "news"),
             kind=kind,

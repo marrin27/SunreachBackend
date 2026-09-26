@@ -1,5 +1,5 @@
 from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
-from app.dependencies.services import get_feed_repository, get_feed_service, get_subscriptions_repository
+from app.dependencies.services import get_post_repository, get_post_service, get_subscriptions_repository
 
 CURRENT_USER = {"_id": "user-1"}
 OPTIONAL_USER = {"_id": "viewer-1"}
@@ -11,7 +11,7 @@ class FakeSubscriptionsRepository:
         return ["forum-2", "forum-missing", "forum-1"]
 
 
-class FakeFeedRepository:
+class FakePostRepository:
     async def find_forums_by_ids(self, forum_ids):
         assert forum_ids == {"forum-1", "forum-2", "forum-missing"}
         return {
@@ -20,11 +20,11 @@ class FakeFeedRepository:
         }
 
 
-class FakeFeedService:
+class FakePostService:
     def __init__(self):
         self.calls = []
 
-    async def list_forum_feeds(self, **kwargs):
+    async def list_forum_posts(self, **kwargs):
         self.calls.append(kwargs)
         return {
             "items": [],
@@ -39,7 +39,7 @@ class FakeFeedService:
 def test_list_joined_forums_preserves_membership_order_and_filters_missing(client):
     client.app.dependency_overrides[get_current_user_document] = lambda: CURRENT_USER
     client.app.dependency_overrides[get_subscriptions_repository] = FakeSubscriptionsRepository
-    client.app.dependency_overrides[get_feed_repository] = FakeFeedRepository
+    client.app.dependency_overrides[get_post_repository] = FakePostRepository
 
     response = client.get("/api/v1/forums")
 
@@ -65,15 +65,15 @@ def test_list_joined_forums_preserves_membership_order_and_filters_missing(clien
     }
 
 
-def test_list_forum_feeds_passes_route_and_query_parameters(client):
-    feed_service = FakeFeedService()
+def test_list_forum_posts_passes_route_and_query_parameters(client):
+    post_service = FakePostService()
     client.app.dependency_overrides[get_optional_current_user_document] = lambda: OPTIONAL_USER
-    client.app.dependency_overrides[get_feed_service] = lambda: feed_service
+    client.app.dependency_overrides[get_post_service] = lambda: post_service
 
-    response = client.get("/api/v1/forums/daily/feeds?types=opinion&limit=4&cursor=next")
+    response = client.get("/api/v1/forums/daily/posts?types=opinion&limit=4&cursor=next")
 
     assert response.status_code == 200
-    assert feed_service.calls[0] == {
+    assert post_service.calls[0] == {
         "forum_id": "daily",
         "current_user": OPTIONAL_USER,
         "types": ["opinion"],

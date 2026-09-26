@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.feed import FeedItem
+from app.models.post import PostItem
 
 """Public user profile models used by the API responses."""
 
@@ -43,7 +43,7 @@ class UserDetailResponse(BaseModel):
     """Public user profile with a bounded preview of recent news."""
 
     user: PublicUserProfile
-    recentNews: list[FeedItem]
+    recentNews: list[PostItem]
     hasMoreNews: bool
     recentNewsLimit: int
 

@@ -42,24 +42,23 @@ class ListPageResponse(BaseModel):
     count: int
 
 
-
-class ListFeedPositionUpdateRequest(BaseModel):
+class ListPostPositionUpdateRequest(BaseModel):
     position: float
 
 
-class ListFeedItemResponse(BaseModel):
+class ListPostItemResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: str = Field(alias="_id")
     listId: str
-    feedId: str
+    postId: str
     addedAt: datetime
     position: float
-    feed: dict[str, Any] | None = None
+    post: dict[str, Any] | None = None
 
 
-class ListFeedsPageResponse(BaseModel):
-    items: list[ListFeedItemResponse]
+class ListPostsPageResponse(BaseModel):
+    items: list[ListPostItemResponse]
     count: int
     limit: int
     skip: int

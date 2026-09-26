@@ -1,4 +1,4 @@
-"""Forum feed endpoints."""
+"""Forum post endpoints."""
 
 from __future__ import annotations
 
@@ -11,19 +11,19 @@ from app.dependencies.auth import (
     get_optional_current_user_document,
 )
 from app.dependencies.services import (
-    get_feed_repository,
-    get_feed_service,
+    get_post_repository,
+    get_post_service,
     get_subscriptions_repository,
 )
-from app.models.feed import (
-    FeedEntityType,
-    FeedForumSummary,
-    FeedResponse,
+from app.models.post import (
     ForumListResponse,
+    PostEntityType,
+    PostForumSummary,
+    PostResponse,
 )
-from app.repositories.feed_repository import FeedRepository
+from app.repositories.post_repository import PostRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
-from app.services.feed_service import FeedService
+from app.services.post_service import PostService
 
 router = APIRouter(prefix="/forums", tags=["forums"])
 
@@ -36,15 +36,15 @@ router = APIRouter(prefix="/forums", tags=["forums"])
 async def list_joined_forums(
     current_user: dict = Depends(get_current_user_document),
     subscriptions_repository: SubscriptionsRepository = Depends(get_subscriptions_repository),
-    feed_repository: FeedRepository = Depends(get_feed_repository),
+    post_repository: PostRepository = Depends(get_post_repository),
 ) -> ForumListResponse:
     """Return forums joined by the authenticated user."""
     forum_ids = await subscriptions_repository.find_joined_forum_ids(
         str(current_user["_id"])
     )
-    forums_by_id = await feed_repository.find_forums_by_ids(set(forum_ids))
+    forums_by_id = await post_repository.find_forums_by_ids(set(forum_ids))
     forums = [
-        FeedForumSummary.model_validate(
+        PostForumSummary.model_validate(
             {
                 "_id": str(forums_by_id[forum_id].get("_id")),
                 "title": str(forums_by_id[forum_id].get("title") or "Forum"),
@@ -67,14 +67,14 @@ async def list_joined_forums(
 
 
 @router.get(
-    "/{forumId}/feeds",
-    response_model=FeedResponse,
+    "/{forumId}/posts",
+    response_model=PostResponse,
     status_code=status.HTTP_200_OK,
 )
-async def list_forum_feeds(
+async def list_forum_posts(
     forumId: str,
     types: Annotated[
-        list[FeedEntityType] | None,
+        list[PostEntityType] | None,
         Query(description="Return types. Repeatable: types=news&types=opinion."),
     ] = None,
     limit: Annotated[
@@ -86,10 +86,10 @@ async def list_forum_feeds(
         Query(description="Pagination cursor returned by the previous response."),
     ] = None,
     current_user: dict | None = Depends(get_optional_current_user_document),
-    feed_service: FeedService = Depends(get_feed_service),
-) -> FeedResponse:
-    """Return visible feeds published in a forum container."""
-    return await feed_service.list_forum_feeds(
+    post_service: PostService = Depends(get_post_service),
+) -> PostResponse:
+    """Return visible posts published in a forum container."""
+    return await post_service.list_forum_posts(
         forum_id=forumId,
         current_user=current_user,
         types=types,

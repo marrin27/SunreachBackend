@@ -1,4 +1,4 @@
-"""Public API models for unified feed documents."""
+"""Public API models for unified post documents."""
 
 from __future__ import annotations
 
@@ -7,14 +7,14 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-FeedSource = Literal["global", "users", "forums"]
-FeedEntityType = Literal["news", "opinion"]
-FeedRouteScope = Literal["u", "f"]
-FeedVisibilityScope = Literal["global", "followers", "forum"]
-FeedContainerType = Literal["user", "forum"]
+PostSource = Literal["global", "users", "forums"]
+PostEntityType = Literal["news", "opinion"]
+PostRouteScope = Literal["u", "f"]
+PostVisibilityScope = Literal["global", "followers", "forum"]
+PostContainerType = Literal["user", "forum"]
 
 
-class FeedAuthorSummary(BaseModel):
+class PostAuthorSummary(BaseModel):
     id: str = Field(alias="_id")
     displayName: str
     handle: str
@@ -24,7 +24,7 @@ class FeedAuthorSummary(BaseModel):
     isVerified: bool = False
 
 
-class FeedForumSummary(BaseModel):
+class PostForumSummary(BaseModel):
     id: str = Field(alias="_id")
     title: str
     routeSlug: str
@@ -32,16 +32,16 @@ class FeedForumSummary(BaseModel):
     bannerAlt: str | None = None
 
 
-class FeedContainer(BaseModel):
-    type: FeedContainerType
+class PostContainer(BaseModel):
+    type: PostContainerType
     id: str
 
 
-class FeedVisibility(BaseModel):
-    scope: FeedVisibilityScope
+class PostVisibility(BaseModel):
+    scope: PostVisibilityScope
 
 
-class FeedStats(BaseModel):
+class PostStats(BaseModel):
     comments: int = 0
     dislikes: int = 0
     likes: int = 0
@@ -49,13 +49,13 @@ class FeedStats(BaseModel):
     views: int = 0
 
 
-class FeedCreateRequest(BaseModel):
-    """Request body used to create a unified feed document."""
+class PostCreateRequest(BaseModel):
+    """Request body used to create a unified post document."""
 
-    type: FeedEntityType
+    type: PostEntityType
     text: str
-    container: FeedContainer
-    visibility: FeedVisibility
+    container: PostContainer
+    visibility: PostVisibility
     attachments: dict[str, Any] = Field(
         default_factory=lambda: {"links": [], "media": []}
     )
@@ -65,52 +65,52 @@ class FeedCreateRequest(BaseModel):
     publishedAt: datetime | None = None
 
 
-class FeedItem(BaseModel):
-    """Public envelope for one feed document."""
+class PostItem(BaseModel):
+    """Public envelope for one post document."""
 
     model_config = ConfigDict(populate_by_name=True)
 
-    entityType: FeedEntityType
+    entityType: PostEntityType
     entityId: str
     publicId: str
     publishedAt: str
     entity: dict[str, Any]
-    author: FeedAuthorSummary | None = None
-    forum: FeedForumSummary | None = None
+    author: PostAuthorSummary | None = None
+    forum: PostForumSummary | None = None
 
 
-class FeedResponse(BaseModel):
-    items: list[FeedItem]
+class PostResponse(BaseModel):
+    items: list[PostItem]
     nextCursor: str | None = None
     hasMore: bool
     limit: int
-    source: FeedSource
-    types: list[FeedEntityType]
+    source: PostSource
+    types: list[PostEntityType]
 
 
-class FeedDetailResponse(BaseModel):
-    item: FeedItem
-    parentComments: list[FeedComment] = Field(default_factory=list)
+class PostDetailResponse(BaseModel):
+    item: PostItem
+    parentComments: list[PostComment] = Field(default_factory=list)
     parentCommentsLimit: int = 10
     parentCommentsNextCursor: str | None = None
     hasMoreParentComments: bool = False
 
 
-class FeedCommentsPageResponse(BaseModel):
-    items: list[FeedComment]
+class PostCommentsPageResponse(BaseModel):
+    items: list[PostComment]
     nextCursor: str | None = None
     hasMore: bool
     limit: int
     parentComment: str | None = None
 
 
-class FeedComment(BaseModel):
-    """Top-level or nested feed comment returned by comment endpoints."""
+class PostComment(BaseModel):
+    """Top-level or nested post comment returned by comment endpoints."""
 
     model_config = ConfigDict(populate_by_name=True)
 
     id: str = Field(alias="_id")
-    feedId: str
+    postId: str
     authorId: str
     parentComment: str | None = None
     text: str
@@ -128,5 +128,5 @@ class FeedComment(BaseModel):
 class ForumListResponse(BaseModel):
     """Forum summaries returned for the authenticated user's memberships."""
 
-    items: list[FeedForumSummary]
+    items: list[PostForumSummary]
     count: int

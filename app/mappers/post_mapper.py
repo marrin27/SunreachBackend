@@ -5,11 +5,11 @@ from typing import Any
 
 from bson import ObjectId
 
-from app.models.feed import (
-    FeedAuthorSummary,
-    FeedEntityType,
-    FeedForumSummary,
-    FeedItem,
+from app.models.post import (
+    PostAuthorSummary,
+    PostEntityType,
+    PostForumSummary,
+    PostItem,
 )
 
 
@@ -38,11 +38,11 @@ def _to_jsonable(value: Any) -> Any:
 
 def _build_author_summary(
     author_doc: dict[str, Any] | None,
-) -> FeedAuthorSummary | None:
+) -> PostAuthorSummary | None:
     if not author_doc:
         return None
 
-    return FeedAuthorSummary.model_validate(
+    return PostAuthorSummary.model_validate(
         {
             "_id": str(author_doc.get("_id")),
             "displayName": str(author_doc.get("displayName") or "User"),
@@ -57,11 +57,11 @@ def _build_author_summary(
 
 def _build_forum_summary(
     forum_doc: dict[str, Any] | None,
-) -> FeedForumSummary | None:
+) -> PostForumSummary | None:
     if not forum_doc:
         return None
 
-    return FeedForumSummary.model_validate(
+    return PostForumSummary.model_validate(
         {
             "_id": str(forum_doc.get("_id")),
             "title": str(forum_doc.get("title") or "Forum"),
@@ -72,26 +72,26 @@ def _build_forum_summary(
     )
 
 
-def build_feed_item(
+def build_post_item(
     *,
-    entity_type: FeedEntityType,
+    entity_type: PostEntityType,
     document: dict[str, Any],
     author_doc: dict[str, Any] | None,
     forum_doc: dict[str, Any] | None,
     include_all_pages: bool = False,
-) -> FeedItem:
-    """Build the public feed item envelope returned by feed endpoints."""
+) -> PostItem:
+    """Build the public post item envelope returned by post endpoints."""
     jsonable_document = _to_jsonable(document)
-    prepared_document = _prepare_feed_pages(
+    prepared_document = _prepare_post_pages(
         document=jsonable_document,
         entity_type=entity_type,
         include_all_pages=include_all_pages,
     )
-    
+
     if entity_type == "news":
         prepared_document = _resolve_news_reputation(prepared_document)
 
-    return FeedItem(
+    return PostItem(
         entityType=entity_type,
         entityId=str(prepared_document["_id"]),
         publicId=str(prepared_document.get("publicId") or ""),
@@ -100,6 +100,7 @@ def build_feed_item(
         author=_build_author_summary(author_doc),
         forum=_build_forum_summary(forum_doc),
     )
+
 
 def _resolve_news_reputation(document: dict[str, Any]) -> dict[str, Any]:
     """Ensure every news item has a `reputation` object, WITHOUT
@@ -124,10 +125,11 @@ def _resolve_news_reputation(document: dict[str, Any]) -> dict[str, Any]:
 
     return document
 
-def _prepare_feed_pages(
+
+def _prepare_post_pages(
     *,
     document: dict[str, Any],
-    entity_type: FeedEntityType,
+    entity_type: PostEntityType,
     include_all_pages: bool,
 ) -> dict[str, Any]:
     """Expose page count while hiding secondary pages from list responses.
@@ -144,7 +146,9 @@ def _prepare_feed_pages(
     if not isinstance(pages, list):
         pages = []
 
-    document["pageCount"] = len(pages)
+    # pageCount means extra pages beyond the main one; default to 0 extra pages
+    # when there's no explicit pages array (meaning just the main page exists)
+    document["pageCount"] = len(pages) if isinstance(subtype_data, dict) and "pages" in subtype_data else 0
 
     if not include_all_pages and pages:
         subtype_data["pages"] = pages[:1]

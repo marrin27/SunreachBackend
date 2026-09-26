@@ -103,15 +103,15 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_refresh_tokens_revoked_at",
     )
     
-    feeds_collection = db[settings.mongo_feeds_collection]
+    posts_collection = db[settings.mongo_posts_collection]
     follows_collection = db[settings.mongo_follows_collection]
     forum_memberships_collection = db[settings.mongo_forum_memberships_collection]
     forums_collection = db[settings.mongo_forums_collection]
     media_collection = db[settings.mongo_media_collection]
-    feed_interactions_collection = db[settings.mongo_feed_interactions_collection]
-    feed_comments_collection = db[settings.mongo_feed_comments_collection]
+    post_interactions_collection = db[settings.mongo_post_interactions_collection]
+    post_comments_collection = db[settings.mongo_post_comments_collection]
 
-    await feeds_collection.create_index(
+    await posts_collection.create_index(
         [
             ("container.type", ASCENDING),
             ("container.id", ASCENDING),
@@ -119,33 +119,33 @@ async def create_mongodb_indexes(db: Any) -> None:
             ("publicId", ASCENDING),
         ],
         unique=True,
-        name="uniq_feed_public_route",
+        name="uniq_post_public_route",
     )
 
-    await feeds_collection.create_index(
+    await posts_collection.create_index(
         [
             ("container.type", ASCENDING),
             ("container.id", ASCENDING),
             ("publishedAt", DESCENDING),
         ],
-        name="idx_feeds_by_container_published",
+        name="idx_posts_by_container_published",
     )
 
-    await feeds_collection.create_index(
+    await posts_collection.create_index(
         [
             ("authorId", ASCENDING),
             ("publishedAt", DESCENDING),
         ],
-        name="idx_feeds_by_author_published",
+        name="idx_posts_by_author_published",
     )
 
-    await feeds_collection.create_index(
+    await posts_collection.create_index(
         [
             ("visibility.scope", ASCENDING),
             ("type", ASCENDING),
             ("publishedAt", DESCENDING),
         ],
-        name="idx_feeds_by_visibility_type_published",
+        name="idx_posts_by_visibility_type_published",
     )
 
     await follows_collection.create_index(
@@ -190,48 +190,48 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_media_created_at",
     )
 
-    await feed_interactions_collection.create_index(
+    await post_interactions_collection.create_index(
         [
-            ("feedId", ASCENDING),
+            ("postId", ASCENDING),
             ("userId", ASCENDING),
             ("kind", ASCENDING),
         ],
         unique=True,
-        name="uniq_interaction_kind_per_user_per_feed",
+        name="uniq_interaction_kind_per_user_per_post",
     )
 
-    await feed_interactions_collection.create_index(
+    await post_interactions_collection.create_index(
         [
-            ("feedId", ASCENDING),
+            ("postId", ASCENDING),
             ("kind", ASCENDING),
             ("value", ASCENDING),
         ],
-        name="idx_feed_interactions_feed_kind_value",
+        name="idx_post_interactions_post_kind_value",
     )
 
-    await feed_interactions_collection.create_index(
+    await post_interactions_collection.create_index(
         [
             ("kind", ASCENDING),
             ("value", ASCENDING),
             ("userId", ASCENDING),
             ("createdAt", DESCENDING),
         ],
-        name="idx_feed_interactions_kind_value_user_created",
+        name="idx_post_interactions_kind_value_user_created",
     )
 
-    await feed_comments_collection.create_index(
+    await post_comments_collection.create_index(
         [
-            ("feedId", ASCENDING),
+            ("postId", ASCENDING),
             ("parentComment", ASCENDING),
             ("createdAt", DESCENDING),
             ("_id", DESCENDING),
         ],
-        name="idx_feed_comments_tree_created_id",
+        name="idx_post_comments_tree_created_id",
     )
 
     lists_collection = db["lists"]
     user_lists_collection = db["user_lists"]
-    list_feeds_collection = db["list_feeds"]
+    list_posts_collection = db["list_posts"]
 
     await lists_collection.create_index(
         [("createdByUserId", ASCENDING)],
@@ -252,12 +252,12 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_user_lists_user_id",
     )
 
-    await list_feeds_collection.create_index(
+    await list_posts_collection.create_index(
         [("listId", ASCENDING), ("position", ASCENDING)],
-        name="idx_list_feeds_list_id_position",
+        name="idx_list_posts_list_id_position",
     )
-    await list_feeds_collection.create_index(
-        [("listId", ASCENDING), ("feedId", ASCENDING)],
+    await list_posts_collection.create_index(
+        [("listId", ASCENDING), ("postId", ASCENDING)],
         unique=True,
-        name="uniq_list_feeds_list_id_feed_id",
+        name="uniq_list_posts_list_id_post_id",
     )

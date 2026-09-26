@@ -6,17 +6,17 @@ from bson import ObjectId
 
 
 class ListsRepository:
-    """Repository for list documents, saved lists and list feed relationships."""
+    """Repository for list documents, saved lists and list post relationships."""
 
     def __init__(
         self,
         lists_collection: Any,
         user_lists_collection: Any,
-        list_feeds_collection: Any,
+        list_posts_collection: Any,
     ) -> None:
         self.lists_collection = lists_collection
         self.user_lists_collection = user_lists_collection
-        self.list_feeds_collection = list_feeds_collection
+        self.list_posts_collection = list_posts_collection
 
     @staticmethod
     def _id_variants(value: str) -> list[Any]:
@@ -88,31 +88,31 @@ class ListsRepository:
         await self.user_lists_collection.insert_one(document)
         return document
 
-    async def find_list_feed_by_id(self, list_feed_id: str) -> dict[str, Any] | None:
-        return await self.list_feeds_collection.find_one(
-            {"_id": {"$in": self._id_variants(list_feed_id)}}
+    async def find_list_post_by_id(self, list_post_id: str) -> dict[str, Any] | None:
+        return await self.list_posts_collection.find_one(
+            {"_id": {"$in": self._id_variants(list_post_id)}}
         )
 
-    async def find_list_feed_by_list_and_feed(
+    async def find_list_post_by_list_and_post(
         self,
         list_id: str,
-        feed_id: str,
+        post_id: str,
     ) -> dict[str, Any] | None:
-        return await self.list_feeds_collection.find_one(
+        return await self.list_posts_collection.find_one(
             {
                 "listId": {"$in": self._id_variants(list_id)},
-                "feedId": feed_id,
+                "postId": post_id,
             }
         )
 
-    async def find_list_feed_documents_for_list(self, list_id: str) -> list[dict[str, Any]]:
-        cursor = self.list_feeds_collection.find(
+    async def find_list_post_documents_for_list(self, list_id: str) -> list[dict[str, Any]]:
+        cursor = self.list_posts_collection.find(
             {"listId": {"$in": self._id_variants(list_id)}}
         )
         return [document async for document in cursor]
 
     async def find_max_position(self, list_id: str) -> float:
-        document = await self.list_feeds_collection.find_one(
+        document = await self.list_posts_collection.find_one(
             {"listId": {"$in": self._id_variants(list_id)}},
             sort=[("position", -1)],
         )
@@ -122,25 +122,25 @@ class ListsRepository:
 
         return float(document["position"])
 
-    async def insert_list_feed(self, document: dict[str, Any]) -> dict[str, Any]:
-        await self.list_feeds_collection.insert_one(document)
+    async def insert_list_post(self, document: dict[str, Any]) -> dict[str, Any]:
+        await self.list_posts_collection.insert_one(document)
         return document
 
-    async def update_list_feed_position(
+    async def update_list_post_position(
         self,
-        list_feed_id: str,
+        list_post_id: str,
         position: float,
     ) -> dict[str, Any] | None:
-        result = await self.list_feeds_collection.find_one_and_update(
-            {"_id": {"$in": self._id_variants(list_feed_id)}},
+        result = await self.list_posts_collection.find_one_and_update(
+            {"_id": {"$in": self._id_variants(list_post_id)}},
             {"$set": {"position": position}},
             return_document=True,
         )
         return result
 
-    async def delete_list_feed(self, list_feed_id: str) -> int:
-        result = await self.list_feeds_collection.delete_one(
-            {"_id": {"$in": self._id_variants(list_feed_id)}}
+    async def delete_list_post(self, list_post_id: str) -> int:
+        result = await self.list_posts_collection.delete_one(
+            {"_id": {"$in": self._id_variants(list_post_id)}}
         )
         return result.deleted_count
 

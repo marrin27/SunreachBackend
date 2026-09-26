@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.models.feed import FeedEntityType
+from app.models.post import PostEntityType
 
 VoteValue = Literal[-1, 1]
 
@@ -16,12 +16,12 @@ class VoteRequest(BaseModel):
     value: VoteValue = Field(description="1 for like, -1 for dislike.")
 
 
-class FeedInteractionResponse(BaseModel):
+class PostInteractionResponse(BaseModel):
     """Persisted interaction state returned after a write operation."""
 
-    feedId: str
+    postId: str
     userId: str
-    entityType: FeedEntityType
+    entityType: PostEntityType
     kind: Literal["vote", "repost"]
     value: int
     createdAt: datetime

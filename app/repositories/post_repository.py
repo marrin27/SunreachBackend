@@ -1,4 +1,4 @@
-"""Data access for unified feed documents and route owner lookups."""
+"""Data access for unified post documents and route owner lookups."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import Any
 
 from bson import ObjectId
 
-from app.models.feed import FeedContainerType, FeedEntityType, FeedRouteScope
+from app.models.post import PostContainerType, PostEntityType, PostRouteScope
 
 POST_SORT = [
     ("publishedAt", -1),
@@ -14,45 +14,45 @@ POST_SORT = [
 ]
 
 
-class FeedRepository:
-    """Read and write unified feed documents without exposing MongoDB details."""
+class PostRepository:
+    """Read and write unified post documents without exposing MongoDB details."""
 
     def __init__(
         self,
         *,
-        feeds_collection: Any,
+        posts_collection: Any,
         users_collection: Any,
         forums_collection: Any,
     ) -> None:
-        self.feeds_collection = feeds_collection
+        self.posts_collection = posts_collection
         self.users_collection = users_collection
         self.forums_collection = forums_collection
 
-    async def insert_feed(self, document: dict[str, Any]) -> dict[str, Any]:
-        """Insert a new feed document and return the stored document."""
-        await self.feeds_collection.insert_one(document)
+    async def insert_post(self, document: dict[str, Any]) -> dict[str, Any]:
+        """Insert a new post document and return the stored document."""
+        await self.posts_collection.insert_one(document)
 
         return document
 
-    async def find_feeds(
+    async def find_posts(
         self,
         *,
         query: dict[str, Any],
         limit: int,
     ) -> list[dict[str, Any]]:
-        """Find feed documents ordered by publication time."""
-        cursor = self.feeds_collection.find(query).sort(POST_SORT).limit(limit)
+        """Find post documents ordered by publication time."""
+        cursor = self.posts_collection.find(query).sort(POST_SORT).limit(limit)
 
         return [document async for document in cursor]
 
     async def find_entity_by_id(
         self,
         *,
-        entity_type: FeedEntityType,
+        entity_type: PostEntityType,
         post_id: str,
     ) -> dict[str, Any] | None:
-        """Find a published feed document by internal id and type."""
-        return await self.feeds_collection.find_one(
+        """Find a published post document by internal id and type."""
+        return await self.posts_collection.find_one(
             {
                 "$and": [
                     {"$or": self._build_id_filters(post_id)},
@@ -62,20 +62,20 @@ class FeedRepository:
             }
         )
 
-    async def find_feeds_by_ids(
+    async def find_posts_by_ids(
         self,
-        feed_ids: list[str],
+        post_ids: list[str],
     ) -> dict[str, dict[str, Any]]:
-        """Batch-load published feed documents preserving lookup by string id."""
-        if not feed_ids:
+        """Batch-load published post documents preserving lookup by string id."""
+        if not post_ids:
             return {}
 
         filters: list[dict[str, Any]] = []
 
-        for feed_id in dict.fromkeys(feed_ids):
-            filters.extend(self._build_id_filters(feed_id))
+        for post_id in dict.fromkeys(post_ids):
+            filters.extend(self._build_id_filters(post_id))
 
-        cursor = self.feeds_collection.find(
+        cursor = self.posts_collection.find(
             {
                 "$and": [
                     {"$or": filters},
@@ -93,18 +93,18 @@ class FeedRepository:
     async def find_by_public_route(
         self,
         *,
-        container_type: FeedContainerType,
+        container_type: PostContainerType,
         container_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
     ) -> dict[str, Any] | None:
-        """Find a published feed by the public URL route identity."""
-        return await self.feeds_collection.find_one(
+        """Find a published post by the public URL route identity."""
+        return await self.posts_collection.find_one(
             {
                 "container.type": container_type,
                 "container.id": {"$in": self._id_variants(container_id)},
-                "type": feed_type,
-                "publicId": feed_id,
+                "type": post_type,
+                "publicId": post_id,
                 "status": "published",
             }
         )
@@ -143,7 +143,7 @@ class FeedRepository:
         self,
         user_ids: set[str],
     ) -> dict[str, dict[str, Any]]:
-        """Load public author summaries for feed items."""
+        """Load public author summaries for post items."""
         if not user_ids:
             return {}
 
@@ -176,7 +176,7 @@ class FeedRepository:
         self,
         forum_ids: set[str],
     ) -> dict[str, dict[str, Any]]:
-        """Load forum summaries for feed items scoped to forums."""
+        """Load forum summaries for post items scoped to forums."""
         if not forum_ids:
             return {}
 
@@ -196,7 +196,7 @@ class FeedRepository:
     async def apply_vote_delta(
         self,
         *,
-        entity_type: FeedEntityType,
+        entity_type: PostEntityType,
         post_id: str,
         previous_value: int | None,
         new_value: int | None,
@@ -217,7 +217,7 @@ class FeedRepository:
         if not delta:
             return
 
-        await self.feeds_collection.update_one(
+        await self.posts_collection.update_one(
             {
                 "$and": [
                     {"$or": self._build_id_filters(post_id)},
@@ -230,11 +230,11 @@ class FeedRepository:
     async def increment_reposts(
         self,
         *,
-        entity_type: FeedEntityType,
+        entity_type: PostEntityType,
         post_id: str,
     ) -> None:
-        """Increment the public repost counter for a feed entity."""
-        await self.feeds_collection.update_one(
+        """Increment the public repost counter for a post entity."""
+        await self.posts_collection.update_one(
             {
                 "$and": [
                     {"$or": self._build_id_filters(post_id)},
@@ -247,18 +247,18 @@ class FeedRepository:
     async def public_route_exists(
         self,
         *,
-        container_type: FeedContainerType,
+        container_type: PostContainerType,
         container_id: str,
-        feed_type: FeedEntityType,
-        feed_id: str,
+        post_type: PostEntityType,
+        post_id: str,
     ) -> bool:
         """Return whether a public route identity is already used."""
-        document = await self.feeds_collection.find_one(
+        document = await self.posts_collection.find_one(
             {
                 "container.type": container_type,
                 "container.id": {"$in": self._id_variants(container_id)},
-                "type": feed_type,
-                "publicId": feed_id,
+                "type": post_type,
+                "publicId": post_id,
             },
             {"_id": 1},
         )
@@ -266,7 +266,7 @@ class FeedRepository:
         return document is not None
 
     @staticmethod
-    def owner_type_from_scope(scope: FeedRouteScope) -> FeedContainerType:
+    def owner_type_from_scope(scope: PostRouteScope) -> PostContainerType:
         """Map a public route scope to its container type."""
         return "user" if scope == "u" else "forum"
 

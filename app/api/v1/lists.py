@@ -8,10 +8,10 @@ from app.dependencies.auth import get_current_user_document
 from app.dependencies.services import get_list_service
 from app.models.list import (
     ListCreateRequest,
-    ListFeedItemResponse,
-    ListFeedPositionUpdateRequest,
-    ListFeedsPageResponse,
     ListPageResponse,
+    ListPostItemResponse,
+    ListPostPositionUpdateRequest,
+    ListPostsPageResponse,
     ListResponse,
 )
 from app.services.list_service import ListService
@@ -71,11 +71,11 @@ async def save_public_list(
 
 
 @router.get(
-    "/{listId}/feeds",
-    response_model=ListFeedsPageResponse,
+    "/{listId}/posts",
+    response_model=ListPostsPageResponse,
     status_code=status.HTTP_200_OK,
 )
-async def get_list_feeds(
+async def get_list_posts(
     listId: str = Path(..., description="Identifier of the list."),
     sort: Annotated[
         str | None,
@@ -85,17 +85,17 @@ async def get_list_feeds(
     ] = None,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of feed relationships to return."),
+        Query(ge=1, le=50, description="Maximum number of post relationships to return."),
     ] = 20,
     skip: Annotated[
         int,
-        Query(ge=0, description="Number of feed relationships to skip."),
+        Query(ge=0, description="Number of post relationships to skip."),
     ] = 0,
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
-) -> ListFeedsPageResponse:
-    """Return the feeds attached to a list, applying dynamic sorting and pagination."""
-    return await list_service.list_list_feeds(
+) -> ListPostsPageResponse:
+    """Return the posts attached to a list, applying dynamic sorting and pagination."""
+    return await list_service.list_list_posts(
         current_user=current_user,
         list_id=listId,
         sort=sort,
@@ -105,60 +105,60 @@ async def get_list_feeds(
 
 
 @router.post(
-    "/{listId}/feeds/{feedId}",
-    response_model=ListFeedItemResponse,
+    "/{listId}/posts/{postId}",
+    response_model=ListPostItemResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def add_feed_to_list(
-    listId: str = Path(..., description="Identifier of the list to which the feed will be added."),
-    feedId: str = Path(..., description="Identifier of the feed to add to the list."),
+async def add_post_to_list(
+    listId: str = Path(..., description="Identifier of the list to which the post will be added."),
+    postId: str = Path(..., description="Identifier of the post to add to the list."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
-) -> ListFeedItemResponse:
-    """Add a feed to a list and keep preview data synchronized."""
-    return await list_service.add_feed_to_list(
+) -> ListPostItemResponse:
+    """Add a post to a list and keep preview data synchronized."""
+    return await list_service.add_post_to_list(
         current_user=current_user,
         list_id=listId,
-        feed_id=feedId,
+        post_id=postId,
     )
 
 
 @router.patch(
-    "/{listId}/feeds/{feedId}/position",
-    response_model=ListFeedItemResponse,
+    "/{listId}/posts/{postId}/position",
+    response_model=ListPostItemResponse,
     status_code=status.HTTP_200_OK,
 )
-async def update_list_feed_position(
-    payload: ListFeedPositionUpdateRequest,
+async def update_list_post_position(
+    payload: ListPostPositionUpdateRequest,
     listId: str = Path(..., description="Identifier of the list."),
-    feedId: str = Path(..., description="Identifier of the feed whose position will be updated."),
+    postId: str = Path(..., description="Identifier of the post whose position will be updated."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
-) -> ListFeedItemResponse:
-    """Update the position for a single list-feed relation."""
-    return await list_service.update_list_feed_position(
+) -> ListPostItemResponse:
+    """Update the position for a single list-post relation."""
+    return await list_service.update_list_post_position(
         current_user=current_user,
         list_id=listId,
-        feed_id=feedId,
+        post_id=postId,
         payload=payload,
     )
 
 
 @router.delete(
-    "/{listId}/feeds/{feedId}",
+    "/{listId}/posts/{postId}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_list_feed(
-    listId: str = Path(..., description="Identifier of the list from which the feed will be removed."),
-    feedId: str = Path(..., description="Identifier of the feed to remove from the list."),
+async def delete_list_post(
+    listId: str = Path(..., description="Identifier of the list from which the post will be removed."),
+    postId: str = Path(..., description="Identifier of the post to remove from the list."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
 ) -> Response:
-    """Remove a feed from a list and refresh the list preview."""
-    await list_service.delete_list_feed(
+    """Remove a post from a list and refresh the list preview."""
+    await list_service.delete_list_post(
         current_user=current_user,
         list_id=listId,
-        feed_id=feedId,
+        post_id=postId,
     )
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)

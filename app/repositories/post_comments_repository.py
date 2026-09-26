@@ -1,4 +1,4 @@
-"""Persistence operations for feed comments."""
+"""Persistence operations for post comments."""
 
 from __future__ import annotations
 
@@ -13,22 +13,22 @@ COMMENT_SORT = [
 ]
 
 
-class FeedCommentsRepository:
+class PostCommentsRepository:
     """Read comment trees without exposing MongoDB details to services."""
 
-    def __init__(self, feed_comments_collection: Any) -> None:
-        self.feed_comments_collection = feed_comments_collection
+    def __init__(self, post_comments_collection: Any) -> None:
+        self.post_comments_collection = post_comments_collection
 
     async def find_parent_comments(
         self,
         *,
-        feed_id: str,
+        post_id: str,
         limit: int,
         cursor_payload: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        """Return the first parent comments for a feed ordered by creation time."""
+        """Return the first parent comments for a post ordered by creation time."""
         return await self.find_comments(
-            feed_id=feed_id,
+            post_id=post_id,
             parent_comment=None,
             limit=limit,
             cursor_payload=cursor_payload,
@@ -37,14 +37,14 @@ class FeedCommentsRepository:
     async def find_replies(
         self,
         *,
-        feed_id: str,
+        post_id: str,
         parent_comment: str,
         limit: int,
         cursor_payload: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Return replies for a parent comment ordered by creation time."""
         return await self.find_comments(
-            feed_id=feed_id,
+            post_id=post_id,
             parent_comment=parent_comment,
             limit=limit,
             cursor_payload=cursor_payload,
@@ -53,14 +53,14 @@ class FeedCommentsRepository:
     async def find_comments(
         self,
         *,
-        feed_id: str,
+        post_id: str,
         parent_comment: str | None,
         limit: int,
         cursor_payload: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        """Return one comment page for a feed and parent-comment scope."""
+        """Return one comment page for a post and parent-comment scope."""
         query: dict[str, Any] = {
-            "feedId": feed_id,
+            "postId": post_id,
             "parentComment": (
                 None
                 if parent_comment is None
@@ -69,20 +69,20 @@ class FeedCommentsRepository:
         }
         self._apply_cursor_filter(query=query, cursor_payload=cursor_payload)
 
-        cursor = self.feed_comments_collection.find(query).sort(COMMENT_SORT).limit(limit)
+        cursor = self.post_comments_collection.find(query).sort(COMMENT_SORT).limit(limit)
 
         return [document async for document in cursor]
 
     async def find_comment_by_id(
         self,
         *,
-        feed_id: str,
+        post_id: str,
         comment_id: str,
     ) -> dict[str, Any] | None:
-        """Find one comment by id within a feed."""
-        return await self.feed_comments_collection.find_one(
+        """Find one comment by id within a post."""
+        return await self.post_comments_collection.find_one(
             {
-                "feedId": feed_id,
+                "postId": post_id,
                 "_id": {"$in": self._id_variants(comment_id)},
             }
         )

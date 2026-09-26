@@ -48,7 +48,7 @@ class Settings(BaseSettings):
         alias="MONGO_REFRESH_TOKENS_COLLECTION",
     )
     
-    mongo_feeds_collection: str = Field(default="feeds", alias="MONGO_POSTS_COLLECTION")
+    mongo_posts_collection: str = Field(default="posts", alias="MONGO_POSTS_COLLECTION")
     mongo_follows_collection: str = Field(default="follows", alias="MONGO_FOLLOWS_COLLECTION")
     mongo_forum_memberships_collection: str = Field(
         default="forum_memberships",
@@ -56,12 +56,12 @@ class Settings(BaseSettings):
     )
     mongo_forums_collection: str = Field(default="forums", alias="MONGO_FORUMS_COLLECTION")
     mongo_media_collection: str = Field(default="media", alias="MONGO_MEDIA_COLLECTION")
-    mongo_feed_interactions_collection: str = Field(
-        default="feed_interactions",
+    mongo_post_interactions_collection: str = Field(
+        default="post_interactions",
         alias="MONGO_POST_INTERACTIONS_COLLECTION",
     )
-    mongo_feed_comments_collection: str = Field(
-        default="feed_comments",
+    mongo_post_comments_collection: str = Field(
+        default="post_comments",
         alias="MONGO_POST_COMMENTS_COLLECTION",
     )
         

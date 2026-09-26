@@ -1,8 +1,7 @@
+from app.services.post_interaction_service import PostInteractionService
 
-from app.services.feed_interaction_service import FeedInteractionService
 
-
-class FakeFeedRepository:
+class FakePostRepository:
     def __init__(self, document=None):
         self.document = document
         self.vote_calls = []
@@ -43,7 +42,7 @@ class FakeSubscriptionsRepository:
         return self.can_interact
 
 
-class FakeFeedInteractionsRepository:
+class FakePostInteractionsRepository:
     def __init__(self, interaction=None, previous_value=None, became_active=False):
         self.interaction = interaction
         self.previous_value = previous_value
@@ -64,18 +63,18 @@ class FakeFeedInteractionsRepository:
 
 
 async def test_vote_updates_counters_when_value_changes():
-    feed_repository = FakeFeedRepository(
+    post_repository = FakePostRepository(
         document={
-            "_id": "feed-1",
+            "_id": "post-1",
             "type": "news",
             "visibility": {"scope": "global"},
             "authorId": "user-2",
         }
     )
     subscriptions_repository = FakeSubscriptionsRepository(can_interact=True)
-    interactions_repository = FakeFeedInteractionsRepository(
+    interactions_repository = FakePostInteractionsRepository(
         interaction={
-            "feedId": "feed-1",
+            "postId": "post-1",
             "userId": "user-1",
             "value": 1,
             "createdAt": "2026-07-11T12:00:00+00:00",
@@ -83,40 +82,40 @@ async def test_vote_updates_counters_when_value_changes():
         },
         previous_value=-1,
     )
-    service = FeedInteractionService(
-        feed_repository=feed_repository,
+    service = PostInteractionService(
+        post_repository=post_repository,
         subscriptions_repository=subscriptions_repository,
-        feed_interactions_repository=interactions_repository,
+        post_interactions_repository=interactions_repository,
     )
 
     response = await service.vote(
         current_user={"_id": "user-1"},
         scope="u",
         handle_id="reader",
-        feed_type="news",
-        feed_id="public-1",
+        post_type="news",
+        post_id="public-1",
         value=1,
     )
 
     assert response.kind == "vote"
     assert response.value == 1
-    assert feed_repository.vote_calls[0]["previous_value"] == -1
-    assert feed_repository.vote_calls[0]["new_value"] == 1
+    assert post_repository.vote_calls[0]["previous_value"] == -1
+    assert post_repository.vote_calls[0]["new_value"] == 1
 
 
 async def test_repost_increments_counter_only_when_new_repost_is_created():
-    feed_repository = FakeFeedRepository(
+    post_repository = FakePostRepository(
         document={
-            "_id": "feed-1",
+            "_id": "post-1",
             "type": "news",
             "visibility": {"scope": "global"},
             "authorId": "user-2",
         }
     )
     subscriptions_repository = FakeSubscriptionsRepository(can_interact=True)
-    interactions_repository = FakeFeedInteractionsRepository(
+    interactions_repository = FakePostInteractionsRepository(
         interaction={
-            "feedId": "feed-1",
+            "postId": "post-1",
             "userId": "user-1",
             "value": 1,
             "createdAt": "2026-07-11T12:00:00+00:00",
@@ -124,19 +123,19 @@ async def test_repost_increments_counter_only_when_new_repost_is_created():
         },
         became_active=True,
     )
-    service = FeedInteractionService(
-        feed_repository=feed_repository,
+    service = PostInteractionService(
+        post_repository=post_repository,
         subscriptions_repository=subscriptions_repository,
-        feed_interactions_repository=interactions_repository,
+        post_interactions_repository=interactions_repository,
     )
 
     response = await service.repost(
         current_user={"_id": "user-1"},
         scope="u",
         handle_id="reader",
-        feed_type="news",
-        feed_id="public-1",
+        post_type="news",
+        post_id="public-1",
     )
 
     assert response.kind == "repost"
-    assert feed_repository.repost_calls[0]["post_id"] == "feed-1"
+    assert post_repository.repost_calls[0]["post_id"] == "post-1"

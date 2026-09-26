@@ -9,8 +9,8 @@ and backend repos:
       MONGO_URI. Fast for local testing, but any data reseeded from a JSON
       source afterwards will WIPE these changes out again.
 
-  --target json --json-path <file>: rewrites a feeds.json-shaped file
-      in place (a top-level JSON array of feed documents, or an object with
+  --target json --json-path <file>: rewrites a posts.json-shaped file
+      in place (a top-level JSON array of post documents, or an object with
       a top-level array under a `--json-key`, see --json-key). Use this to
       bake reputation examples into the seed data itself, so they survive
       being reseeded into MongoDB afterwards.
@@ -30,7 +30,7 @@ Usage:
     python scripts/backfill_news_reputation_scores.py --target mongo --dry-run
     python scripts/backfill_news_reputation_scores.py --target mongo --seed 42
     python scripts/backfill_news_reputation_scores.py --target json \
-        --json-path ../frontend/docs/mongodb-model/collections/feeds.json --dry-run
+        --json-path ../frontend/docs/mongodb-model/collections/posts.json --dry-run
 """
 
 from __future__ import annotations
@@ -141,9 +141,9 @@ def run_mongo(args: argparse.Namespace) -> None:
     settings = get_settings()
     client = MongoClient(settings.mongo_uri)
     db = client[settings.mongo_db_name]
-    feeds = db[settings.mongo_feeds_collection]
+    posts = db[settings.mongo_posts_collection]
 
-    news_docs = list(feeds.find({"type": "news"}, {"_id": 1}))
+    news_docs = list(posts.find({"type": "news"}, {"_id": 1}))
     random.shuffle(news_docs)
     cutoff = int(len(news_docs) * args.coverage)
     docs_to_touch = news_docs[:cutoff]
@@ -158,7 +158,7 @@ def run_mongo(args: argparse.Namespace) -> None:
         print(f"  {doc['_id']}: score={format_score(payload['score'])} -> status={preview_status!r}{describe_flags(payload)}")
 
         if not args.dry_run:
-            feeds.update_one({"_id": doc["_id"]}, {"$set": {"reputation": payload}})
+            posts.update_one({"_id": doc["_id"]}, {"$set": {"reputation": payload}})
 
     if args.dry_run:
         print("\n[mongo] Dry run — no documents were modified.")
@@ -215,10 +215,10 @@ def main() -> None:
     parser.add_argument("--target", choices=["mongo", "json"], default="mongo",
                          help="Where to write the generated reputation data.")
     parser.add_argument("--json-path", default=None,
-                         help="Path to a feeds.json-shaped file (required when --target json).")
+                         help="Path to a posts.json-shaped file (required when --target json).")
     parser.add_argument("--json-key", default=None,
                          help="If the JSON file is an object rather than a top-level array, "
-                              "the key holding the array of feed documents.")
+                              "the key holding the array of post documents.")
     parser.add_argument("--dry-run", action="store_true", help="Print planned changes without writing anything.")
     parser.add_argument("--seed", type=int, default=None, help="Random seed for reproducible output.")
     parser.add_argument("--coverage", type=float, default=1.0,
@@ -235,4 +235,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main() 
+    main()

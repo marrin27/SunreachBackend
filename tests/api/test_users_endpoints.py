@@ -1,5 +1,5 @@
 from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
-from app.dependencies.services import get_feed_service, get_user_service
+from app.dependencies.services import get_post_service, get_user_service
 
 CURRENT_USER = {"_id": "user-1"}
 OPTIONAL_USER = {"_id": "viewer-1"}
@@ -30,11 +30,11 @@ class FakeUserService:
         }
 
 
-class FakeFeedService:
+class FakePostService:
     def __init__(self):
         self.calls = []
 
-    async def list_user_feeds(self, **kwargs):
+    async def list_user_posts(self, **kwargs):
         self.calls.append(kwargs)
         return {
             "items": [],
@@ -67,19 +67,19 @@ def test_get_user_endpoint_passes_user_id(client):
 
     assert response.status_code == 200
     assert response.json()["user"]["_id"] == "user-2"
-    assert service.calls[0] == ("get_user", {"user_id": "user-2"})
+    assert service.calls[0] == ("get_user", {"identifier": "user-2"})
 
 
-def test_list_user_feeds_endpoint_passes_handle_and_query(client):
-    service = FakeFeedService()
+def test_list_user_posts_endpoint_passes_handle_and_query(client):
+    service = FakePostService()
     client.app.dependency_overrides[get_optional_current_user_document] = lambda: OPTIONAL_USER
-    client.app.dependency_overrides[get_feed_service] = lambda: service
+    client.app.dependency_overrides[get_post_service] = lambda: service
 
-    response = client.get("/api/v1/users/reporter/feeds?types=news&limit=6&cursor=next")
+    response = client.get("/api/v1/users/reporter/posts?types=news&limit=6&cursor=next")
 
     assert response.status_code == 200
     assert service.calls[0] == {
-        "handle": "reporter",
+        "user_id": "reporter",
         "current_user": OPTIONAL_USER,
         "types": ["news"],
         "limit": 6,

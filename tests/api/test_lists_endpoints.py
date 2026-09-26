@@ -19,14 +19,14 @@ def list_response(list_id="list-1"):
     }
 
 
-def list_feed_response(position=1000.0):
+def list_post_response(position=1000.0):
     return {
-        "_id": "list-feed-1",
+        "_id": "list-post-1",
         "listId": "list-1",
-        "feedId": "feed-1",
+        "postId": "post-1",
         "addedAt": NOW,
         "position": position,
-        "feed": {"_id": "feed-1", "publicId": "public-1"},
+        "post": {"_id": "post-1", "publicId": "public-1"},
     }
 
 
@@ -47,20 +47,20 @@ class FakeListService:
         self.calls.append(("save_public_list", kwargs))
         return self.save_created
 
-    async def list_list_feeds(self, **kwargs):
-        self.calls.append(("list_list_feeds", kwargs))
-        return {"items": [list_feed_response()], "count": 1, "limit": kwargs["limit"], "skip": kwargs["skip"]}
+    async def list_list_posts(self, **kwargs):
+        self.calls.append(("list_list_posts", kwargs))
+        return {"items": [list_post_response()], "count": 1, "limit": kwargs["limit"], "skip": kwargs["skip"]}
 
-    async def add_feed_to_list(self, **kwargs):
-        self.calls.append(("add_feed_to_list", kwargs))
-        return list_feed_response()
+    async def add_post_to_list(self, **kwargs):
+        self.calls.append(("add_post_to_list", kwargs))
+        return list_post_response()
 
-    async def update_list_feed_position(self, **kwargs):
-        self.calls.append(("update_list_feed_position", kwargs))
-        return list_feed_response(position=kwargs["payload"].position)
+    async def update_list_post_position(self, **kwargs):
+        self.calls.append(("update_list_post_position", kwargs))
+        return list_post_response(position=kwargs["payload"].position)
 
-    async def delete_list_feed(self, **kwargs):
-        self.calls.append(("delete_list_feed", kwargs))
+    async def delete_list_post(self, **kwargs):
+        self.calls.append(("delete_list_post", kwargs))
 
 
 def install_list_overrides(client, service=None):
@@ -112,10 +112,10 @@ def test_save_public_list_returns_created_or_ok(client):
     assert existing_service.calls[0][1]["list_id"] == "public-list"
 
 
-def test_get_list_feeds_endpoint_passes_pagination_and_sort(client):
+def test_get_list_posts_endpoint_passes_pagination_and_sort(client):
     service = install_list_overrides(client)
 
-    response = client.get("/api/v1/lists/list-1/feeds?sort=recent&limit=5&skip=10")
+    response = client.get("/api/v1/lists/list-1/posts?sort=recent&limit=5&skip=10")
 
     assert response.status_code == 200
     _, kwargs = service.calls[0]
@@ -128,22 +128,22 @@ def test_get_list_feeds_endpoint_passes_pagination_and_sort(client):
     }
 
 
-def test_add_feed_to_list_endpoint_uses_path_parameters(client):
+def test_add_post_to_list_endpoint_uses_path_parameters(client):
     service = install_list_overrides(client)
 
-    response = client.post("/api/v1/lists/list-1/feeds/feed-1")
+    response = client.post("/api/v1/lists/list-1/posts/post-1")
 
     assert response.status_code == 201
     _, kwargs = service.calls[0]
     assert kwargs["list_id"] == "list-1"
-    assert kwargs["feed_id"] == "feed-1"
+    assert kwargs["post_id"] == "post-1"
 
 
-def test_update_list_feed_position_endpoint_passes_position_body(client):
+def test_update_list_post_position_endpoint_passes_position_body(client):
     service = install_list_overrides(client)
 
     response = client.patch(
-        "/api/v1/lists/list-1/feeds/feed-1/position",
+        "/api/v1/lists/list-1/posts/post-1/position",
         json={"position": 42.5},
     )
 
@@ -151,18 +151,18 @@ def test_update_list_feed_position_endpoint_passes_position_body(client):
     assert response.json()["position"] == 42.5
     _, kwargs = service.calls[0]
     assert kwargs["list_id"] == "list-1"
-    assert kwargs["feed_id"] == "feed-1"
+    assert kwargs["post_id"] == "post-1"
     assert kwargs["payload"].position == 42.5
 
 
-def test_delete_list_feed_endpoint_returns_no_content(client):
+def test_delete_list_post_endpoint_returns_no_content(client):
     service = install_list_overrides(client)
 
-    response = client.delete("/api/v1/lists/list-1/feeds/feed-1")
+    response = client.delete("/api/v1/lists/list-1/posts/post-1")
 
     assert response.status_code == 204
     assert response.content == b""
     assert service.calls[0] == (
-        "delete_list_feed",
-        {"current_user": CURRENT_USER, "list_id": "list-1", "feed_id": "feed-1"},
+        "delete_list_post",
+        {"current_user": CURRENT_USER, "list_id": "list-1", "post_id": "post-1"},
     )
