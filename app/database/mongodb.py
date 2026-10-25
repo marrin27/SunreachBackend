@@ -246,6 +246,10 @@ async def create_mongodb_indexes(db: Any) -> None:
         [("userId", ASCENDING), ("listId", ASCENDING)],
         unique=True,
         name="uniq_user_lists_user_id_list_id",
+        partialFilterExpression={
+            "userId": {"$type": "string"},
+            "listId": {"$type": "string"},
+        },
     )
     await user_lists_collection.create_index(
         [("userId", ASCENDING)],
@@ -260,4 +264,8 @@ async def create_mongodb_indexes(db: Any) -> None:
         [("listId", ASCENDING), ("postId", ASCENDING)],
         unique=True,
         name="uniq_list_posts_list_id_post_id",
+        partialFilterExpression={
+            "listId": {"$type": "string"},
+            "postId": {"$type": "string"},
+        },
     )
