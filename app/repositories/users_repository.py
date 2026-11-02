@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from bson import ObjectId
@@ -35,7 +36,12 @@ class UsersRepository:
         return await self.users_collection.find_one(
             {
                 "$or": [
-                    {"emailNormalized": email_normalized},
+                    {
+                        "emailNormalized": {
+                            "$regex": f"^{re.escape(email_normalized)}$",
+                            "$options": "i",
+                        }
+                    },
                     {"handleNormalized": handle_normalized},
                 ]
             }

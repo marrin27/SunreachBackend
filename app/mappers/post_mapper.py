@@ -49,7 +49,6 @@ def _build_author_summary(
             "handle": str(author_doc.get("handle") or "@user"),
             "initials": str(author_doc.get("initials") or "U"),
             "avatarUrl": author_doc.get("avatarUrl"),
-            "avatarColor": str(author_doc.get("avatarColor") or "#64748b"),
             "isVerified": bool(author_doc.get("isVerified", False)),
         }
     )
