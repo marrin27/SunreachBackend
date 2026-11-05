@@ -39,6 +39,17 @@ class PublicUserProfile(BaseModel):
     tags: list[str] = Field(default_factory=list)
 
 
+class FeaturedSource(BaseModel):
+    """Compact public profile shown in featured-source lists."""
+
+    id: str
+    handle: str
+    displayName: str
+    initials: str
+    avatarUrl: str | None = None
+    bio: str = ""
+
+
 class UserDetailResponse(BaseModel):
     """Public user profile with a bounded preview of recent news."""
 

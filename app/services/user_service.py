@@ -6,7 +6,7 @@ from fastapi import HTTPException, status
 
 from app.mappers.post_mapper import build_post_item
 from app.mappers.user_mapper import build_public_user_profile
-from app.models.user import UserDetailResponse, UserListResponse
+from app.models.user import FeaturedSource, UserDetailResponse, UserListResponse
 from app.repositories.post_repository import PostRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
@@ -44,6 +44,34 @@ class UserService:
             items=public_users,
             count=len(public_users),
         )
+
+    async def list_featured_sources(self) -> list[FeaturedSource]:
+        user_docs = await self.users_repository.find_featured_users(limit=3)
+        featured_sources: list[FeaturedSource] = []
+
+        for user_doc in user_docs:
+            handle_normalized = user_doc.get("handleNormalized")
+            user_id = user_doc.get("_id")
+            if (
+                not isinstance(handle_normalized, str)
+                or not handle_normalized.strip()
+                or user_id is None
+            ):
+                continue
+
+            profile = build_public_user_profile(user_doc)
+            featured_sources.append(
+                FeaturedSource(
+                    id=str(user_id),
+                    handle=f"@{handle_normalized.strip().lstrip('@')}",
+                    displayName=profile.displayName,
+                    initials=profile.initials,
+                    avatarUrl=profile.avatarUrl,
+                    bio=profile.bio or "",
+                )
+            )
+
+        return featured_sources
 
     async def get_user(self, *, identifier: str) -> UserDetailResponse:
         user_doc = await self.users_repository.find_by_id_or_handle(identifier.strip())

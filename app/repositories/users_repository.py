@@ -59,9 +59,21 @@ class UsersRepository:
     async def find_by_handle(self, handle: str) -> dict[str, Any] | None:
         """Find a user document by its normalized handle."""
         handle_normalized = normalize_handle(handle)
+        if handle_normalized.startswith("@"):
+            handle_normalized = handle_normalized[1:]
         return await self.users_collection.find_one(
             {"handleNormalized": handle_normalized}
         )
+
+    async def find_featured_users(self, limit: int = 3) -> list[dict[str, Any]]:
+        """Return active users with registered handles for public discovery."""
+        cursor = self.users_collection.find(
+            {
+                "isActive": {"$ne": False},
+                "handleNormalized": {"$type": "string", "$ne": ""},
+            }
+        ).sort([("reputation", -1), ("_id", 1)]).limit(limit)
+        return [document async for document in cursor]
 
     async def find_by_ids(self, user_ids: list[str]) -> list[dict[str, Any]]:
         """Find active users while preserving the requested identifier order."""
@@ -100,4 +112,3 @@ class UsersRepository:
             variants.append(ObjectId(value))
 
         return variants
-

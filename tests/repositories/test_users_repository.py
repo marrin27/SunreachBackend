@@ -6,8 +6,18 @@ from app.repositories.users_repository import UsersRepository
 class FakeAsyncCursor:
     def __init__(self, documents):
         self.documents = iter(documents)
+        self.sort_options = None
+        self.limit_value = None
 
     def __aiter__(self):
+        return self
+
+    def sort(self, options):
+        self.sort_options = options
+        return self
+
+    def limit(self, value):
+        self.limit_value = value
         return self
 
     async def __anext__(self):
@@ -23,6 +33,7 @@ class FakeUsersCollection:
         self.find_documents = find_documents or []
         self.last_find_one_query = None
         self.last_find_query = None
+        self.cursor = FakeAsyncCursor(self.find_documents)
 
     async def find_one(self, query):
         self.last_find_one_query = query
@@ -30,7 +41,7 @@ class FakeUsersCollection:
 
     def find(self, query):
         self.last_find_query = query
-        return FakeAsyncCursor(self.find_documents)
+        return self.cursor
 
 
 async def test_find_by_identifier_uses_normalized_email_and_handle():
@@ -87,3 +98,29 @@ async def test_find_by_ids_returns_empty_list_without_query_for_empty_input():
 
     assert result == []
     assert collection.last_find_query is None
+
+
+async def test_find_featured_users_filters_inactive_and_limits_results():
+    documents = [{"_id": "user-1", "handleNormalized": "reader"}]
+    collection = FakeUsersCollection(find_documents=documents)
+    repository = UsersRepository(collection)
+
+    result = await repository.find_featured_users()
+
+    assert result == documents
+    assert collection.last_find_query == {
+        "isActive": {"$ne": False},
+        "handleNormalized": {"$type": "string", "$ne": ""},
+    }
+    assert collection.cursor.sort_options == [("reputation", -1), ("_id", 1)]
+    assert collection.cursor.limit_value == 3
+
+
+async def test_find_by_handle_accepts_visible_at_prefixed_handle():
+    collection = FakeUsersCollection(find_one_result={"_id": "user-1"})
+    repository = UsersRepository(collection)
+
+    result = await repository.find_by_handle("@Reader")
+
+    assert result == {"_id": "user-1"}
+    assert collection.last_find_one_query == {"handleNormalized": "reader"}
