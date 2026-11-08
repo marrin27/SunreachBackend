@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from typing import Any
+from uuid import uuid4
 
 from fastapi import HTTPException, status
 
@@ -55,7 +56,7 @@ class ListService:
             await self.lists_repository.insert_list(document)
         )
 
-    async def list_my_and_followed_lists(
+    async def list_my_and_saved_lists(
         self,
         current_user: dict[str, Any],
     ) -> dict[str, Any]:
@@ -65,10 +66,10 @@ class ListService:
         saved_ids = await self.lists_repository.find_saved_list_ids_for_user(
             current_user["_id"]
         )
-        followed_lists = await self.lists_repository.find_public_lists_by_ids(saved_ids)
+        saved_lists = await self.lists_repository.find_public_lists_by_ids(saved_ids)
 
         unique_lists: dict[str, dict[str, Any]] = {}
-        for list_document in own_lists + followed_lists:
+        for list_document in own_lists + saved_lists:
             unique_lists[str(list_document["_id"])] = self._normalize_list_document(
                 list_document
             )
@@ -96,18 +97,38 @@ class ListService:
                 detail="Only public lists can be saved.",
             )
 
-        if await self.lists_repository.user_list_exists(list_id, current_user["_id"]):
-            return False
-
-        await self.lists_repository.insert_user_list(
+        return await self.lists_repository.insert_saved_list(
             {
+                "_id": str(uuid4()),
                 "listId": list_id,
-                "userId": current_user["_id"],
-                "createdAt": datetime.now(UTC),
+                "userId": str(current_user["_id"]),
+                "savedAt": datetime.now(UTC).isoformat(),
             }
         )
 
-        return True
+    async def remove_list(
+        self,
+        current_user: dict[str, Any],
+        list_id: str,
+    ) -> None:
+        list_document = await self._get_list_or_404(list_id)
+        user_id = str(current_user["_id"])
+
+        if str(list_document.get("createdByUserId")) == user_id:
+            deleted = await self.lists_repository.delete_list_and_relations(list_id)
+            if deleted == 0:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="List not found.",
+                )
+            return
+
+        deleted = await self.lists_repository.delete_saved_list(list_id, user_id)
+        if deleted == 0:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Saved list not found.",
+            )
 
     async def add_post_to_list(
         self,

@@ -47,10 +47,10 @@ async def get_lists_collection(
     return db["lists"]
 
 
-async def get_user_lists_collection(
+async def get_saved_lists_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
-    return db["user_lists"]
+    return db[settings.mongo_saved_lists_collection]
 
 
 async def get_list_posts_collection(

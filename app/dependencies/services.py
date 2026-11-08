@@ -17,7 +17,7 @@ from app.dependencies.mongodb import (
     get_post_interactions_collection,
     get_posts_collection,
     get_refresh_tokens_collection,
-    get_user_lists_collection,
+    get_saved_lists_collection,
     get_users_collection,
 )
 from app.repositories.lists_repository import ListsRepository
@@ -114,13 +114,13 @@ def get_subscriptions_repository(
 
 def get_lists_repository(
     lists_collection: Any = Depends(get_lists_collection),
-    user_lists_collection: Any = Depends(get_user_lists_collection),
+    saved_lists_collection: Any = Depends(get_saved_lists_collection),
     list_posts_collection: Any = Depends(get_list_posts_collection),
 ) -> ListsRepository:
     """Build the list and list-post repository."""
     return ListsRepository(
         lists_collection=lists_collection,
-        user_lists_collection=user_lists_collection,
+        saved_lists_collection=saved_lists_collection,
         list_posts_collection=list_posts_collection,
     )
 

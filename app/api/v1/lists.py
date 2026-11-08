@@ -45,8 +45,8 @@ async def get_my_lists(
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
 ) -> ListPageResponse:
-    """Return the authenticated user's own lists plus public lists they follow."""
-    return await list_service.list_my_and_followed_lists(current_user=current_user)
+    """Return the authenticated user's own lists plus public lists they saved."""
+    return await list_service.list_my_and_saved_lists(current_user=current_user)
 
 
 @router.post(
@@ -54,11 +54,11 @@ async def get_my_lists(
     status_code=status.HTTP_201_CREATED,
 )
 async def save_public_list(
-    listId: str = Path(..., description="Identifier of the public list to follow."),
+    listId: str = Path(..., description="Identifier of the public list to save."),
     current_user: dict = Depends(get_current_user_document),
     list_service: ListService = Depends(get_list_service),
 ) -> Response:
-    """Save or follow a public list created by another user."""
+    """Save a public list created by another user."""
     created = await list_service.save_public_list(
         current_user=current_user,
         list_id=listId,
@@ -68,6 +68,23 @@ async def save_public_list(
         return Response(status_code=status.HTTP_201_CREATED)
 
     return Response(status_code=status.HTTP_200_OK)
+
+
+@router.delete(
+    "/{listId}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def remove_list(
+    listId: str = Path(..., description="Identifier of the list to remove."),
+    current_user: dict = Depends(get_current_user_document),
+    list_service: ListService = Depends(get_list_service),
+) -> Response:
+    """Delete an owned list or remove another user's list from saved lists."""
+    await list_service.remove_list(
+        current_user=current_user,
+        list_id=listId,
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get(

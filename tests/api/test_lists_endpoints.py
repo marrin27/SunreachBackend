@@ -39,13 +39,16 @@ class FakeListService:
         self.calls.append(("create_list", kwargs))
         return list_response()
 
-    async def list_my_and_followed_lists(self, **kwargs):
-        self.calls.append(("list_my_and_followed_lists", kwargs))
+    async def list_my_and_saved_lists(self, **kwargs):
+        self.calls.append(("list_my_and_saved_lists", kwargs))
         return {"items": [list_response()], "count": 1}
 
     async def save_public_list(self, **kwargs):
         self.calls.append(("save_public_list", kwargs))
         return self.save_created
+
+    async def remove_list(self, **kwargs):
+        self.calls.append(("remove_list", kwargs))
 
     async def list_list_posts(self, **kwargs):
         self.calls.append(("list_list_posts", kwargs))
@@ -92,7 +95,7 @@ def test_get_my_lists_endpoint_delegates_to_service(client):
 
     assert response.status_code == 200
     assert response.json()["count"] == 1
-    assert service.calls[0] == ("list_my_and_followed_lists", {"current_user": CURRENT_USER})
+    assert service.calls[0] == ("list_my_and_saved_lists", {"current_user": CURRENT_USER})
 
 
 def test_save_public_list_returns_created_or_ok(client):
@@ -110,6 +113,19 @@ def test_save_public_list_returns_created_or_ok(client):
 
     assert existing_response.status_code == 200
     assert existing_service.calls[0][1]["list_id"] == "public-list"
+
+
+def test_delete_list_endpoint_delegates_to_service(client):
+    service = install_list_overrides(client)
+
+    response = client.delete("/api/v1/lists/list-1")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert service.calls[0] == (
+        "remove_list",
+        {"current_user": CURRENT_USER, "list_id": "list-1"},
+    )
 
 
 def test_get_list_posts_endpoint_passes_pagination_and_sort(client):

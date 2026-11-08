@@ -47,6 +47,10 @@ class Settings(BaseSettings):
         default="refresh_tokens",
         alias="MONGO_REFRESH_TOKENS_COLLECTION",
     )
+    mongo_saved_lists_collection: str = Field(
+        default="saved_lists",
+        alias="MONGO_SAVED_LISTS_COLLECTION",
+    )
     
     mongo_posts_collection: str = Field(default="posts", alias="MONGO_POSTS_COLLECTION")
     mongo_follows_collection: str = Field(default="follows", alias="MONGO_FOLLOWS_COLLECTION")

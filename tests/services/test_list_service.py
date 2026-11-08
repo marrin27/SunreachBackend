@@ -1,3 +1,6 @@
+import pytest
+from fastapi import HTTPException
+
 from app.services.list_service import ListService
 
 
@@ -51,12 +54,17 @@ class FakeListsRepository:
         self.calls.append(("delete_list_post", list_post_id))
         return self.deleted
 
-    async def insert_user_list(self, document):
-        self.calls.append(("insert_user_list", document))
+    async def insert_saved_list(self, document):
+        self.calls.append(("insert_saved_list", document))
+        return True
 
-    async def user_list_exists(self, list_id, user_id):
-        self.calls.append(("user_list_exists", (list_id, user_id)))
-        return False
+    async def delete_saved_list(self, list_id, user_id):
+        self.calls.append(("delete_saved_list", (list_id, user_id)))
+        return self.deleted
+
+    async def delete_list_and_relations(self, list_id):
+        self.calls.append(("delete_list_and_relations", list_id))
+        return self.deleted or 1
 
     async def find_max_position(self, list_id):
         self.calls.append(("find_max_position", list_id))
@@ -125,3 +133,81 @@ async def test_add_post_to_list_uses_next_position_and_refreshes_preview():
     assert response["postId"] == "post-1"
     assert any(call[0] == "insert_list_post" for call in lists_repository.calls)
     assert lists_repository.calls[-1][0] == "update_list_preview"
+
+
+async def test_save_public_list_persists_saved_list_schema():
+    lists_repository = FakeListsRepository(
+        list_doc={
+            "_id": "public-list",
+            "createdByUserId": "another-user",
+            "visibility": "public",
+        }
+    )
+    service = ListService(lists_repository=lists_repository, post_repository=FakePostRepository())
+
+    created = await service.save_public_list(
+        current_user={"_id": "user-1"},
+        list_id="public-list",
+    )
+
+    assert created is True
+    operation, document = next(
+        call for call in lists_repository.calls if call[0] == "insert_saved_list"
+    )
+    assert operation == "insert_saved_list"
+    assert set(document) == {"_id", "listId", "savedAt", "userId"}
+    assert document["_id"]
+    assert document["listId"] == "public-list"
+    assert document["savedAt"].endswith("+00:00")
+    assert document["userId"] == "user-1"
+
+
+async def test_remove_owned_list_deletes_list_and_related_records():
+    lists_repository = FakeListsRepository(
+        list_doc={
+            "_id": "list-1",
+            "createdByUserId": "user-1",
+            "visibility": "public",
+        }
+    )
+    service = ListService(lists_repository=lists_repository, post_repository=FakePostRepository())
+
+    await service.remove_list(current_user={"_id": "user-1"}, list_id="list-1")
+
+    assert lists_repository.calls[-1] == ("delete_list_and_relations", "list-1")
+    assert not any(call[0] == "delete_saved_list" for call in lists_repository.calls)
+
+
+async def test_remove_other_users_list_only_removes_current_users_saved_link():
+    lists_repository = FakeListsRepository(
+        list_doc={
+            "_id": "list-1",
+            "createdByUserId": "another-user",
+            "visibility": "public",
+        },
+        deleted=1,
+    )
+    service = ListService(lists_repository=lists_repository, post_repository=FakePostRepository())
+
+    await service.remove_list(current_user={"_id": "user-1"}, list_id="list-1")
+
+    assert lists_repository.calls[-1] == ("delete_saved_list", ("list-1", "user-1"))
+    assert not any(
+        call[0] == "delete_list_and_relations" for call in lists_repository.calls
+    )
+
+
+async def test_remove_unsaved_other_users_list_returns_not_found():
+    lists_repository = FakeListsRepository(
+        list_doc={
+            "_id": "list-1",
+            "createdByUserId": "another-user",
+            "visibility": "public",
+        }
+    )
+    service = ListService(lists_repository=lists_repository, post_repository=FakePostRepository())
+
+    with pytest.raises(HTTPException) as exc_info:
+        await service.remove_list(current_user={"_id": "user-1"}, list_id="list-1")
+
+    assert exc_info.value.status_code == 404

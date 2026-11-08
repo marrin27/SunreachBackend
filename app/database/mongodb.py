@@ -230,7 +230,7 @@ async def create_mongodb_indexes(db: Any) -> None:
     )
 
     lists_collection = db["lists"]
-    user_lists_collection = db["user_lists"]
+    saved_lists_collection = db[settings.mongo_saved_lists_collection]
     list_posts_collection = db["list_posts"]
 
     await lists_collection.create_index(
@@ -242,18 +242,18 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_lists_visibility",
     )
 
-    await user_lists_collection.create_index(
+    await saved_lists_collection.create_index(
         [("userId", ASCENDING), ("listId", ASCENDING)],
         unique=True,
-        name="uniq_user_lists_user_id_list_id",
+        name="uniq_saved_lists_user_id_list_id",
         partialFilterExpression={
             "userId": {"$type": "string"},
             "listId": {"$type": "string"},
         },
     )
-    await user_lists_collection.create_index(
+    await saved_lists_collection.create_index(
         [("userId", ASCENDING)],
-        name="idx_user_lists_user_id",
+        name="idx_saved_lists_user_id",
     )
 
     await list_posts_collection.create_index(

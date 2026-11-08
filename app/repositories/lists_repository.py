@@ -11,11 +11,11 @@ class ListsRepository:
     def __init__(
         self,
         lists_collection: Any,
-        user_lists_collection: Any,
+        saved_lists_collection: Any,
         list_posts_collection: Any,
     ) -> None:
         self.lists_collection = lists_collection
-        self.user_lists_collection = user_lists_collection
+        self.saved_lists_collection = saved_lists_collection
         self.list_posts_collection = list_posts_collection
 
     @staticmethod
@@ -72,21 +72,34 @@ class ListsRepository:
         return [document async for document in cursor]
 
     async def find_saved_list_ids_for_user(self, user_id: str) -> list[str]:
-        cursor = self.user_lists_collection.find({"userId": user_id}, {"listId": 1})
+        cursor = self.saved_lists_collection.find({"userId": user_id}, {"listId": 1})
         return [document["listId"] for document in await cursor.to_list(length=None)]
 
-    async def user_list_exists(self, list_id: str, user_id: str) -> bool:
-        document = await self.user_lists_collection.find_one(
+    async def insert_saved_list(self, document: dict[str, Any]) -> bool:
+        result = await self.saved_lists_collection.update_one(
             {
-                "listId": list_id,
-                "userId": user_id,
-            }
+                "listId": document["listId"],
+                "userId": document["userId"],
+            },
+            {"$setOnInsert": document},
+            upsert=True,
         )
-        return document is not None
+        return result.upserted_id is not None
 
-    async def insert_user_list(self, document: dict[str, Any]) -> dict[str, Any]:
-        await self.user_lists_collection.insert_one(document)
-        return document
+    async def delete_saved_list(self, list_id: str, user_id: str) -> int:
+        result = await self.saved_lists_collection.delete_one(
+            {"listId": list_id, "userId": user_id}
+        )
+        return result.deleted_count
+
+    async def delete_list_and_relations(self, list_id: str) -> int:
+        list_id_variants = {"$in": self._id_variants(list_id)}
+        await self.list_posts_collection.delete_many({"listId": list_id_variants})
+        await self.saved_lists_collection.delete_many({"listId": list_id})
+        result = await self.lists_collection.delete_one(
+            {"_id": list_id_variants}
+        )
+        return result.deleted_count
 
     async def find_list_post_by_id(self, list_post_id: str) -> dict[str, Any] | None:
         return await self.list_posts_collection.find_one(
