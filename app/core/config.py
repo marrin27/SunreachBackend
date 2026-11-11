@@ -51,7 +51,15 @@ class Settings(BaseSettings):
         default="saved_lists",
         alias="MONGO_SAVED_LISTS_COLLECTION",
     )
-    
+    mongo_list_posts_collection: str = Field(
+        default="list_posts",
+        alias="MONGO_LIST_POSTS_COLLECTION",
+    )
+    mongo_user_lists_collection: str = Field(
+        default="lists",
+        alias="MONGO_USER_LISTS_COLLECTION",
+    )
+
     mongo_posts_collection: str = Field(default="posts", alias="MONGO_POSTS_COLLECTION")
     mongo_follows_collection: str = Field(default="follows", alias="MONGO_FOLLOWS_COLLECTION")
     mongo_forum_memberships_collection: str = Field(

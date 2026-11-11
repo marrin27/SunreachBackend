@@ -39,44 +39,51 @@ class ListService:
         current_user: dict[str, Any],
         payload: ListCreateRequest,
     ) -> dict[str, Any]:
-        now = datetime.now(UTC)
+        now = datetime.now(UTC).isoformat()
         document: dict[str, Any] = {
-            "title": payload.title,
+            "_id": str(uuid4()),
+            "name": payload.name,
             "description": payload.description,
-            "visibility": payload.visibility,
+            "visibility": payload.visibility.value,
             "defaultSort": payload.defaultSort,
             "preview": None,
-            "createdByUserId": current_user["_id"],
+            "newsCount": 0,
+            "createdByUserId": str(current_user["_id"]),
             "createdAt": now,
             "updatedAt": now,
             "type": "custom",
         }
 
-        return self._normalize_list_document(
-            await self.lists_repository.insert_list(document)
-        )
+        return await self.lists_repository.insert_list(document)
 
     async def list_my_and_saved_lists(
         self,
         current_user: dict[str, Any],
     ) -> dict[str, Any]:
+        user_id = str(current_user["_id"])
         own_lists = await self.lists_repository.find_lists_by_owner(
-            current_user["_id"]
+            user_id
         )
         saved_ids = await self.lists_repository.find_saved_list_ids_for_user(
-            current_user["_id"]
+            user_id
         )
         saved_lists = await self.lists_repository.find_public_lists_by_ids(saved_ids)
 
         unique_lists: dict[str, dict[str, Any]] = {}
         for list_document in own_lists + saved_lists:
-            unique_lists[str(list_document["_id"])] = self._normalize_list_document(
-                list_document
-            )
+            unique_lists[list_document["_id"]] = list_document
 
         items = list(unique_lists.values())
 
         return {"items": items, "count": len(items)}
+
+    async def refresh_all_list_previews(self) -> int:
+        """Rebuild preview metadata for every stored list."""
+        refreshed = 0
+        async for list_document in self.lists_repository.iter_all_lists():
+            await self._refresh_list_preview(list_document)
+            refreshed += 1
+        return refreshed
 
     async def save_public_list(
         self,
@@ -85,7 +92,7 @@ class ListService:
     ) -> bool:
         list_document = await self._get_list_or_404(list_id)
 
-        if list_document["createdByUserId"] == current_user["_id"]:
+        if str(list_document["createdByUserId"]) == str(current_user["_id"]):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Cannot save your own list.",
@@ -160,12 +167,13 @@ class ListService:
 
         max_position = await self.lists_repository.find_max_position(list_id)
         position = max_position + 1000.0
-        now = datetime.now(UTC)
 
         list_post_document: dict[str, Any] = {
+            "_id": str(uuid4()),
             "listId": list_id,
             "postId": post_id,
-            "addedAt": now,
+            "addedByUserId": str(current_user["_id"]),
+            "addedAt": datetime.now(UTC).isoformat(),
             "position": position,
         }
 
@@ -289,6 +297,7 @@ class ListService:
         await self.lists_repository.update_list_preview(
             str(list_document["_id"]),
             preview_post,
+            news_count=len(sorted_items),
         )
 
     async def _build_list_post_items(
@@ -322,7 +331,7 @@ class ListService:
             return sorted(
                 items,
                 key=lambda item: (
-                    float(item["listPost"].get("position", 0.0)),
+                    item["listPost"].get("position", 0),
                     str(item["post"].get("_id", "")),
                 ),
             )
@@ -331,7 +340,7 @@ class ListService:
             return sorted(
                 items,
                 key=lambda item: (
-                    item["listPost"].get("addedAt") or datetime.min,
+                    self._timestamp_sort_key(item["listPost"].get("addedAt")),
                 ),
                 reverse=True,
             )
@@ -339,14 +348,16 @@ class ListService:
         if sort_criteria == "addedFirst":
             return sorted(
                 items,
-                key=lambda item: item["listPost"].get("addedAt") or datetime.min,
+                key=lambda item: self._timestamp_sort_key(
+                    item["listPost"].get("addedAt")
+                ),
             )
 
         if sort_criteria == "recent":
             return sorted(
                 items,
                 key=lambda item: (
-                    item["post"].get("publishedAt") or datetime.min,
+                    self._timestamp_sort_key(item["post"].get("publishedAt")),
                 ),
                 reverse=True,
             )
@@ -354,7 +365,10 @@ class ListService:
         if sort_criteria == "oldest":
             return sorted(
                 items,
-                key=lambda item: item["post"].get("publishedAt") or datetime.max,
+                key=lambda item: self._timestamp_sort_key(
+                    item["post"].get("publishedAt"),
+                    missing_last=True,
+                ),
             )
 
         if sort_criteria == "popular":
@@ -362,7 +376,7 @@ class ListService:
                 items,
                 key=lambda item: (
                     self._popularity_score(item["post"]),
-                    item["post"].get("publishedAt") or datetime.min,
+                    self._timestamp_sort_key(item["post"].get("publishedAt")),
                 ),
                 reverse=True,
             )
@@ -370,7 +384,20 @@ class ListService:
         return items
 
     @staticmethod
+    def _timestamp_sort_key(value: Any, *, missing_last: bool = False) -> datetime:
+        if value is None:
+            if missing_last:
+                return datetime.max.replace(tzinfo=UTC)
+            return datetime.min.replace(tzinfo=UTC)
+        if isinstance(value, str):
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
+
+    @staticmethod
     def _popularity_score(post_document: dict[str, Any]) -> int:
+        """Rank posts by the sum of likes, comments, reposts, and views."""
         stats = post_document.get("stats") or {}
         return (
             int(stats.get("likes", 0))
@@ -382,13 +409,11 @@ class ListService:
     @staticmethod
     def _format_list_post_item(item: dict[str, Any]) -> dict[str, Any]:
         list_post = item["listPost"].copy()
-        list_post["_id"] = str(list_post["_id"])
-        list_post["listId"] = str(list_post["listId"])
-        list_post["postId"] = str(list_post["postId"])
-
-        post_payload = dict(item["post"]) if item["post"] is not None else None
-        if isinstance(post_payload, dict) and post_payload.get("_id") is not None:
-            post_payload["_id"] = str(post_payload["_id"])
+        post_payload = (
+            ListService._build_preview_payload(item["post"])
+            if item["post"] is not None
+            else None
+        )
 
         return {
             **list_post,
@@ -397,25 +422,9 @@ class ListService:
 
     @staticmethod
     def _build_preview_payload(post_document: dict[str, Any]) -> dict[str, Any]:
-        preview: dict[str, Any] = {
-            "_id": str(post_document.get("_id")),
-            "publicId": post_document.get("publicId"),
-            "publishedAt": post_document.get("publishedAt"),
-            "entity": post_document.get("entity"),
-            "author": post_document.get("author"),
-            "forum": post_document.get("forum"),
-            "stats": post_document.get("stats"),
-        }
-
-        if "type" in post_document:
-            preview["type"] = post_document["type"]
-
-        if "visibility" in post_document:
-            preview["visibility"] = post_document["visibility"]
-
-        if "container" in post_document:
-            preview["container"] = post_document.get("container")
-
+        preview = dict(post_document)
+        if preview.get("_id") is not None:
+            preview["_id"] = str(preview["_id"])
         return preview
 
     async def _get_list_or_404(self, list_id: str) -> dict[str, Any]:
@@ -426,14 +435,6 @@ class ListService:
                 detail="List not found.",
             )
         return list_document
-
-    @staticmethod
-    def _normalize_list_document(list_document: dict[str, Any]) -> dict[str, Any]:
-        normalized = dict(list_document)
-        normalized["_id"] = str(normalized["_id"])
-        if "createdByUserId" in normalized:
-            normalized["createdByUserId"] = str(normalized["createdByUserId"])
-        return normalized
 
     async def _get_list_post_or_404(self, list_post_id: str) -> dict[str, Any]:
         list_post_document = await self.lists_repository.find_list_post_by_id(
@@ -468,9 +469,9 @@ class ListService:
         list_document: dict[str, Any],
         current_user: dict[str, Any],
     ) -> None:
-        if list_document.get("visibility") == "private" and list_document.get(
-            "createdByUserId"
-        ) != current_user["_id"]:
+        if list_document.get("visibility") == "private" and str(
+            list_document.get("createdByUserId")
+        ) != str(current_user["_id"]):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Private lists may only be read by their creator.",
@@ -481,7 +482,7 @@ class ListService:
         list_document: dict[str, Any],
         current_user: dict[str, Any],
     ) -> None:
-        if list_document.get("createdByUserId") != current_user["_id"]:
+        if str(list_document.get("createdByUserId")) != str(current_user["_id"]):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only the creator can modify the list.",

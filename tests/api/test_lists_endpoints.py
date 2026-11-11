@@ -8,18 +8,19 @@ NOW = "2026-07-11T12:00:00+00:00"
 def list_response(list_id="list-1"):
     return {
         "_id": list_id,
-        "title": "Reading list",
+        "name": "Reading list",
         "description": "Saved stories",
         "visibility": "private",
         "defaultSort": "manual",
         "preview": None,
+        "newsCount": 0,
         "createdByUserId": "user-1",
         "createdAt": NOW,
         "updatedAt": NOW,
     }
 
 
-def list_post_response(position=1000.0):
+def list_post_response(position=1000):
     return {
         "_id": "list-post-1",
         "listId": "list-1",
@@ -73,19 +74,31 @@ def install_list_overrides(client, service=None):
     return service
 
 
-def test_create_list_endpoint_passes_body(client):
+def test_create_list_endpoint_accepts_name_field(client):
     service = install_list_overrides(client)
 
     response = client.post(
         "/api/v1/lists",
-        json={"title": "Reading list", "description": "Saved stories", "visibility": "private"},
+        json={"name": "Reading list", "description": "Saved stories", "visibility": "private"},
     )
 
     assert response.status_code == 201
     assert response.json()["_id"] == "list-1"
     _, kwargs = service.calls[0]
     assert kwargs["current_user"] == CURRENT_USER
-    assert kwargs["payload"].title == "Reading list"
+    assert kwargs["payload"].name == "Reading list"
+
+
+def test_create_list_endpoint_rejects_invalid_visibility(client):
+    service = install_list_overrides(client)
+
+    response = client.post(
+        "/api/v1/lists",
+        json={"name": "Reading list", "description": "", "visibility": "unlisted"},
+    )
+
+    assert response.status_code == 422
+    assert service.calls == []
 
 
 def test_get_my_lists_endpoint_delegates_to_service(client):
@@ -95,6 +108,7 @@ def test_get_my_lists_endpoint_delegates_to_service(client):
 
     assert response.status_code == 200
     assert response.json()["count"] == 1
+    assert response.json()["items"][0]["newsCount"] == 0
     assert service.calls[0] == ("list_my_and_saved_lists", {"current_user": CURRENT_USER})
 
 
@@ -160,14 +174,28 @@ def test_update_list_post_position_endpoint_passes_position_body(client):
 
     response = client.patch(
         "/api/v1/lists/list-1/posts/post-1/position",
+        json={"position": 42},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["position"] == 42
+    _, kwargs = service.calls[0]
+    assert kwargs["list_id"] == "list-1"
+    assert kwargs["post_id"] == "post-1"
+    assert kwargs["payload"].position == 42
+
+
+def test_update_list_post_position_accepts_fractional_position(client):
+    service = install_list_overrides(client)
+
+    response = client.patch(
+        "/api/v1/lists/list-1/posts/post-1/position",
         json={"position": 42.5},
     )
 
     assert response.status_code == 200
     assert response.json()["position"] == 42.5
     _, kwargs = service.calls[0]
-    assert kwargs["list_id"] == "list-1"
-    assert kwargs["post_id"] == "post-1"
     assert kwargs["payload"].position == 42.5
 
 

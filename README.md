@@ -240,6 +240,23 @@ GET  /api/v1/users
 GET  /api/v1/users/{user_id}
 ```
 
+### Lists
+
+List responses include `newsCount` (the number of currently available posts
+attached to the list) and `preview`. `preview` is the same full post document
+shape as `items[].post` from `GET /api/v1/lists/{listId}/posts`; it is `null`
+when the list has no available posts.
+
+The `popular` sort ranks posts by the sum of their `likes`, `comments`,
+`reposts`, and `views` stats, with publication time as a tie-breaker.
+
+After deploying this metadata change, backfill existing MongoDB list documents
+once so their stored `preview` and `newsCount` match the current contents:
+
+```powershell
+python scripts\backfill_list_previews.py
+```
+
 ### Login
 
 The `identifier` can be:

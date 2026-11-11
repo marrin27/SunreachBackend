@@ -7,6 +7,13 @@ class FakeCursor:
     def __init__(self, documents):
         self.documents = documents
 
+    def __aiter__(self):
+        return self._iterate()
+
+    async def _iterate(self):
+        for document in self.documents:
+            yield document
+
     async def to_list(self, length=None):
         return self.documents
 
@@ -17,15 +24,21 @@ class FakeCollection:
         documents=None,
         upserted_id="saved-list-1",
         deleted_count=1,
+        max_position_document=None,
     ):
         self.documents = documents or []
         self.upserted_id = upserted_id
         self.deleted_count = deleted_count
+        self.max_position_document = max_position_document
         self.calls = []
 
     def find(self, query, projection=None):
         self.calls.append(("find", query, projection))
         return FakeCursor(self.documents)
+
+    async def find_one(self, query, sort=None):
+        self.calls.append(("find_one", query, sort))
+        return self.max_position_document
 
     async def update_one(self, query, update, upsert=False):
         self.calls.append(("update_one", query, update, upsert))
@@ -133,11 +146,62 @@ async def test_delete_list_cleans_post_and_saved_links_before_deleting_list():
 
     assert deleted == 1
     assert list_posts_collection.calls == [
-        ("delete_many", {"listId": {"$in": ["public-list"]}})
+        ("delete_many", {"listId": "public-list"})
     ]
     assert saved_lists_collection.calls == [
         ("delete_many", {"listId": "public-list"})
     ]
     assert lists_collection.calls == [
-        ("delete_one", {"_id": {"$in": ["public-list"]}})
+        ("delete_one", {"_id": "public-list"})
     ]
+
+
+async def test_find_max_position_preserves_fractional_positions():
+    list_posts_collection = FakeCollection(
+        max_position_document={"position": 42.5}
+    )
+    repository = ListsRepository(
+        lists_collection=object(),
+        saved_lists_collection=object(),
+        list_posts_collection=list_posts_collection,
+    )
+
+    max_position = await repository.find_max_position("list-1")
+
+    assert max_position == 42.5
+
+
+async def test_list_preview_update_persists_preview_and_news_count_together():
+    lists_collection = FakeCollection()
+    repository = ListsRepository(
+        lists_collection=lists_collection,
+        saved_lists_collection=object(),
+        list_posts_collection=object(),
+    )
+    preview = {"_id": "post-1", "text": "A story"}
+
+    await repository.update_list_preview("list-1", preview, news_count=3)
+
+    assert lists_collection.calls == [
+        (
+            "update_one",
+            {"_id": "list-1"},
+            {"$set": {"preview": preview, "newsCount": 3}},
+            False,
+        )
+    ]
+
+
+async def test_iter_all_lists_yields_stored_documents():
+    documents = [{"_id": "list-1"}, {"_id": "list-2"}]
+    lists_collection = FakeCollection(documents)
+    repository = ListsRepository(
+        lists_collection=lists_collection,
+        saved_lists_collection=object(),
+        list_posts_collection=object(),
+    )
+
+    result = [document async for document in repository.iter_all_lists()]
+
+    assert result == documents
+    assert lists_collection.calls == [("find", {}, None)]

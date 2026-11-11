@@ -229,9 +229,9 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_post_comments_tree_created_id",
     )
 
-    lists_collection = db["lists"]
+    lists_collection = db[settings.mongo_user_lists_collection]
     saved_lists_collection = db[settings.mongo_saved_lists_collection]
-    list_posts_collection = db["list_posts"]
+    list_posts_collection = db[settings.mongo_list_posts_collection]
 
     await lists_collection.create_index(
         [("createdByUserId", ASCENDING)],

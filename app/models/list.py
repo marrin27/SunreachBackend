@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 from datetime import datetime
+from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ListVisibility = Literal["public", "private"]
+
+class ListVisibility(StrEnum):
+    PUBLIC = "public"
+    PRIVATE = "private"
+
+
 ListSortCriteria = Literal[
     "recent",
     "oldest",
@@ -17,9 +23,9 @@ ListSortCriteria = Literal[
 
 
 class ListCreateRequest(BaseModel):
-    title: str
-    description: str | None = None
-    visibility: ListVisibility = "private"
+    name: str
+    description: str = ""
+    visibility: ListVisibility = ListVisibility.PRIVATE
     defaultSort: ListSortCriteria = "manual"
 
 
@@ -27,11 +33,18 @@ class ListResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: str = Field(alias="_id")
-    title: str
-    description: str | None = None
+    name: str
+    description: str
     visibility: ListVisibility
     defaultSort: ListSortCriteria
-    preview: dict[str, Any] | None = None
+    preview: dict[str, Any] | None = Field(
+        default=None,
+        description="The same post payload returned as items[].post by the list posts endpoint.",
+    )
+    newsCount: int = Field(
+        default=0,
+        description="Number of currently available posts attached to this list.",
+    )
     createdByUserId: str
     createdAt: datetime
     updatedAt: datetime | None = None

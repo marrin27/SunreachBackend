@@ -44,7 +44,7 @@ async def get_posts_collection(
 async def get_lists_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
-    return db["lists"]
+    return db[settings.mongo_user_lists_collection]
 
 
 async def get_saved_lists_collection(
@@ -56,7 +56,7 @@ async def get_saved_lists_collection(
 async def get_list_posts_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
-    return db["list_posts"]
+    return db[settings.mongo_list_posts_collection]
 
 
 async def get_follows_collection(
