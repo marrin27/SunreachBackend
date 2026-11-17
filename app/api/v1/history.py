@@ -65,7 +65,7 @@ async def delete_history_entry(
     postId: str,
     current_user: dict = Depends(get_current_user_document),
     history_service: HistoryService = Depends(get_history_service),
-) -> None:
+):
     """Delete one history entry (idempotent)."""
     await history_service.delete_entry(current_user=current_user, post_id=postId)
 
@@ -74,6 +74,6 @@ async def delete_history_entry(
 async def clear_history(
     current_user: dict = Depends(get_current_user_document),
     history_service: HistoryService = Depends(get_history_service),
-) -> None:
+):
     """Delete the whole history of the authenticated user."""
     await history_service.delete_all(current_user=current_user)
