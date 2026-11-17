@@ -150,20 +150,20 @@ async def create_mongodb_indexes(db: Any) -> None:
 
     await follows_collection.create_index(
         [
-            ("follower", 1),
-            ("status", 1),
-            ("following", 1),
+            ("followerId", 1),
+            ("followedId", 1),
         ],
-        name="idx_follows_follower_status_following",
+        unique=True,
+        name="uniq_follows_follower_followed",
     )
 
     await forum_memberships_collection.create_index(
         [
-            ("profile", 1),
+            ("userId", 1),
             ("status", 1),
-            ("forum", 1),
+            ("forumId", 1),
         ],
-        name="idx_forum_memberships_profile_status_forum",
+        name="idx_forum_memberships_user_status_forum",
     )
 
     await forums_collection.create_index(
@@ -268,4 +268,36 @@ async def create_mongodb_indexes(db: Any) -> None:
             "listId": {"$type": "string"},
             "postId": {"$type": "string"},
         },
+    )
+
+    notifications_collection = db[settings.mongo_notifications_collection]
+    trends_collection = db[settings.mongo_trends_collection]
+    history_collection = db[settings.mongo_history_collection]
+
+    await notifications_collection.create_index(
+        [
+            ("recipientId", ASCENDING),
+            ("occurredAt", DESCENDING),
+            ("_id", DESCENDING),
+        ],
+        name="idx_notifications_recipient_occurred",
+    )
+
+    await trends_collection.create_index(
+        [("tabId", ASCENDING), ("order", ASCENDING)],
+        name="idx_trends_tab_order",
+    )
+
+    await history_collection.create_index(
+        [("userId", ASCENDING), ("postId", ASCENDING)],
+        unique=True,
+        name="uniq_history_user_post",
+    )
+    await history_collection.create_index(
+        [
+            ("userId", ASCENDING),
+            ("viewedAt", DESCENDING),
+            ("_id", DESCENDING),
+        ],
+        name="idx_history_user_viewed",
     )

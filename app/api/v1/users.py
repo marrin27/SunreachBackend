@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query, status
 from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
 from app.dependencies.services import get_post_service, get_user_service
 from app.models.post import PostEntityType, PostResponse
-from app.models.user import UserDetailResponse, UserListResponse
+from app.models.user import FeaturedSourcePage, UserDetailResponse, UserListResponse
 from app.services.post_service import PostService
 from app.services.user_service import UserService
 
@@ -27,6 +27,32 @@ async def list_users(
 ) -> UserListResponse:
     """Return users followed by the authenticated user."""
     return await user_service.list_followed_users(current_user=current_user)
+
+
+@router.get(
+    "/discover",
+    response_model=FeaturedSourcePage,
+    status_code=status.HTTP_200_OK,
+)
+async def discover_users(
+    limit: Annotated[
+        int,
+        Query(ge=1, le=50, description="Maximum number of elements."),
+    ] = 20,
+    cursor: Annotated[
+        str | None,
+        Query(description="Pagination cursor returned by the previous response."),
+    ] = None,
+    current_user: dict = Depends(get_current_user_document),
+    user_service: UserService = Depends(get_user_service),
+) -> FeaturedSourcePage:
+    """Return active users the authenticated user does not follow yet."""
+    return await user_service.discover_users(
+        current_user=current_user,
+        limit=limit,
+        cursor=cursor,
+    )
+
 
 @router.get(
     "/{userId}/posts",

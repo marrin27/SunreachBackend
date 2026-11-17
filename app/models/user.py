@@ -15,6 +15,13 @@ class ProfileStats(BaseModel):
     highlights: int = Field(default=0, ge=0)
 
 
+class JoinedDate(BaseModel):
+    """Month (English name) and year in which a user joined."""
+
+    month: str
+    year: int
+
+
 class PublicUserProfile(BaseModel):
     """Schema for the public user profile returned by the API."""
 
@@ -32,7 +39,7 @@ class PublicUserProfile(BaseModel):
     bio: str | None = None
     location: str | None = None
     website: str | None = None
-    joined: str | None = None
+    joined: JoinedDate | None = None
     stats: ProfileStats = Field(default_factory=ProfileStats)
     reputation: int = 0
     highlights: list[str] = Field(default_factory=list)
@@ -48,6 +55,15 @@ class FeaturedSource(BaseModel):
     initials: str
     avatarUrl: str | None = None
     bio: str = ""
+
+
+class FeaturedSourcePage(BaseModel):
+    """Cursor-paginated compact profiles (discovery and people search)."""
+
+    items: list[FeaturedSource]
+    nextCursor: str | None = None
+    hasMore: bool = False
+    limit: int
 
 
 class UserDetailResponse(BaseModel):

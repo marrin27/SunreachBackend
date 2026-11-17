@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import secrets
 import string
 from datetime import UTC, date, datetime
@@ -11,7 +12,7 @@ from bson import ObjectId
 from fastapi import HTTPException, status
 from pymongo.errors import DuplicateKeyError
 
-from app.mappers.post_mapper import build_post_item
+from app.mappers.post_mapper import _build_author_summary, build_post_item
 from app.models.post import (
     PostComment,
     PostCommentsPageResponse,
@@ -224,7 +225,7 @@ class PostService:
             cursor_payload=cursor_payload,
         )
 
-        return self._build_comments_page_response(
+        return await self._build_comments_page_response(
             comments=comments,
             limit=limit,
             parent_comment=None,
@@ -269,7 +270,7 @@ class PostService:
             cursor_payload=cursor_payload,
         )
 
-        return self._build_comments_page_response(
+        return await self._build_comments_page_response(
             comments=replies,
             limit=limit,
             parent_comment=comment_id,
@@ -330,6 +331,93 @@ class PostService:
             cursor=cursor,
             source="forums",
         )
+
+    async def search_news(
+        self,
+        *,
+        query: str,
+        current_user: dict[str, Any],
+        limit: int,
+        cursor: str | None,
+    ) -> PostResponse:
+        """Search published global news by text, newest first.
+
+        Only news with global visibility whose owner is active are returned,
+        the same rules as the global feed plus the active-owner check.
+        """
+        needle = query.strip()
+        cursor_payload = self._decode_cursor(cursor)
+
+        if not needle:
+            return await self._build_post_response(
+                documents=[],
+                has_more=False,
+                limit=limit,
+                source="global",
+                selected_types=["news"],
+            )
+
+        search_query: dict[str, Any] = {
+            "type": "news",
+            "status": "published",
+            "visibility.scope": "global",
+            "text": {"$regex": re.escape(needle), "$options": "i"},
+        }
+        self._apply_cursor_filter(query=search_query, cursor_payload=cursor_payload)
+        documents = await self.post_repository.find_posts(
+            query=search_query,
+            limit=limit + 1,
+        )
+        active_author_ids = await self.post_repository.find_active_user_ids(
+            {str(document.get("authorId")) for document in documents}
+        )
+        visible_documents = []
+
+        for document in documents:
+            if str(document.get("authorId")) not in active_author_ids:
+                continue
+
+            if await self._can_view_post(document, current_user):
+                visible_documents.append(document)
+
+        return await self._build_post_response(
+            documents=visible_documents[:limit],
+            has_more=len(visible_documents) > limit,
+            limit=limit,
+            source="global",
+            selected_types=["news"],
+        )
+
+    async def get_visible_post_items(
+        self,
+        *,
+        post_ids: list[str],
+        current_user: dict[str, Any],
+    ) -> dict[str, PostItem]:
+        """Return published post items the user may see, keyed by post id.
+
+        Posts that do not exist, are not published, belong to an inactive
+        owner or are not visible to the user are left out of the result.
+        """
+        documents_by_id = await self.post_repository.find_posts_by_ids(post_ids)
+        active_author_ids = await self.post_repository.find_active_user_ids(
+            {str(document.get("authorId")) for document in documents_by_id.values()}
+        )
+        items: dict[str, PostItem] = {}
+
+        for post_id, document in documents_by_id.items():
+            if str(document.get("authorId")) not in active_author_ids:
+                continue
+
+            if not await self._can_view_post(document, current_user):
+                continue
+
+            items[post_id] = await self._build_post_item(
+                document,
+                include_all_pages=False,
+            )
+
+        return items
 
     async def _list_container_posts(
         self,
@@ -735,11 +823,15 @@ class PostService:
             limit=PARENT_COMMENTS_PREVIEW_LIMIT + 1,
         )
         page_comments = parent_comments[:PARENT_COMMENTS_PREVIEW_LIMIT]
+        authors_by_id = await self._hydrate_comment_authors(self.post_repository, page_comments)
 
         return PostDetailResponse(
             item=await self._build_post_item(document, include_all_pages=True),
             parentComments=[
-                self._build_comment_response(comment)
+                self._build_comment_response(
+                    comment,
+                    author_doc=authors_by_id.get(str(comment.get("authorId"))),
+                )
                 for comment in page_comments
             ],
             parentCommentsLimit=PARENT_COMMENTS_PREVIEW_LIMIT,
@@ -751,7 +843,7 @@ class PostService:
             hasMoreParentComments=len(parent_comments) > PARENT_COMMENTS_PREVIEW_LIMIT,
         )
 
-    def _build_comments_page_response(
+    async def _build_comments_page_response(
         self,
         *,
         comments: list[dict[str, Any]],
@@ -760,9 +852,16 @@ class PostService:
     ) -> PostCommentsPageResponse:
         page_comments = comments[:limit]
         has_more = len(comments) > limit
+        authors_by_id = await self._hydrate_comment_authors(self.post_repository, page_comments)
 
         return PostCommentsPageResponse(
-            items=[self._build_comment_response(comment) for comment in page_comments],
+            items=[
+                self._build_comment_response(
+                    comment,
+                    author_doc=authors_by_id.get(str(comment.get("authorId"))),
+                )
+                for comment in page_comments
+            ],
             nextCursor=self._build_comment_next_cursor(page_comments)
             if has_more
             else None,
@@ -810,7 +909,24 @@ class PostService:
         )
 
     @classmethod
-    def _build_comment_response(cls, document: dict[str, Any]) -> PostComment:
+    async def _hydrate_comment_authors(
+        cls,
+        post_repository: PostRepository,
+        comments: list[dict[str, Any]],
+    ) -> dict[str, dict[str, Any]]:
+        """Batch-load author documents for a page of comments (avoids N+1)."""
+        author_ids = {str(comment.get("authorId")) for comment in comments if comment.get("authorId")}
+        if not author_ids:
+            return {}
+
+        return await post_repository.find_users_by_ids(author_ids)
+
+    @classmethod
+    def _build_comment_response(
+        cls,
+        document: dict[str, Any],
+        author_doc: dict[str, Any] | None = None,
+    ) -> PostComment:
         jsonable_document = cls._to_jsonable(document)
 
         return PostComment.model_validate(
@@ -818,6 +934,7 @@ class PostService:
                 "_id": str(jsonable_document["_id"]),
                 "postId": str(jsonable_document["postId"]),
                 "authorId": str(jsonable_document["authorId"]),
+                "author": _build_author_summary(author_doc) if author_doc else None,
                 "parentComment": (
                     str(jsonable_document["parentComment"])
                     if jsonable_document.get("parentComment") is not None

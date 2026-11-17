@@ -172,6 +172,26 @@ class PostRepository:
 
         return users_by_id
 
+    async def find_active_user_ids(self, user_ids: set[str]) -> set[str]:
+        """Return the ids, as strings, of the given users that are active."""
+        if not user_ids:
+            return set()
+
+        filters: list[Any] = []
+
+        for user_id in user_ids:
+            filters.extend(self._id_variants(user_id))
+
+        cursor = self.users_collection.find(
+            {
+                "_id": {"$in": filters},
+                "isActive": {"$ne": False},
+            },
+            {"_id": 1},
+        )
+
+        return {str(document["_id"]) async for document in cursor}
+
     async def find_forums_by_ids(
         self,
         forum_ids: set[str],

@@ -35,7 +35,6 @@ def _to_jsonable(value: Any) -> Any:
 
     return value
 
-
 def _build_author_summary(
     author_doc: dict[str, Any] | None,
 ) -> PostAuthorSummary | None:

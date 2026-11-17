@@ -112,6 +112,7 @@ class PostComment(BaseModel):
     id: str = Field(alias="_id")
     postId: str
     authorId: str
+    author: PostAuthorSummary | None = None
     parentComment: str | None = None
     text: str
     attachments: dict[str, Any] = Field(default_factory=lambda: {"links": [], "media": []})

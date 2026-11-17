@@ -5,11 +5,24 @@ from typing import Any
 from fastapi import HTTPException, status
 
 from app.mappers.post_mapper import build_post_item
-from app.mappers.user_mapper import build_public_user_profile
-from app.models.user import FeaturedSource, UserDetailResponse, UserListResponse
+from app.mappers.user_mapper import (
+    build_listed_featured_source,
+    build_public_user_profile,
+)
+from app.models.user import (
+    FeaturedSource,
+    FeaturedSourcePage,
+    UserDetailResponse,
+    UserListResponse,
+)
 from app.repositories.post_repository import PostRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.repositories.users_repository import UsersRepository
+from app.utils.user_cursor import (
+    InvalidUserCursorError,
+    decode_user_cursor,
+    encode_user_cursor,
+)
 
 RECENT_NEWS_LIMIT = 10
 
@@ -72,6 +85,93 @@ class UserService:
             )
 
         return featured_sources
+
+    async def discover_users(
+        self,
+        *,
+        current_user: dict[str, Any],
+        limit: int,
+        cursor: str | None,
+    ) -> FeaturedSourcePage:
+        """Return active users the requester neither is nor already follows."""
+        cursor_after = self._decode_user_cursor(cursor)
+        current_user_id = str(current_user["_id"])
+        followed_user_ids = await self.subscriptions_repository.find_followed_user_ids(
+            current_user_id
+        )
+        user_docs = await self.users_repository.find_discover_users(
+            exclude_user_ids=[current_user_id, *followed_user_ids],
+            cursor_after=cursor_after,
+            limit=limit + 1,
+        )
+
+        return self._build_featured_source_page(user_docs, limit=limit)
+
+    async def search_people(
+        self,
+        *,
+        query: str,
+        limit: int,
+        cursor: str | None,
+    ) -> FeaturedSourcePage:
+        """Search active users by handle or display name."""
+        cursor_after = self._decode_user_cursor(cursor)
+        user_docs = await self.users_repository.search_users(
+            query=query,
+            cursor_after=cursor_after,
+            limit=limit + 1,
+        )
+
+        return self._build_featured_source_page(user_docs, limit=limit)
+
+    @staticmethod
+    def _decode_user_cursor(cursor: str | None) -> tuple[int | float, str] | None:
+        if cursor is None:
+            return None
+
+        try:
+            return decode_user_cursor(cursor)
+        except InvalidUserCursorError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid cursor.",
+            ) from exc
+
+    @staticmethod
+    def _build_featured_source_page(
+        user_docs: list[dict[str, Any]],
+        *,
+        limit: int,
+    ) -> FeaturedSourcePage:
+        """Build a page of compact profiles from `limit + 1` fetched documents.
+
+        The handle is returned as stored (no leading `@`, original casing).
+        """
+        has_more = len(user_docs) > limit
+        page_docs = user_docs[:limit]
+        items: list[FeaturedSource] = []
+
+        for user_doc in page_docs:
+            featured_source = build_listed_featured_source(user_doc)
+
+            if featured_source is not None:
+                items.append(featured_source)
+
+        next_cursor = None
+
+        if has_more and page_docs:
+            last_doc = page_docs[-1]
+            next_cursor = encode_user_cursor(
+                reputation=last_doc.get("reputationSort", 0),
+                handle_normalized=str(last_doc.get("handleNormalized") or ""),
+            )
+
+        return FeaturedSourcePage(
+            items=items,
+            nextCursor=next_cursor,
+            hasMore=has_more,
+            limit=limit,
+        )
 
     async def get_user(self, *, identifier: str) -> UserDetailResponse:
         user_doc = await self.users_repository.find_by_id_or_handle(identifier.strip())

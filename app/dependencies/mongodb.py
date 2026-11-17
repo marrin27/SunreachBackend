@@ -93,3 +93,21 @@ async def get_post_comments_collection(
     db: Any = Depends(get_mongo_database),
 ) -> Any:
     return db[settings.mongo_post_comments_collection]
+
+
+async def get_notifications_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_notifications_collection]
+
+
+async def get_trends_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_trends_collection]
+
+
+async def get_history_collection(
+    db: Any = Depends(get_mongo_database),
+) -> Any:
+    return db[settings.mongo_history_collection]

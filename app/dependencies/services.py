@@ -10,28 +10,37 @@ from app.dependencies.mongodb import (
     get_follows_collection,
     get_forum_memberships_collection,
     get_forums_collection,
+    get_history_collection,
     get_list_posts_collection,
     get_lists_collection,
     get_media_collection,
+    get_notifications_collection,
     get_post_comments_collection,
     get_post_interactions_collection,
     get_posts_collection,
     get_refresh_tokens_collection,
     get_saved_lists_collection,
+    get_trends_collection,
     get_users_collection,
 )
+from app.repositories.history_repository import HistoryRepository
 from app.repositories.lists_repository import ListsRepository
 from app.repositories.media_repository import MediaRepository
+from app.repositories.notifications_repository import NotificationsRepository
 from app.repositories.post_comments_repository import PostCommentsRepository
 from app.repositories.post_interactions_repository import PostInteractionsRepository
 from app.repositories.post_repository import PostRepository
 from app.repositories.refresh_tokens_repository import RefreshTokensRepository
 from app.repositories.subscriptions_repository import SubscriptionsRepository
+from app.repositories.trends_repository import TrendsRepository
 from app.repositories.users_repository import UsersRepository
 from app.services.auth_service import AuthService
+from app.services.explore_service import ExploreService
+from app.services.history_service import HistoryService
 from app.services.list_service import ListService
 from app.services.media_service import MediaService
 from app.services.media_storage import MediaStorage, build_media_storage
+from app.services.notification_service import NotificationService
 from app.services.post_interaction_service import PostInteractionService
 from app.services.post_service import PostService
 from app.services.user_service import UserService
@@ -199,4 +208,62 @@ def get_user_service(
         users_repository=users_repository,
         post_repository=post_repository,
         subscriptions_repository=subscriptions_repository,
+    )
+
+
+def get_trends_repository(
+    trends_collection: Any = Depends(get_trends_collection),
+) -> TrendsRepository:
+    """Build the trends repository."""
+    return TrendsRepository(trends_collection)
+
+
+def get_notifications_repository(
+    notifications_collection: Any = Depends(get_notifications_collection),
+) -> NotificationsRepository:
+    """Build the notifications repository."""
+    return NotificationsRepository(notifications_collection)
+
+
+def get_history_repository(
+    history_collection: Any = Depends(get_history_collection),
+) -> HistoryRepository:
+    """Build the view-history repository."""
+    return HistoryRepository(history_collection)
+
+
+def get_explore_service(
+    trends_repository: TrendsRepository = Depends(get_trends_repository),
+    users_repository: UsersRepository = Depends(get_users_repository),
+) -> ExploreService:
+    """Build the explore (trends) service."""
+    return ExploreService(
+        trends_repository=trends_repository,
+        users_repository=users_repository,
+    )
+
+
+def get_notification_service(
+    notifications_repository: NotificationsRepository = Depends(
+        get_notifications_repository
+    ),
+    users_repository: UsersRepository = Depends(get_users_repository),
+    post_service: PostService = Depends(get_post_service),
+) -> NotificationService:
+    """Build the notification service."""
+    return NotificationService(
+        notifications_repository=notifications_repository,
+        users_repository=users_repository,
+        post_service=post_service,
+    )
+
+
+def get_history_service(
+    history_repository: HistoryRepository = Depends(get_history_repository),
+    post_service: PostService = Depends(get_post_service),
+) -> HistoryService:
+    """Build the view-history service."""
+    return HistoryService(
+        history_repository=history_repository,
+        post_service=post_service,
     )

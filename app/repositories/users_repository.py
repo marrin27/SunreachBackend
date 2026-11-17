@@ -75,6 +75,133 @@ class UsersRepository:
         ).sort([("reputation", -1), ("_id", 1)]).limit(limit)
         return [document async for document in cursor]
 
+    async def find_discover_users(
+        self,
+        *,
+        exclude_user_ids: list[str],
+        cursor_after: tuple[int | float, str] | None,
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        """Return active users ordered by reputation (desc) then handle (asc)."""
+        exclude_ids: list[Any] = []
+
+        for user_id in exclude_user_ids:
+            exclude_ids.extend(self._id_variants(user_id))
+
+        match: dict[str, Any] = {
+            "isActive": {"$ne": False},
+            "handleNormalized": {"$type": "string", "$ne": ""},
+        }
+
+        if exclude_ids:
+            match["_id"] = {"$nin": exclude_ids}
+
+        return await self._find_user_page(
+            match=match,
+            cursor_after=cursor_after,
+            limit=limit,
+        )
+
+    async def search_users(
+        self,
+        *,
+        query: str,
+        cursor_after: tuple[int | float, str] | None,
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        """Search active users by handle or display name (substring, case-insensitive)."""
+        display_needle = query.strip()
+        handle_needle = display_needle.lstrip("@").lower()
+
+        if not handle_needle:
+            return []
+
+        match: dict[str, Any] = {
+            "isActive": {"$ne": False},
+            "handleNormalized": {"$type": "string", "$ne": ""},
+            "$or": [
+                {"handleNormalized": {"$regex": re.escape(handle_needle)}},
+                {
+                    "displayName": {
+                        "$regex": re.escape(display_needle),
+                        "$options": "i",
+                    }
+                },
+            ],
+        }
+
+        return await self._find_user_page(
+            match=match,
+            cursor_after=cursor_after,
+            limit=limit,
+        )
+
+    async def _find_user_page(
+        self,
+        *,
+        match: dict[str, Any],
+        cursor_after: tuple[int | float, str] | None,
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        """Run a keyset-paginated user query ordered by reputation then handle.
+
+        Users without a `reputation` field are treated as reputation 0 so the
+        order stays total and the cursor stays consistent.
+        """
+        pipeline: list[dict[str, Any]] = [
+            {"$match": match},
+            {"$addFields": {"reputationSort": {"$ifNull": ["$reputation", 0]}}},
+        ]
+
+        if cursor_after is not None:
+            reputation, handle_normalized = cursor_after
+            pipeline.append(
+                {
+                    "$match": {
+                        "$or": [
+                            {"reputationSort": {"$lt": reputation}},
+                            {
+                                "reputationSort": reputation,
+                                "handleNormalized": {"$gt": handle_normalized},
+                            },
+                        ]
+                    }
+                }
+            )
+
+        pipeline.extend(
+            [
+                {"$sort": {"reputationSort": -1, "handleNormalized": 1}},
+                {"$limit": limit},
+                {"$project": {"passwordHash": 0, "email": 0, "emailNormalized": 0}},
+            ]
+        )
+
+        cursor = await self.users_collection.aggregate(pipeline)
+
+        return [document async for document in cursor]
+
+    async def find_active_by_handles(
+        self,
+        handles: list[str],
+    ) -> dict[str, dict[str, Any]]:
+        """Return active users keyed by `handleNormalized` for the given handles."""
+        if not handles:
+            return {}
+
+        cursor = self.users_collection.find(
+            {
+                "handleNormalized": {"$in": handles},
+                "isActive": {"$ne": False},
+            },
+            {"passwordHash": 0, "email": 0, "emailNormalized": 0},
+        )
+
+        return {
+            str(document.get("handleNormalized")): document
+            async for document in cursor
+        }
+
     async def find_by_ids(self, user_ids: list[str]) -> list[dict[str, Any]]:
         """Find active users while preserving the requested identifier order."""
         if not user_ids:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.models.user import PublicUserProfile
+from app.models.user import FeaturedSource, PublicUserProfile
 
 """Utilities for converting raw user documents into public API profiles."""
 
@@ -28,6 +28,28 @@ def _safe_str_or_none(value: Any) -> str | None:
         return None
 
     return parsed_value
+
+
+def _build_joined(value: Any) -> dict[str, Any] | None:
+    """Return `{"month": "June", "year": 2017}` or None.
+
+    The profile UI formats the join date from a month (English name) and a
+    year, so the stored structure is passed through instead of being
+    flattened into a string. Incomplete or malformed values become None.
+    """
+    if not isinstance(value, dict):
+        return None
+
+    month = _safe_str_or_none(value.get("month"))
+    year = value.get("year")
+
+    if month is None or isinstance(year, bool):
+        return None
+
+    try:
+        return {"month": month, "year": int(year)}
+    except (TypeError, ValueError):
+        return None
 
 
 def _safe_list_of_strings(value: Any) -> list[str]:
@@ -102,7 +124,7 @@ def build_public_user_profile(user_doc: dict[str, Any]) -> PublicUserProfile:
         "bio": _safe_str_or_none(user_doc.get("bio")),
         "location": _safe_str_or_none(user_doc.get("location")),
         "website": _safe_str_or_none(user_doc.get("website")),
-        "joined": _safe_str_or_none(user_doc.get("joined")),
+        "joined": _build_joined(user_doc.get("joined")),
         "stats": {
             "following": _safe_int(stats.get("following")),
             "followers": _safe_int(stats.get("followers")),
@@ -115,3 +137,29 @@ def build_public_user_profile(user_doc: dict[str, Any]) -> PublicUserProfile:
     }
 
     return PublicUserProfile.model_validate(public_user)
+
+
+def build_listed_featured_source(user_doc: dict[str, Any]) -> FeaturedSource | None:
+    """Build the compact profile used by discovery, search and explore.
+
+    The handle is returned as stored (no leading `@`, original casing).
+    Returns None when the document has no id or handle.
+    """
+    handle = str(
+        user_doc.get("handle") or user_doc.get("handleNormalized") or ""
+    ).strip().lstrip("@")
+    user_id = user_doc.get("_id")
+
+    if not handle or user_id is None:
+        return None
+
+    profile = build_public_user_profile(user_doc)
+
+    return FeaturedSource(
+        id=str(user_id),
+        handle=handle,
+        displayName=profile.displayName,
+        initials=profile.initials,
+        avatarUrl=profile.avatarUrl,
+        bio=profile.bio or "",
+    )

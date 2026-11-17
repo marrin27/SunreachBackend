@@ -76,7 +76,13 @@ class Settings(BaseSettings):
         default="post_comments",
         alias="MONGO_POST_COMMENTS_COLLECTION",
     )
-        
+    mongo_notifications_collection: str = Field(
+        default="notifications",
+        alias="MONGO_NOTIFICATIONS_COLLECTION",
+    )
+    mongo_trends_collection: str = Field(default="trends", alias="MONGO_TRENDS_COLLECTION")
+    mongo_history_collection: str = Field(default="history", alias="MONGO_HISTORY_COLLECTION")
+    
     # JWT
     jwt_secret_key: SecretStr = Field(..., alias="JWT_SECRET_KEY")
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")

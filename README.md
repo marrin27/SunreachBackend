@@ -8,14 +8,12 @@
 
 Built with **FastAPI**, **MongoDB**, and modern Python technologies, it provides authentication, business logic, media management, persistence, and the REST API consumed by the frontend application.
 
-The current implemented surface is authentication and session management:
+The implemented surface covers:
 
-- Login with email, handle with `@`, or handle without `@`.
-- Argon2 password verification.
-- JWT access tokens.
-- Rotating refresh tokens stored in MongoDB.
-- Logout by refresh-token revocation.
-- Current-user profile lookup with Bearer authentication.
+- **Authentication and sessions:** login with email, handle with `@`, or handle without `@`; Argon2 password verification; JWT access tokens; rotating refresh tokens stored in MongoDB; logout by refresh-token revocation; current-user lookup with Bearer authentication.
+- **Users and posts:** public profiles, followed users, public post detail, and post interactions (votes and reposts).
+- **Media:** upload, metadata and deletion through a storage abstraction.
+- **Lists:** user lists, saved public lists, and sorted, paginated list posts with a stored preview and post count.
 
 > ⚠️ **Important Notice for Contributors**
 > This project is currently in an **early, incomplete, and highly active development phase (Early Alpha)**. Breaking changes may occur while the architecture evolves.
@@ -27,6 +25,7 @@ The current implemented surface is authentication and session management:
 - MongoDB persistence
 - Media management
 - Post interactions
+- User lists (own and saved) with sorted, paginated posts
 - OpenAPI documentation
 - Modular architecture
 
@@ -41,6 +40,7 @@ The current implemented surface is authentication and session management:
 - PyJWT
 - Argon2 password hashing through `pwdlib[argon2]`
 - SlowAPI rate limiting
+- Cursor-based pagination for posts, forums, and user posts
 
 ---
 
@@ -59,7 +59,7 @@ Community contributions are welcome, although some discussions may take place be
 To accelerate development and separate concerns cleanly, the ecosystem is decoupled into two dedicated repositories:
 
 1. **Backend (This Repo):** Manages database orchestration, persistent authentication, media handling, and core business logic.
-2. **Frontend (Sister Repo):** [Sunreach](https://github.com/marrin27/Sunreach) User interface layers, routing mechanics, view styling, and local feature simulation.
+2. **Frontend (Sister Repo):** [Sunreach](https://github.com/marrin27/Sunreach) User interface layers, routing mechanics, view styling, and local simulation for domains whose endpoints are not available yet.
 
 Below is a directory-focused architecture overview showing how parts of the backend interact at runtime.
 
@@ -107,8 +107,14 @@ app/
 |-- api/
 |   `-- v1/
 |       |-- auth.py
+|       |-- featured_sources.py
+|       |-- forums.py
 |       |-- health.py
-|       `-- router.py
+|       |-- lists.py
+|       |-- media.py
+|       |-- post.py
+|       |-- router.py
+|       `-- users.py
 |-- core/
 |   |-- config.py
 |   `-- security.py
@@ -118,23 +124,56 @@ app/
 |   |-- auth.py
 |   |-- mongodb.py
 |   `-- services.py
-|-- mappers/
-|   `-- user_mapper.py
 |-- middlewares/
+|   |-- IPBlocking/
+|   |   `-- anti_abuse.py
+|   |-- logs/
+|   |   |-- errors.py
+|   |   `-- logging.py
+|   `-- __init__.py
+|-- mappers/
+|   |-- post_mapper.py
+|   `-- user_mapper.py
 |-- models/
 |   |-- auth.py
+|   |-- list.py
+|   |-- media.py
+|   |-- post.py
+|   |-- post_interaction.py
 |   `-- user.py
 |-- repositories/
+|   |-- lists_repository.py
+|   |-- media_repository.py
+|   |-- post_comments_repository.py
+|   |-- post_interactions_repository.py
+|   |-- post_repository.py
 |   |-- refresh_tokens_repository.py
+|   |-- subscriptions_repository.py
 |   `-- users_repository.py
 |-- services/
 |   |-- auth_service.py
 |   |-- firebase.py
-|   `-- rate_limit.py
+|   |-- list_service.py
+|   |-- media_service.py
+|   |-- media_storage.py
+|   |-- news_reputation.py
+|   |-- post_interaction_service.py
+|   |-- post_service.py
+|   |-- rate_limit.py
+|   `-- user_service.py
 `-- utils/
-    |-- generate_password_hash.py
-    `-- normalization.py
+    |-- normalization.py
+    |-- post_cursor.py
+    `-- temporal/
+        `-- generate_password_hash.py
+scripts/
+|-- backfill_list_previews.py
+|-- backfill_news_reputation_scores.py
+`-- seed_database.py
+tests/
 ```
+
+The tree lists the main modules and is not exhaustive: additional modules follow the same layout.
 
 ## ⚙️ Development Setup
 
@@ -167,30 +206,73 @@ pip install -r requirements.txt
 Create a `.env` file in the backend root. Example:
 
 ```env
+# Application
 APP_NAME=Sunreach
 APP_VERSION=0.1.0
-APP_HOST=ip_host
-APP_PORT=port_host
-APP_RELOAD=Boolean
+APP_HOST=0.0.0.0
+APP_PORT=8000
+APP_RELOAD=true
 
+ENVIRONMENT=development
+DEBUG=true
+
+API_V1_PREFIX=/api/v1
+
+# MongoDB
 MONGO_URI=Uri_mongoDB
-MONGO_DB_NAME=mongoDB_database_name
+MONGO_DB_NAME=news_social_app
 
-MONGO_USERS_COLLECTION=MongoDB_users_collection
-MONGO_REFRESH_TOKENS_COLLECTION=MongoDB_refresh_tokens_collection
+MONGO_USERS_COLLECTION=users
+MONGO_REFRESH_TOKENS_COLLECTION=refresh_tokens
+MONGO_POSTS_COLLECTION=posts
+MONGO_FOLLOWS_COLLECTION=follows
+MONGO_FORUM_MEMBERSHIPS_COLLECTION=forum_memberships
+MONGO_FORUMS_COLLECTION=forums
+MONGO_MEDIA_COLLECTION=media
+MONGO_POST_INTERACTIONS_COLLECTION=post_interactions
+MONGO_POST_COMMENTS_COLLECTION=post_comments
+MONGO_SAVED_LISTS_COLLECTION=saved_lists
+MONGO_LIST_POSTS_COLLECTION=list_posts
+MONGO_USER_LISTS_COLLECTION=lists
 
+# JWT
 JWT_SECRET_KEY=JWT_secret_key
-JWT_ALGORITHM=JWT_algorithm
-ACCESS_TOKEN_EXPIRE_MINUTES=Access_token_expiration_time_in_minutes
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=15
+REFRESH_TOKEN_EXPIRE_DAYS=30
 
-CORS_ALLOWED_ORIGINS=CORS_allowed_origins
+# CORS
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000
 
-ABUSE_WINDOW=ABUSE_window
-ABUSE_THRESHOLD=ABUSE_threshold
-ABUSE_BASE_BAN=ABUSE_base_ban
-ABUSE_BAN_FACTOR=ABUSE_ban_factor
+# Anti-abuse / rate limiting
+ABUSE_WINDOW=60
+ABUSE_THRESHOLD=100
+ABUSE_BASE_BAN=300
+ABUSE_BAN_FACTOR=2
+RATE_LIMIT=100/minute
 
+# External services
+FIREBASE_ENABLED=false
+GOOGLE_APPLICATION_CREDENTIALS=
+
+# Media storage
+STORAGE_DRIVER=local
+# ⚠️ Must match the frontend's VITE_MEDIA_ORIGIN exactly (see frontend .env.example).
+PUBLIC_BASE_URL=http://localhost:8000
+LOCAL_MEDIA_DIR=.dev-media
+LOCAL_MEDIA_ROUTE=/simulated-media
+MAX_MEDIA_SIZE_BYTES=209715200
+
+# MinIO / S3-compatible (prepared for later)
+MINIO_ENDPOINT=localhost:9000
+MINIO_ACCESS_KEY=devuser
+MINIO_SECRET_KEY=devpassword
+MINIO_BUCKET=media
+MINIO_SECURE=false
+MEDIA_URL_TTL_MINUTES=30
 ```
+
+The full set of variables with defaults is also available in `.env.example`. Copy it to `.env` and adjust the values to match your local setup. Never commit real credentials.
 
 Generate a local JWT secret:
 
@@ -227,20 +309,47 @@ GET /api/v1/readyz
 ## 🔐 Authentication Endpoints
 
 ```txt
-POST /api/v1/auth/login
-POST /api/v1/auth/refresh
-POST /api/v1/auth/logout
-GET  /api/v1/auth/me
-POST /api/v1/media
-GET  /api/v1/media/{media_id}
+POST   /api/v1/auth/login
+POST   /api/v1/auth/refresh
+POST   /api/v1/auth/logout
+GET    /api/v1/auth/me
+
+POST   /api/v1/media
+GET    /api/v1/media/{media_id}
 DELETE /api/v1/media/{media_id}
-POST /api/v1/posts/{entity_type}/{post_id}/vote
-POST /api/v1/posts/{entity_type}/{post_id}/repost
-GET  /api/v1/users
-GET  /api/v1/users/{user_id}
+
+POST   /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/vote
+DELETE /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/vote
+POST   /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/repost
+
+GET    /api/v1/users
+GET    /api/v1/users/{user_id}
 ```
 
+All auth endpoints except `GET /api/v1/auth/me` are public. `GET /api/v1/auth/me` requires Bearer authentication.
+
 ### Lists
+
+```txt
+POST   /api/v1/lists
+GET    /api/v1/lists
+POST   /api/v1/lists/{listId}
+DELETE /api/v1/lists/{listId}
+GET    /api/v1/lists/{listId}/posts
+POST   /api/v1/lists/{listId}/posts/{postId}
+PATCH  /api/v1/lists/{listId}/posts/{postId}/position
+DELETE /api/v1/lists/{listId}/posts/{postId}
+```
+
+All list endpoints require Bearer authentication.
+
+- `POST /lists` creates a list. The body has `name`, `description` (a string, empty by default), `visibility` (`public` or `private`, default `private`) and `defaultSort` (default `manual`).
+- `GET /lists` returns `{ items, count }` with the authenticated user's own lists plus the public lists they saved.
+- `POST /lists/{listId}` saves a public list created by another user; `DELETE /lists/{listId}` deletes an owned list or removes a saved one.
+- `GET /lists/{listId}/posts` accepts `sort`, `limit` (1-50, default 20) and `skip`, and returns `{ items, count, limit, skip }`.
+- `PATCH .../position` sets a post's `position`, which is numeric and may be fractional.
+
+`sort` and `defaultSort` accept `recent`, `oldest`, `addedRecent`, `addedFirst`, `popular` and `manual`. The backend applies the sort before paginating; clients should render the returned order.
 
 List responses include `newsCount` (the number of currently available posts
 attached to the list) and `preview`. `preview` is the same full post document
@@ -250,12 +359,17 @@ when the list has no available posts.
 The `popular` sort ranks posts by the sum of their `likes`, `comments`,
 `reposts`, and `views` stats, with publication time as a tie-breaker.
 
-After deploying this metadata change, backfill existing MongoDB list documents
-once so their stored `preview` and `newsCount` match the current contents:
+Lists created through the API keep `preview` and `newsCount` up to date when a
+post is added, removed or reordered. Lists written directly to MongoDB (seed or
+import data, or lists that predate this metadata) do not have them, so backfill
+those documents once after importing or deploying so their stored `preview` and
+`newsCount` match the current contents:
 
 ```powershell
 python scripts\backfill_list_previews.py
 ```
+
+Run it against the database you want to repair. Because `preview` is stored, the stats inside it are a snapshot taken when the list last changed.
 
 ### Login
 
@@ -265,12 +379,15 @@ The `identifier` can be:
 - A visible handle, for example `@AgendaCultural`.
 - A handle without `@`, for example `AgendaCultural`.
 
+The optional `remember` field (default `true`) controls whether the refresh-token cookie persists beyond the browser session.
+
 Request:
 
 ```json
 {
   "identifier": "@AgendaCultural",
-  "password": "DevPassword123!"
+  "password": "DevPassword123!",
+  "remember": true
 }
 ```
 
@@ -279,10 +396,8 @@ Response:
 ```json
 {
   "accessToken": "ACCESS_JWT",
-  "refreshToken": "REFRESH_JWT",
   "tokenType": "bearer",
   "expiresIn": 900,
-  "refreshExpiresIn": 2592000,
   "user": {
     "_id": "USER_ID",
     "displayName": "Agenda Cultural",
@@ -310,16 +425,17 @@ Response:
 }
 ```
 
+The refresh token is set as an HttpOnly cookie (not returned in the JSON body).
+
 ### Refresh
 
-Refresh tokens are rotated. After a successful refresh, store the new `refreshToken` and stop using the previous one.
+Refresh tokens are rotated. The refresh token is sent as an HttpOnly cookie (`refreshToken`), not in the request body. After a successful refresh, store the new `refreshToken` cookie value and stop using the previous one.
 
 Request:
 
-```json
-{
-  "refreshToken": "REFRESH_JWT"
-}
+```http
+POST /api/v1/auth/refresh
+Cookie: refreshToken=REFRESH_JWT
 ```
 
 Response:
@@ -327,7 +443,6 @@ Response:
 ```json
 {
   "accessToken": "NEW_ACCESS_JWT",
-  "refreshToken": "NEW_REFRESH_JWT",
   "tokenType": "bearer",
   "expiresIn": 900,
   "refreshExpiresIn": 2592000
@@ -338,14 +453,13 @@ If a revoked refresh token is reused, the token family is revoked.
 
 ### Logout
 
-Logout revokes the provided refresh token.
+Logout revokes the refresh token carried by the `refreshToken` HttpOnly cookie and clears it.
 
 Request:
 
-```json
-{
-  "refreshToken": "REFRESH_JWT"
-}
+```http
+POST /api/v1/auth/logout
+Cookie: refreshToken=REFRESH_JWT
 ```
 
 Response:
@@ -519,6 +633,123 @@ When requesting `GET /api/v1/posts?source=users`, reposted posts from the
 authenticated user and followed users are eligible for the post. Forum-only
 posts are only included if the authenticated user belongs to the post forum.
 
+### Public Post Detail
+
+```http
+GET /api/v1/posts/{scope}/{ownerSlug}/{postType}/{publicId}
+```
+
+This endpoint does not require authentication.
+
+- `scope` is `u` for user-owned posts or `f` for forum-owned posts.
+- `ownerSlug` is the owner's handle without `@` (matched case-insensitively) for `u`, or the forum route slug for `f`.
+- `postType` is `news` or `opinion`.
+- The owner must exist and, for users, be active. Otherwise the API answers `404` (`User not found.`); a post that does not exist or is not public answers `404` (`Post not found.`).
+
+## 📰 Posts Feed
+
+The personalized feed endpoint returns posts for the authenticated user:
+
+```http
+GET /api/v1/posts?source=users&types=news&limit=20&cursor=...
+Authorization: Bearer ACCESS_JWT
+```
+
+Query parameters:
+
+- `source` — `global`, `users`, or `forums` (default `global`).
+- `types` — repeatable: `news` and/or `opinion`.
+- `limit` — `1` to `50` (default `20`).
+- `cursor` — pagination cursor returned by the previous response.
+
+Response uses cursor-based pagination:
+
+```json
+{
+  "items": [...],
+  "nextCursor": "CURSOR_OR_NULL",
+  "hasMore": true,
+  "limit": 20,
+  "source": "users",
+  "types": ["news"]
+}
+```
+
+## ✍️ Post Creation
+
+Create a unified post document:
+
+```http
+POST /api/v1/posts
+Authorization: Bearer ACCESS_JWT
+Content-Type: application/json
+```
+
+Request body:
+
+```json
+{
+  "type": "news",
+  "text": "Post content",
+  "container": { "type": "user", "id": "USER_ID" },
+  "visibility": { "scope": "global" },
+  "attachments": { "links": [], "media": [] },
+  "status": "published"
+}
+```
+
+## 💬 Post Comments
+
+List parent comments for a public post:
+
+```http
+GET /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/comments?limit=10&cursor=...
+Authorization: Bearer ACCESS_JWT
+```
+
+List replies for one parent comment:
+
+```http
+GET /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/comments/{commentId}/replies?limit=10&cursor=...
+Authorization: Bearer ACCESS_JWT
+```
+
+Both use cursor-based pagination (`limit` `1`–`50`, default `10`).
+
+## 🏛️ Forums
+
+List forums joined by the authenticated user:
+
+```http
+GET /api/v1/forums
+Authorization: Bearer ACCESS_JWT
+```
+
+List visible posts published in a forum:
+
+```http
+GET /api/v1/forums/{forumId}/posts?types=news&limit=20&cursor=...
+Authorization: Bearer ACCESS_JWT
+```
+
+## ⭐ Featured Sources
+
+List up to three active registered users with public profiles:
+
+```http
+GET /api/v1/featured-sources
+Authorization: Bearer ACCESS_JWT
+```
+
+## 👤 User Posts
+
+List visible posts published in a user's profile container:
+
+```http
+GET /api/v1/users/{userId}/posts?types=news&limit=20&cursor=...
+Authorization: Bearer ACCESS_JWT
+```
+
 ## 🗄️ MongoDB Collections
 
 ### Users
@@ -576,6 +807,151 @@ reason
 
 Indexes are created on startup for users and refresh tokens.
 
+### Lists
+
+List documents use string `_id` values and these fields:
+
+```txt
+_id
+name
+description
+visibility        (public | private)
+defaultSort       (manual | recent | oldest | addedRecent | addedFirst | popular)
+createdByUserId
+createdAt
+updatedAt
+preview
+newsCount
+```
+
+Saved lists link a user to another user's public list (`userId`, `listId`, `savedAt`), and list posts link a post to a list (`listId`, `postId`, `addedAt`, `position`). Documents written directly to MongoDB must use a `defaultSort` the API accepts; any other value fails response validation.
+
+### Posts
+
+Post documents use string `_id` values. Key fields:
+
+```txt
+_id
+entityType       (news | opinion)
+publicId
+container        { type: "user" | "forum", id: STRING }
+visibility       { scope: "global" | "followers" | "forum" }
+text
+authorId
+publishedAt
+status
+stats            { likes, dislikes, reposts, comments, views }
+attachments      { links: [], media: [] }
+newsData | opinionData
+createdAt
+updatedAt
+```
+
+### Follows
+
+```txt
+_id
+followerId
+followedId
+createdAt
+```
+
+The `follows` collection uses `followerId`/`followedId` field names consistently
+across backend, seed, and frontend. There is no `status` field: every stored
+relationship counts as active. Legacy documents carrying `status` can be
+migrated with `scripts/migrate_follows_schema.py`.
+
+### Forum Memberships
+
+```txt
+_id
+userId
+forumId
+memberSince
+role
+status
+```
+
+Forum memberships carry a `status` field. Seed values are `active` (87),
+`pending` (15), `left` (14), and `banned` (12). Only documents whose status is
+in `ACTIVE_MEMBERSHIP_STATUSES` (`active`, `accepted`, `member`, `joined`) are
+treated as active.
+
+### Forums
+
+```txt
+_id
+title
+routeSlug
+bannerUrl
+bannerAlt
+createdAt
+```
+
+### Media
+
+```txt
+_id
+original_filename
+content_type
+size_bytes
+sha256
+url
+status          (ready | deleted)
+created_at
+```
+
+### Post Interactions
+
+```txt
+_id
+userId
+postId
+entityType      (news | opinion)
+kind            (vote | repost)
+value           (1 | -1)
+createdAt
+updatedAt
+```
+
+### Post Comments
+
+```txt
+_id
+postId
+authorId
+parentComment
+text
+attachments     { links: [], media: [] }
+likes
+dislikes
+intent
+isVerified
+mode
+positionId
+createdAt
+updatedAt
+```
+
+### Saved Lists
+
+```txt
+_id
+userId
+listId
+savedAt
+```
+
+### List Posts
+
+```txt
+_id
+listId
+postId
+addedAt
+position
+```
+
 ## Password Hash Utility
 
 Generate an Argon2 hash:
@@ -591,6 +967,86 @@ python app\utils\generate_password_hash.py "DevPassword123!" --verify "$argon2id
 ```
 
 Do not store plain-text passwords in MongoDB or seed files.
+
+## 🌱 Database Seed
+
+The `seed_database.py` script imports every collection from JSON files located
+under `collections/` in the correct dependency order. It is **repeatable**:
+each collection is cleared and re-seeded (`delete_many` + `insert_many`), so
+re-running the script produces the same final state regardless of prior runs.
+After seeding, it recreates all indexes via the same `create_mongodb_indexes`
+routine used at startup, then backfills `preview` and `newsCount` on every list.
+
+```powershell
+python scripts\seed_database.py
+```
+
+Optional flags:
+
+- `--collections-dir PATH` — directory containing one JSON file per collection
+  (default: `collections`).
+- `--dry-run` — print what would be seeded without writing to MongoDB.
+- `--no-backfill` — skip the list preview/newsCount backfill after seeding.
+- `--force` — allow seeding against a non-local MongoDB (destructive; refused
+  by default).
+
+**Local-only by default.** The script inspects `MONGO_URI` and refuses to run
+against a non-local host unless `--force` is passed. It prints the target
+database and per-collection document counts before making any change.
+
+The collections directory must contain one JSON file per collection. Each file
+is either a top-level JSON array of documents or an object with a single key
+holding the array (e.g. `{"users": [...]}`). The filename determines the
+collection name (e.g. `users.json` → `users` collection).
+
+Insertion order (dependency-respecting):
+
+1. `forums`
+2. `users`
+3. `follows`
+4. `forum_memberships`
+5. `posts`
+6. `media`
+7. `post_interactions`
+8. `post_comments`
+9. `lists`
+10. `saved_lists`
+11. `list_posts`
+
+After seeding, the script backfills `preview` and `newsCount` on every list so
+their stored metadata matches the current contents. Collections not present in
+the directory are silently skipped.
+
+### Seed Migration Plan (B4 — proposal, not executed)
+
+The `collections/` directory currently lives in the frontend repository and is
+shared between frontend mock data and backend seed. The migration plan is:
+
+1. **Move `collections/` to the backend repository** as the canonical seed
+   source. Each JSON file maps to one collection (filename → collection name).
+2. **Fix field naming inconsistencies** before the move. The `follows`
+   collection must use `followerId`/`followedId` (not `follower`/`following`).
+3. **Make generators deterministic** — fixed seed, stable IDs derived from
+   natural keys — so the seed is idempotent and tests are reproducible.
+4. **Frontend keeps only minimal test fixtures** under `tests/fixtures/`
+   (small, hand-written JSON for unit tests). The frontend no longer reads
+   `collections/` at runtime.
+5. **Run `seed_database.py` once** after the move to populate MongoDB. Re-run
+   whenever the seed data changes.
+
+This is not executed yet. The frontend team must coordinate the `collections/`
+move and the `follows` field rename before the seed can be considered canonical.
+
+## 📝 v0 Provisional Endpoints
+
+The v0 provisional endpoint contracts live in a standalone document:
+[`docs/v0-provisional-endpoints.md`](docs/v0-provisional-endpoints.md).
+
+These endpoints are **provisional v0**. They are read-only over seeded data
+(except `history`, which supports writes). They exist to unblock frontend
+discovery, notifications, and activity history while the backend migrates away
+from local mock data. The frontend consumes them as-is; the backend will not
+change them without prior notice.
 
 ## 🔒 Security Notes
 
@@ -625,6 +1081,7 @@ Before opening a Pull Request, please ensure:
 - AUTHORS.md
 - DCO
 - LICENSE
+- [docs/v0-provisional-endpoints.md](docs/v0-provisional-endpoints.md) — v0 provisional endpoint contracts
 
 ## 📄 License & Shared Ownership
 
