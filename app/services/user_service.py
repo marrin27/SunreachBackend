@@ -76,7 +76,7 @@ class UserService:
             featured_sources.append(
                 FeaturedSource(
                     id=str(user_id),
-                    handle=f"@{handle_normalized.strip().lstrip('@')}",
+                    handle=handle_normalized.strip().lstrip("@"),
                     displayName=profile.displayName,
                     initials=profile.initials,
                     avatarUrl=profile.avatarUrl,

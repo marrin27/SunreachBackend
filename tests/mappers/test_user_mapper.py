@@ -22,7 +22,7 @@ def test_build_public_user_profile_applies_public_defaults():
 
     assert profile.id == "user-1"
     assert profile.displayName == "Ada Lovelace"
-    assert profile.handle == "@ada"
+    assert profile.handle == "ada"
     assert profile.initials == "AL"
     assert profile.avatarUrl is None
     assert profile.stats.following == 7
@@ -34,7 +34,7 @@ def test_build_public_user_profile_applies_public_defaults():
     assert profile.tags == []
 
 
-def test_build_public_user_profile_preserves_visible_handle_shape():
+def test_build_public_user_profile_returns_handle_without_at():
     profile = build_public_user_profile(
         {
             "_id": "user-2",
@@ -46,7 +46,19 @@ def test_build_public_user_profile_preserves_visible_handle_shape():
         }
     )
 
-    assert profile.handle == "@reporter"
+    assert profile.handle == "reporter"
     assert profile.initials == "R1"
     assert profile.isVerified is True
     assert profile.avatarColor == "#111827"
+
+
+def test_build_public_user_profile_strips_at_from_stored_handle():
+    profile = build_public_user_profile(
+        {
+            "_id": "user-3",
+            "displayName": "Desk Editor",
+            "handle": "@DeskEditor",
+        }
+    )
+
+    assert profile.handle == "DeskEditor"

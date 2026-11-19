@@ -76,7 +76,10 @@ async def list_user_posts(
     current_user: dict | None = Depends(get_optional_current_user_document),
     post_service: PostService = Depends(get_post_service),
 ) -> PostResponse:
-    """Return visible posts published in a user's profile container."""
+    """Return visible posts published in a user's profile container.
+
+    Accepts either a backend user id (Mongo ObjectId) or a public handle.
+    """
     return await post_service.list_user_posts(
         user_id=userId,
         current_user=current_user,

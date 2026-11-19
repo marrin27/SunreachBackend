@@ -6,6 +6,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.models.user import FeaturedSource
+
 
 class ListVisibility(StrEnum):
     PUBLIC = "public"
@@ -46,6 +48,10 @@ class ListResponse(BaseModel):
         description="Number of currently available posts attached to this list.",
     )
     createdByUserId: str
+    createdBy: FeaturedSource | None = Field(
+        default=None,
+        description="Public identity of the list creator, inlined to avoid client hydration.",
+    )
     createdAt: datetime
     updatedAt: datetime | None = None
 

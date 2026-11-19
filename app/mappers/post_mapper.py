@@ -45,7 +45,7 @@ def _build_author_summary(
         {
             "_id": str(author_doc.get("_id")),
             "displayName": str(author_doc.get("displayName") or "User"),
-            "handle": str(author_doc.get("handle") or "@user"),
+            "handle": str(author_doc.get("handle") or "user").strip().lstrip("@"),
             "initials": str(author_doc.get("initials") or "U"),
             "avatarUrl": author_doc.get("avatarUrl"),
             "isVerified": bool(author_doc.get("isVerified", False)),

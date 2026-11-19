@@ -59,6 +59,18 @@ async def test_find_by_identifier_uses_normalized_email_and_handle():
     }
 
 
+async def test_find_by_identifier_strips_leading_at_from_handle():
+    collection = FakeUsersCollection(find_one_result={"_id": "user-1"})
+    repository = UsersRepository(collection)
+
+    result = await repository.find_by_identifier("@AgendaCultural")
+
+    assert result == {"_id": "user-1"}
+    assert collection.last_find_one_query["$or"][1] == {
+        "handleNormalized": "agendacultural"
+    }
+
+
 async def test_find_by_id_checks_string_and_object_id_variants():
     object_id = ObjectId()
     collection = FakeUsersCollection(find_one_result={"_id": object_id})

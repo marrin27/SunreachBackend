@@ -83,4 +83,4 @@ async def test_get_current_public_user_maps_document():
     )
 
     assert profile.id == "user-1"
-    assert profile.handle == "@reader"
+    assert profile.handle == "reader"

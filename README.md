@@ -233,7 +233,7 @@ MONGO_POST_INTERACTIONS_COLLECTION=post_interactions
 MONGO_POST_COMMENTS_COLLECTION=post_comments
 MONGO_SAVED_LISTS_COLLECTION=saved_lists
 MONGO_LIST_POSTS_COLLECTION=list_posts
-MONGO_USER_LISTS_COLLECTION=lists
+MONGO_USER_LISTS_COLLECTION=user_lists
 
 # JWT
 JWT_SECRET_KEY=JWT_secret_key
@@ -359,6 +359,14 @@ when the list has no available posts.
 The `popular` sort ranks posts by the sum of their `likes`, `comments`,
 `reposts`, and `views` stats, with publication time as a tie-breaker.
 
+Every list response includes `createdBy`, the list creator's public identity in
+the same compact shape used by discovery
+(`{id, handle, displayName, initials, avatarUrl, bio}`), next to
+`createdByUserId`. `handle` is stored without a leading `@`; clients add it when
+rendering and derive "current user" by comparing `createdBy.id` with the
+authenticated id. `createdBy` is `null` when the creator document cannot be
+resolved.
+
 Lists created through the API keep `preview` and `newsCount` up to date when a
 post is added, removed or reordered. Lists written directly to MongoDB (seed or
 import data, or lists that predate this metadata) do not have them, so backfill
@@ -401,7 +409,7 @@ Response:
   "user": {
     "_id": "USER_ID",
     "displayName": "Agenda Cultural",
-    "handle": "@AgendaCultural",
+    "handle": "AgendaCultural",
     "initials": "AC",
     "avatarUrl": null,
     "isVerified": false,
@@ -1009,7 +1017,7 @@ Insertion order (dependency-respecting):
 6. `media`
 7. `post_interactions`
 8. `post_comments`
-9. `lists`
+9. `user_lists`
 10. `saved_lists`
 11. `list_posts`
 

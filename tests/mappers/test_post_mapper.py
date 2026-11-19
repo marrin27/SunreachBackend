@@ -44,6 +44,7 @@ def test_build_post_item_truncates_pages_for_list_responses():
     assert item.entity["newsData"]["pages"] == [{"title": "First page"}]
     assert item.author is not None
     assert item.author.id == "author-1"
+    assert item.author.handle == "author"
     assert item.forum is not None
     assert item.forum.routeSlug == "daily-forum"
 
@@ -91,3 +92,41 @@ def test_build_post_item_defaults_page_count_when_pages_are_missing():
     )
 
     assert item.entity["pageCount"] == 0
+
+
+def test_build_post_item_strips_at_from_author_handle():
+    item = build_post_item(
+        entity_type="news",
+        document={
+            "_id": "news-3",
+            "publicId": "news-public-3",
+            "publishedAt": "2026-07-11T12:30:00+00:00",
+            "newsData": {},
+        },
+        author_doc={
+            "_id": "author-2",
+            "displayName": "Author Two",
+            "handle": "@DeskEditor",
+        },
+        forum_doc=None,
+    )
+
+    assert item.author is not None
+    assert item.author.handle == "DeskEditor"
+
+
+def test_build_post_item_falls_back_to_handle_without_at():
+    item = build_post_item(
+        entity_type="news",
+        document={
+            "_id": "news-4",
+            "publicId": "news-public-4",
+            "publishedAt": "2026-07-11T12:30:00+00:00",
+            "newsData": {},
+        },
+        author_doc={"_id": "author-3", "displayName": "Author Three"},
+        forum_doc=None,
+    )
+
+    assert item.author is not None
+    assert item.author.handle == "user"

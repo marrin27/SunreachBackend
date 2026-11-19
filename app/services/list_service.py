@@ -6,12 +6,14 @@ from uuid import uuid4
 
 from fastapi import HTTPException, status
 
+from app.mappers.user_mapper import build_listed_featured_source
 from app.models.list import (
     ListCreateRequest,
     ListPostPositionUpdateRequest,
 )
 from app.repositories.lists_repository import ListsRepository
 from app.repositories.post_repository import PostRepository
+from app.repositories.users_repository import UsersRepository
 
 ALLOWED_SORTS = {
     "recent",
@@ -30,9 +32,11 @@ class ListService:
         self,
         lists_repository: ListsRepository,
         post_repository: PostRepository,
+        users_repository: UsersRepository | None = None,
     ) -> None:
         self.lists_repository = lists_repository
         self.post_repository = post_repository
+        self.users_repository = users_repository
 
     async def create_list(
         self,
@@ -54,7 +58,9 @@ class ListService:
             "type": "custom",
         }
 
-        return await self.lists_repository.insert_list(document)
+        created = await self.lists_repository.insert_list(document)
+
+        return {**created, "createdBy": build_listed_featured_source(current_user)}
 
     async def list_my_and_saved_lists(
         self,
@@ -74,8 +80,44 @@ class ListService:
             unique_lists[list_document["_id"]] = list_document
 
         items = list(unique_lists.values())
+        creators_by_id = await self._load_list_creators(items)
+        items = [
+            {
+                **document,
+                "createdBy": creators_by_id.get(
+                    str(document.get("createdByUserId") or "")
+                ),
+            }
+            for document in items
+        ]
 
         return {"items": items, "count": len(items)}
+
+    async def _load_list_creators(
+        self,
+        list_documents: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Batch-load list creators so a list page never queries per item."""
+        if self.users_repository is None:
+            return {}
+
+        owner_ids = sorted(
+            {
+                str(document["createdByUserId"])
+                for document in list_documents
+                if document.get("createdByUserId")
+            }
+        )
+
+        if not owner_ids:
+            return {}
+
+        owner_docs = await self.users_repository.find_by_ids(owner_ids)
+
+        return {
+            str(document["_id"]): build_listed_featured_source(document)
+            for document in owner_docs
+        }
 
     async def refresh_all_list_previews(self) -> int:
         """Rebuild preview metadata for every stored list."""

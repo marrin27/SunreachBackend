@@ -73,6 +73,23 @@ class PostCommentsRepository:
 
         return [document async for document in cursor]
 
+    async def find_comments_by_ids(
+        self,
+        comment_ids: list[str],
+    ) -> dict[str, dict[str, Any]]:
+        """Return comments keyed by their string id."""
+        if not comment_ids:
+            return {}
+
+        filters: list[Any] = []
+
+        for comment_id in comment_ids:
+            filters.extend(self._id_variants(comment_id))
+
+        cursor = self.post_comments_collection.find({"_id": {"$in": filters}})
+
+        return {str(document["_id"]): document async for document in cursor}
+
     async def find_comment_by_id(
         self,
         *,

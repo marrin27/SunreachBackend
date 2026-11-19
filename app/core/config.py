@@ -56,7 +56,7 @@ class Settings(BaseSettings):
         alias="MONGO_LIST_POSTS_COLLECTION",
     )
     mongo_user_lists_collection: str = Field(
-        default="lists",
+        default="user_lists",
         alias="MONGO_USER_LISTS_COLLECTION",
     )
 

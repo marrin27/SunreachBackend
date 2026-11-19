@@ -9,10 +9,12 @@ from fastapi import HTTPException, status
 from app.mappers.user_mapper import build_listed_featured_source
 from app.models.notification import (
     Notification,
+    NotificationReply,
     NotificationResponse,
     NotificationSource,
 )
 from app.repositories.notifications_repository import NotificationsRepository
+from app.repositories.post_comments_repository import PostCommentsRepository
 from app.repositories.users_repository import UsersRepository
 from app.services.post_service import PostService
 from app.utils.keyset_cursor import (
@@ -30,10 +32,12 @@ class NotificationService:
         *,
         notifications_repository: NotificationsRepository,
         users_repository: UsersRepository,
+        post_comments_repository: PostCommentsRepository,
         post_service: PostService,
     ) -> None:
         self.notifications_repository = notifications_repository
         self.users_repository = users_repository
+        self.post_comments_repository = post_comments_repository
         self.post_service = post_service
 
     async def list_notifications(
@@ -51,17 +55,22 @@ class NotificationService:
         )
         has_more = len(documents) > limit
         page_documents = documents[:limit]
-        actor_ids = [
+        sources = [self._source_of(document) for document in page_documents]
+        post_ids = [str(source["postId"]) for source in sources if source.get("postId")]
+        reply_ids = [str(source["replyId"]) for source in sources if source.get("replyId")]
+        comments_by_id = await self.post_comments_repository.find_comments_by_ids(
+            reply_ids
+        )
+        actor_ids = {
             str(document["actorId"])
             for document in page_documents
             if document.get("actorId")
-        ]
-        post_ids = [
-            str(source["postId"])
-            for source in (self._source_of(document) for document in page_documents)
-            if source.get("postId")
-        ]
-        actor_docs = await self.users_repository.find_by_ids(actor_ids)
+        } | {
+            str(comment["authorId"])
+            for comment in comments_by_id.values()
+            if comment.get("authorId")
+        }
+        actor_docs = await self.users_repository.find_by_ids(list(actor_ids))
         actors_by_id = {str(actor_doc["_id"]): actor_doc for actor_doc in actor_docs}
         posts_by_id = await self.post_service.get_visible_post_items(
             post_ids=post_ids,
@@ -73,6 +82,13 @@ class NotificationService:
             source = self._source_of(document)
             actor_doc = actors_by_id.get(str(document.get("actorId")))
             post_id = source.get("postId")
+            post_item = posts_by_id.get(str(post_id)) if post_id else None
+            reply = self._build_reply(
+                comment_doc=comments_by_id.get(str(source.get("replyId")))
+                if source.get("replyId") and post_item is not None
+                else None,
+                actors_by_id=actors_by_id,
+            )
             occurred_at = document.get("occurredAt")
             items.append(
                 Notification.model_validate(
@@ -92,7 +108,8 @@ class NotificationService:
                             if actor_doc
                             else None
                         ),
-                        "post": posts_by_id.get(str(post_id)) if post_id else None,
+                        "post": post_item,
+                        "reply": reply,
                     }
                 )
             )
@@ -111,6 +128,30 @@ class NotificationService:
             nextCursor=next_cursor,
             hasMore=has_more,
             limit=limit,
+        )
+
+    @staticmethod
+    def _build_reply(
+        *,
+        comment_doc: dict[str, Any] | None,
+        actors_by_id: dict[str, dict[str, Any]],
+    ) -> NotificationReply | None:
+        """Build the reply a notification points to; None when it is not available."""
+        if not comment_doc:
+            return None
+
+        created_at = comment_doc.get("createdAt")
+        author_doc = actors_by_id.get(str(comment_doc.get("authorId")))
+
+        return NotificationReply(
+            id=str(comment_doc["_id"]),
+            text=str(comment_doc.get("text") or ""),
+            createdAt=(
+                created_at.isoformat()
+                if hasattr(created_at, "isoformat")
+                else (str(created_at) if created_at else None)
+            ),
+            author=build_listed_featured_source(author_doc) if author_doc else None,
         )
 
     @staticmethod

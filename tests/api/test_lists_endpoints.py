@@ -15,6 +15,14 @@ def list_response(list_id="list-1"):
         "preview": None,
         "newsCount": 0,
         "createdByUserId": "user-1",
+        "createdBy": {
+            "id": "user-1",
+            "handle": "reader",
+            "displayName": "Reader One",
+            "initials": "RO",
+            "avatarUrl": None,
+            "bio": "",
+        },
         "createdAt": NOW,
         "updatedAt": NOW,
     }
@@ -110,6 +118,14 @@ def test_get_my_lists_endpoint_delegates_to_service(client):
     assert response.json()["count"] == 1
     assert response.json()["items"][0]["newsCount"] == 0
     assert service.calls[0] == ("list_my_and_saved_lists", {"current_user": CURRENT_USER})
+
+
+def test_get_my_lists_endpoint_serializes_inline_creator(client):
+    install_list_overrides(client)
+
+    response = client.get("/api/v1/lists")
+
+    assert response.json()["items"][0]["createdBy"]["handle"] == "reader"
 
 
 def test_save_public_list_returns_created_or_ok(client):

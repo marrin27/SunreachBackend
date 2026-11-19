@@ -17,6 +17,15 @@ class NotificationSource(BaseModel):
     replyId: str | None = None
 
 
+class NotificationReply(BaseModel):
+    """The reply a "replies" notification points to."""
+
+    id: str
+    text: str
+    createdAt: str | None = None
+    author: FeaturedSource | None = None
+
+
 class Notification(BaseModel):
     """One notification of the authenticated user (v0: read-only, seeded)."""
 
@@ -27,6 +36,7 @@ class Notification(BaseModel):
     source: NotificationSource
     actor: FeaturedSource | None = None
     post: PostItem | None = None
+    reply: NotificationReply | None = None
 
 
 class NotificationResponse(BaseModel):

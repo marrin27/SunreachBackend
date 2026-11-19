@@ -88,7 +88,10 @@ async def list_forum_posts(
     current_user: dict | None = Depends(get_optional_current_user_document),
     post_service: PostService = Depends(get_post_service),
 ) -> PostResponse:
-    """Return visible posts published in a forum container."""
+    """Return visible posts published in a forum container.
+
+    Accepts either a backend forum id (Mongo ObjectId) or a route slug.
+    """
     return await post_service.list_forum_posts(
         forum_id=forumId,
         current_user=current_user,

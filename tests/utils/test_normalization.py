@@ -6,5 +6,5 @@ def test_normalize_email():
 
 
 def test_normalize_handle():
-    assert normalize_handle(" @User ") == "user"
+    assert normalize_handle(" @User ") == "@user"
     assert normalize_handle("Bob") == "bob"

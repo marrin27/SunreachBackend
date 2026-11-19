@@ -14,12 +14,16 @@ class FakeListsRepository:
         list_post_doc=None,
         list_post_documents=None,
         all_lists=None,
+        owned_lists=None,
+        saved_lists=None,
         deleted=0,
     ):
         self.list_doc = list_doc
         self.list_post_doc = list_post_doc
         self.list_post_documents = list_post_documents or []
         self.all_lists = all_lists or []
+        self.owned_lists = owned_lists or []
+        self.saved_lists = saved_lists or []
         self.deleted = deleted
         self.calls = []
 
@@ -29,15 +33,21 @@ class FakeListsRepository:
 
     async def find_lists_by_owner(self, user_id):
         self.calls.append(("find_lists_by_owner", user_id))
-        return []
+        return [
+            document
+            for document in self.owned_lists
+            if document.get("createdByUserId") == user_id
+        ]
 
     async def find_saved_list_ids_for_user(self, user_id):
         self.calls.append(("find_saved_list_ids_for_user", user_id))
-        return []
+        return [document["_id"] for document in self.saved_lists]
 
     async def find_public_lists_by_ids(self, list_ids):
         self.calls.append(("find_public_lists_by_ids", list_ids))
-        return []
+        return [
+            document for document in self.saved_lists if document["_id"] in list_ids
+        ]
 
     async def find_list_by_id(self, list_id):
         self.calls.append(("find_list_by_id", list_id))
@@ -109,6 +119,19 @@ class FakePostRepository:
     async def find_posts_by_ids(self, post_ids):
         self.calls.append(("find_posts_by_ids", post_ids))
         return {post_id: self.post_doc for post_id in post_ids}
+
+
+class FakeUsersRepository:
+    def __init__(self, users=None):
+        self.users = users or []
+        self.calls = []
+
+    async def find_by_ids(self, user_ids):
+        self.calls.append(("find_by_ids", user_ids))
+        users_by_id = {str(document["_id"]): document for document in self.users}
+        return [
+            users_by_id[user_id] for user_id in user_ids if user_id in users_by_id
+        ]
 
 
 async def test_create_list_persists_schema_fields_and_iso_timestamps():
@@ -336,3 +359,99 @@ async def test_remove_unsaved_other_users_list_returns_not_found():
         await service.remove_list(current_user={"_id": "user-1"}, list_id="list-1")
 
     assert exc_info.value.status_code == 404
+
+
+async def test_list_my_and_saved_lists_inlines_creators_with_one_batched_lookup():
+    lists_repository = FakeListsRepository(
+        owned_lists=[
+            {
+                "_id": "list-1",
+                "createdByUserId": "user-1",
+                "visibility": "private",
+                "defaultSort": "manual",
+            }
+        ],
+        saved_lists=[
+            {
+                "_id": "list-2",
+                "createdByUserId": "user-2",
+                "visibility": "public",
+                "defaultSort": "manual",
+            }
+        ],
+    )
+    users_repository = FakeUsersRepository(
+        [
+            {
+                "_id": "user-1",
+                "displayName": "Reader One",
+                "handle": "reader",
+                "initials": "RO",
+            },
+            {
+                "_id": "user-2",
+                "displayName": "Reporter Two",
+                "handle": "reporter",
+                "initials": "RT",
+            },
+        ]
+    )
+    service = ListService(
+        lists_repository=lists_repository,
+        post_repository=FakePostRepository(),
+        users_repository=users_repository,
+    )
+
+    response = await service.list_my_and_saved_lists(current_user={"_id": "user-1"})
+
+    assert users_repository.calls == [("find_by_ids", ["user-1", "user-2"])]
+    creators_by_list = {item["_id"]: item["createdBy"] for item in response["items"]}
+    assert creators_by_list["list-1"].id == "user-1"
+    assert creators_by_list["list-1"].handle == "reader"
+    assert creators_by_list["list-2"].id == "user-2"
+    assert creators_by_list["list-2"].handle == "reporter"
+
+
+async def test_create_list_inlines_creator_without_persisting_it():
+    lists_repository = FakeListsRepository()
+    service = ListService(
+        lists_repository=lists_repository,
+        post_repository=FakePostRepository(),
+    )
+
+    response = await service.create_list(
+        current_user={
+            "_id": "user-1",
+            "displayName": "Reader One",
+            "handle": "reader",
+            "initials": "RO",
+        },
+        payload=ListCreateRequest(name="Reading list"),
+    )
+
+    assert response["createdBy"].id == "user-1"
+    assert response["createdBy"].handle == "reader"
+    persisted = lists_repository.calls[0][1]
+    assert "createdBy" not in persisted
+
+
+async def test_list_my_and_saved_lists_leaves_created_by_null_for_missing_creator():
+    lists_repository = FakeListsRepository(
+        saved_lists=[
+            {
+                "_id": "list-1",
+                "createdByUserId": "deleted-user",
+                "visibility": "public",
+                "defaultSort": "manual",
+            }
+        ]
+    )
+    service = ListService(
+        lists_repository=lists_repository,
+        post_repository=FakePostRepository(),
+        users_repository=FakeUsersRepository([]),
+    )
+
+    response = await service.list_my_and_saved_lists(current_user={"_id": "user-1"})
+
+    assert response["items"][0]["createdBy"] is None

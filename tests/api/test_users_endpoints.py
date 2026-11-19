@@ -70,7 +70,7 @@ def test_get_user_endpoint_passes_user_id(client):
     assert service.calls[0] == ("get_user", {"identifier": "user-2"})
 
 
-def test_list_user_posts_endpoint_passes_handle_and_query(client):
+def test_list_user_posts_endpoint_passes_identifier_and_query(client):
     service = FakePostService()
     client.app.dependency_overrides[get_optional_current_user_document] = lambda: OPTIONAL_USER
     client.app.dependency_overrides[get_post_service] = lambda: service

@@ -35,7 +35,7 @@ async def test_list_featured_sources_returns_profile_navigable_user_fields():
     assert [source.model_dump() for source in sources] == [
         {
             "id": "canonical-user-id",
-            "handle": "@registered_handle",
+            "handle": "registered_handle",
             "displayName": "Registered user",
             "initials": "RU",
             "avatarUrl": None,

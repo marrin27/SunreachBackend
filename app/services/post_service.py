@@ -285,8 +285,13 @@ class PostService:
         limit: int,
         cursor: str | None,
     ) -> PostResponse:
-        """List visible posts published in a user's profile container."""
-        user = await self.post_repository.find_user_by_handle(normalize_handle(user_id))
+        """List visible posts in a user's profile container, by user id or handle."""
+        user = await self.post_repository.find_user_by_id(user_id)
+
+        if user is None:
+            user = await self.post_repository.find_user_by_handle(
+                normalize_handle(user_id)
+            )
 
         if user is None:
             raise HTTPException(
@@ -313,8 +318,11 @@ class PostService:
         limit: int,
         cursor: str | None,
     ) -> PostResponse:
-        """List visible posts published in a forum container."""
-        forum = await self.post_repository.find_forum_by_forum_id(forum_id)
+        """List visible posts in a forum container, by forum id or route slug."""
+        forum = await self.post_repository.find_forum_by_id(forum_id)
+
+        if forum is None:
+            forum = await self.post_repository.find_forum_by_forum_id(forum_id)
 
         if forum is None:
             raise HTTPException(

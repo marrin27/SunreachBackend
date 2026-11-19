@@ -75,24 +75,17 @@ def _build_initials(display_name: str) -> str:
 
 
 def _normalize_visible_handle(user_doc: dict[str, Any]) -> str:
-    """Ensure the visible handle starts with @ and fallback to a normalized identifier."""
+    """Return the stored handle without a leading @, or a fallback identifier."""
     handle = user_doc.get("handle")
 
     if not handle:
-        handle_normalized = (
+        handle = (
             user_doc.get("handleNormalized")
             or user_doc.get("handle_normalized")
             or str(user_doc.get("_id", "user"))[-8:]
         )
 
-        handle = f"@{handle_normalized}"
-
-    handle = str(handle).strip()
-
-    if not handle.startswith("@"):
-        handle = f"@{handle}"
-
-    return handle
+    return str(handle).strip().lstrip("@")
 
 
 def build_public_user_profile(user_doc: dict[str, Any]) -> PublicUserProfile:

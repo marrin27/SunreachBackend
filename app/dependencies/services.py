@@ -150,11 +150,13 @@ def get_post_repository(
 def get_list_service(
     lists_repository: ListsRepository = Depends(get_lists_repository),
     post_repository: PostRepository = Depends(get_post_repository),
+    users_repository: UsersRepository = Depends(get_users_repository),
 ) -> ListService:
     """Build the list service for list and list-post operations."""
     return ListService(
         lists_repository=lists_repository,
         post_repository=post_repository,
+        users_repository=users_repository,
     )
 
 
@@ -248,12 +250,16 @@ def get_notification_service(
         get_notifications_repository
     ),
     users_repository: UsersRepository = Depends(get_users_repository),
+    post_comments_repository: PostCommentsRepository = Depends(
+        get_post_comments_repository
+    ),
     post_service: PostService = Depends(get_post_service),
 ) -> NotificationService:
     """Build the notification service."""
     return NotificationService(
         notifications_repository=notifications_repository,
         users_repository=users_repository,
+        post_comments_repository=post_comments_repository,
         post_service=post_service,
     )
 
