@@ -32,6 +32,14 @@ class PostForumSummary(BaseModel):
     bannerAlt: str | None = None
 
 
+class ForumResponse(PostForumSummary):
+    """Public forum summary plus the requester's membership state."""
+
+    description: str = ""
+    memberCount: int | None = None
+    isMember: bool = False
+
+
 class PostContainer(BaseModel):
     type: PostContainerType
     id: str
@@ -127,7 +135,7 @@ class PostComment(BaseModel):
 
 
 class ForumListResponse(BaseModel):
-    """Forum summaries returned for the authenticated user's memberships."""
+    """Forum summaries returned by the forum list, discovery and search endpoints."""
 
-    items: list[PostForumSummary]
+    items: list[ForumResponse]
     count: int

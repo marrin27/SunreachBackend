@@ -36,6 +36,7 @@ from app.repositories.trends_repository import TrendsRepository
 from app.repositories.users_repository import UsersRepository
 from app.services.auth_service import AuthService
 from app.services.explore_service import ExploreService
+from app.services.forum_service import ForumService
 from app.services.history_service import HistoryService
 from app.services.list_service import ListService
 from app.services.media_service import MediaService
@@ -195,6 +196,19 @@ def get_post_service(
         post_comments_repository=post_comments_repository,
         subscriptions_repository=subscriptions_repository,
         post_interactions_repository=post_interactions_repository,
+    )
+
+
+def get_forum_service(
+    post_repository: PostRepository = Depends(get_post_repository),
+    subscriptions_repository: SubscriptionsRepository = Depends(
+        get_subscriptions_repository
+    ),
+) -> ForumService:
+    """Build the forum service for detail, discovery and search."""
+    return ForumService(
+        post_repository=post_repository,
+        subscriptions_repository=subscriptions_repository,
     )
 
 

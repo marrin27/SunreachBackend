@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException, status
 
+from app.mappers.post_mapper import build_post_item
 from app.mappers.user_mapper import build_listed_featured_source
 from app.models.list import (
     ListCreateRequest,
@@ -81,9 +82,11 @@ class ListService:
 
         items = list(unique_lists.values())
         creators_by_id = await self._load_list_creators(items)
+        previews_by_list_id = await self._build_preview_envelopes(items)
         items = [
             {
                 **document,
+                "preview": previews_by_list_id.get(str(document["_id"])),
                 "createdBy": creators_by_id.get(
                     str(document.get("createdByUserId") or "")
                 ),
@@ -92,6 +95,75 @@ class ListService:
         ]
 
         return {"items": items, "count": len(items)}
+
+    async def _build_preview_envelopes(
+        self,
+        list_documents: list[dict[str, Any]],
+    ) -> dict[str, dict[str, Any] | None]:
+        """Turn the stored raw preview of each list into a post envelope.
+
+        Authors and forums are loaded in two batched queries for the whole page.
+        """
+        previews = {
+            str(document["_id"]): document.get("preview")
+            for document in list_documents
+        }
+        envelopes = await self._build_post_envelopes(
+            [preview for preview in previews.values() if isinstance(preview, dict)]
+        )
+
+        return {
+            list_id: (
+                envelopes.get(str(preview.get("_id")))
+                if isinstance(preview, dict)
+                else None
+            )
+            for list_id, preview in previews.items()
+        }
+
+    async def _build_post_envelopes(
+        self,
+        post_documents: list[dict[str, Any]],
+    ) -> dict[str, dict[str, Any]]:
+        """Build ``PostItem`` envelopes (as JSON dicts) keyed by post id."""
+        valid_documents = [
+            document
+            for document in post_documents
+            if document.get("_id") is not None and document.get("type")
+        ]
+
+        if not valid_documents:
+            return {}
+
+        author_ids = {
+            str(document["authorId"])
+            for document in valid_documents
+            if document.get("authorId")
+        }
+        forum_ids = {
+            str(document["container"]["id"])
+            for document in valid_documents
+            if (document.get("container") or {}).get("type") == "forum"
+            and (document.get("container") or {}).get("id")
+        }
+        authors_by_id = await self.post_repository.find_users_by_ids(author_ids)
+        forums_by_id = await self.post_repository.find_forums_by_ids(forum_ids)
+
+        envelopes: dict[str, dict[str, Any]] = {}
+        for document in valid_documents:
+            container = document.get("container") or {}
+            forum_id = (
+                str(container.get("id")) if container.get("type") == "forum" else None
+            )
+            item = build_post_item(
+                entity_type=document["type"],
+                document=document,
+                author_doc=authors_by_id.get(str(document.get("authorId"))),
+                forum_doc=forums_by_id.get(forum_id) if forum_id else None,
+            )
+            envelopes[str(document["_id"])] = item.model_dump(mode="json")
+
+        return envelopes
 
     async def _load_list_creators(
         self,
@@ -222,12 +294,10 @@ class ListService:
         inserted = await self.lists_repository.insert_list_post(list_post_document)
         await self._refresh_list_preview(list_document)
 
-        return self._format_list_post_item(
-            {
-                "listPost": inserted,
-                "post": post_document,
-            }
+        formatted = await self._format_list_post_items(
+            [{"listPost": inserted, "post": post_document}]
         )
+        return formatted[0]
 
     async def list_list_posts(
         self,
@@ -254,7 +324,7 @@ class ListService:
         sorted_items = self._sort_list_post_items(items, sort_criteria)
         page_items = sorted_items[skip : skip + limit]
 
-        response_items = [self._format_list_post_item(item) for item in page_items]
+        response_items = await self._format_list_post_items(page_items)
 
         return {
             "items": response_items,
@@ -294,12 +364,10 @@ class ListService:
         ).get(updated["postId"])
 
         await self._refresh_list_preview(list_document)
-        return self._format_list_post_item(
-            {
-                "listPost": updated,
-                "post": post_document,
-            }
+        formatted = await self._format_list_post_items(
+            [{"listPost": updated, "post": post_document}]
         )
+        return formatted[0]
 
     async def delete_list_post(
         self,
@@ -448,19 +516,30 @@ class ListService:
             + int(stats.get("views", 0))
         )
 
-    @staticmethod
-    def _format_list_post_item(item: dict[str, Any]) -> dict[str, Any]:
-        list_post = item["listPost"].copy()
-        post_payload = (
-            ListService._build_preview_payload(item["post"])
-            if item["post"] is not None
-            else None
+    async def _format_list_post_items(
+        self,
+        items: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Attach a ``PostItem`` envelope (author and forum included) to each item."""
+        envelopes = await self._build_post_envelopes(
+            [
+                self._build_preview_payload(item["post"])
+                for item in items
+                if item["post"] is not None
+            ]
         )
 
-        return {
-            **list_post,
-            "post": post_payload,
-        }
+        return [
+            {
+                **item["listPost"],
+                "post": (
+                    envelopes.get(str(item["post"]["_id"]))
+                    if item["post"] is not None
+                    else None
+                ),
+            }
+            for item in items
+        ]
 
     @staticmethod
     def _build_preview_payload(post_document: dict[str, Any]) -> dict[str, Any]:

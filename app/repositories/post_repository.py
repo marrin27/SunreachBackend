@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from bson import ObjectId
@@ -138,6 +139,60 @@ class PostRepository:
         return await self.forums_collection.find_one(
             {"$or": self._build_id_filters(forum_id)}
         )
+
+    async def find_discover_forums(
+        self,
+        *,
+        exclude_forum_ids: list[str],
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        """Return forums outside the excluded ids, largest communities first."""
+        match: dict[str, Any] = {}
+
+        if exclude_forum_ids:
+            excluded: list[Any] = []
+
+            for forum_id in exclude_forum_ids:
+                excluded.extend(self._id_variants(forum_id))
+
+            match["_id"] = {"$nin": excluded}
+
+        cursor = (
+            self.forums_collection.find(match)
+            .sort([("memberCount", -1), ("_id", 1)])
+            .limit(limit)
+        )
+
+        return [document async for document in cursor]
+
+    async def search_forums(
+        self,
+        *,
+        query: str,
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        """Search forums by title, route slug or description (case-insensitive)."""
+        needle = query.strip()
+
+        if not needle:
+            return []
+
+        pattern = {"$regex": re.escape(needle), "$options": "i"}
+        cursor = (
+            self.forums_collection.find(
+                {
+                    "$or": [
+                        {"title": pattern},
+                        {"routeSlug": pattern},
+                        {"description": pattern},
+                    ]
+                }
+            )
+            .sort([("memberCount", -1), ("_id", 1)])
+            .limit(limit)
+        )
+
+        return [document async for document in cursor]
 
     async def find_users_by_ids(
         self,
