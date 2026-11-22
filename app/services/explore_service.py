@@ -4,10 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from fastapi import HTTPException, status
+
 from app.mappers.user_mapper import build_listed_featured_source
 from app.models.explore import Trend, TrendListResponse
+from app.models.post import PostResponse
 from app.repositories.trends_repository import TrendsRepository
 from app.repositories.users_repository import UsersRepository
+from app.services.post_service import PostService
 
 TOP_TRENDS_TAB_ID = "for-you"
 
@@ -20,9 +24,39 @@ class ExploreService:
         *,
         trends_repository: TrendsRepository,
         users_repository: UsersRepository,
+        post_service: PostService,
     ) -> None:
         self.trends_repository = trends_repository
         self.users_repository = users_repository
+        self.post_service = post_service
+
+    async def list_trend_posts(
+        self,
+        *,
+        trend_id: str,
+        current_user: dict[str, Any],
+        limit: int,
+    ) -> PostResponse:
+        """Return the posts shown in a trend detail (never empty if posts exist)."""
+        document = await self.trends_repository.find_trend_by_id(trend_id)
+
+        if document is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Trend not found.",
+            )
+
+        pinned = document.get("postIds")
+
+        return await self.post_service.list_topic_posts(
+            topic=str(document.get("topic") or ""),
+            seed=str(document["_id"]),
+            pinned_post_ids=[str(post_id) for post_id in pinned]
+            if isinstance(pinned, list)
+            else [],
+            current_user=current_user,
+            limit=limit,
+        )
 
     async def list_timelines(
         self,

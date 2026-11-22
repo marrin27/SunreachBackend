@@ -18,7 +18,7 @@ This script is **safe to run against any MongoDB** and is idempotent:
 3. Drops the legacy `forum_memberships` index
    `idx_forum_memberships_profile_status_forum`.
 
-4. Renames legacy `follows` fields (`follower`/`following`/`followingId` ->
+4. Renames legacy `follows` fields (`follower`/`following`/`followedId` ->
    `followerId`/`followedId`) and removes the retired `status` field, so the
    unique index on `(followerId, followedId)` can be built at startup.
 5. Warns when duplicate `(followerId, followedId)` pairs remain, because they
@@ -71,7 +71,7 @@ async def migrate(db, dry_run: bool) -> dict[str, int]:
     for legacy_field, new_field in (
         ("follower", "followerId"),
         ("following", "followedId"),
-        ("followingId", "followedId"),
+        ("followedId", "followedId"),
     ):
         query = {legacy_field: {"$exists": True}}
         if dry_run:
@@ -105,7 +105,7 @@ async def migrate(db, dry_run: bool) -> dict[str, int]:
                 "$group": {
                     "_id": {
                         "f": {"$ifNull": ["$followerId", "$follower"]},
-                        "t": {"$ifNull": ["$followedId", {"$ifNull": ["$followingId", "$following"]}]},
+                        "t": {"$ifNull": ["$followedId", {"$ifNull": ["$followedId", "$following"]}]},
                     },
                     "n": {"$sum": 1},
                 }

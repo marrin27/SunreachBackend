@@ -1,13 +1,12 @@
 # Sunreach Backend — v0 Provisional Endpoints
 
-These contracts are **provisional v0**. They exist to unblock frontend discovery,
-notifications, and activity history while the backend migrates away from local
-mock data. The frontend consumes them as-is; the backend will not change them
-without prior notice.
+These contracts are **provisional v0**. They serve frontend discovery, trends,
+notifications, and activity history. The frontend consumes them as-is; the
+backend will not change them without prior notice.
 
 Route names follow the paths the frontend already calls, unless a technical
 justification is documented below. Responses are shaped from the real entity
-models (`app/models/`), not from mock adapters, and every post carries its
+models (`app/models/`), and every post carries its
 author identity inline so the frontend does not hydrate from fixtures.
 
 All endpoints in this document require `Authorization: Bearer ACCESS_JWT`.
@@ -33,7 +32,7 @@ Authorization: Bearer ACCESS_JWT
 | **Query** | `q` (1–200 chars, required) |
 | **Pagination** | Cursor-based; `limit` 1–50 (default 20), `cursor` from previous response |
 | **Order** | `publishedAt` descending, then `_id` descending |
-| **Matching** | Case-insensitive substring match on the post `text` field; only published `news` with `visibility.scope = global` whose author is active |
+| **Matching** | Case-insensitive substring match on the post `text` field; only published `news` with `visibility.scope = global`, outside forums (`container.type` is not `forum`), whose author is active |
 | **Response** | `{"items": [PostItem], "nextCursor": "..." \| null, "hasMore": bool, "limit": int, "source": "global", "types": ["news"]}` |
 | **PostItem** | `{entityType, entityId, publicId, publishedAt, entity, author: {id, displayName, handle, initials, avatarUrl, avatarColor, isVerified} \| null, forum: {id, title, routeSlug, bannerUrl, bannerAlt} \| null}` |
 | **Errors** | `401` missing/invalid token; `400` invalid cursor; `422` missing `q` or out-of-range `limit` |
@@ -101,6 +100,58 @@ Authorization: Bearer ACCESS_JWT
 | **Selection** | Most mentioned trends of the `for-you` tab |
 | **Response** | `{"items": [Trend], "limit": int}` — same `Trend` shape as `explore/timelines` |
 | **Errors** | `401` missing/invalid token; `422` out-of-range `limit` |
+
+## explore/trends/{trendId}/posts
+
+News shown in a trend detail. Temporary selection until trends are AI-generated.
+
+```http
+GET /api/v1/explore/trends/TREND_ID/posts?limit=20
+Authorization: Bearer ACCESS_JWT
+```
+
+| Field | Value |
+|-------|-------|
+| **Auth** | Required (Bearer) |
+| **Query** | `limit` 1–50 (default 20) |
+| **Pagination** | `limit` only; `hasMore` is always `false`, `nextCursor` is `null` |
+| **Selection** | In order: posts listed in the trend's optional `postIds`; posts whose `text` mentions words (4+ letters, up to 6) of the trend `topic`; recent public news rotated by a hash of the trend id. Only published, global `news` outside forums with an active author |
+| **Response** | `{"items": [PostItem], "nextCursor": null, "hasMore": false, "limit": int, "source": "global", "types": ["news"]}` |
+| **Errors** | `401` missing/invalid token; `404` unknown trend; `422` out-of-range `limit` |
+
+## users/following
+
+Followed users in compact form (avatar bars and filters).
+
+```http
+GET /api/v1/users/following
+Authorization: Bearer ACCESS_JWT
+```
+
+| Field | Value |
+|-------|-------|
+| **Auth** | Required (Bearer) |
+| **Response** | `{"items": [{id, handle, displayName, avatarUrl}], "count": int}` |
+| **Order** | Order in which the follows are stored |
+| **Errors** | `401` missing/invalid token |
+
+`handle` is returned without a leading `@`. For full profiles use `GET /users`.
+
+## search/forums
+
+Search forums by title or description over **every** forum (not only joined ones).
+
+```http
+GET /api/v1/search/forums?q=QUERY&limit=20
+Authorization: Bearer ACCESS_JWT
+```
+
+| Field | Value |
+|-------|-------|
+| **Auth** | Required (Bearer) |
+| **Query** | `q` (1–200 chars, required); `limit` 1–50 |
+| **Response** | `{"items": [Forum], "count": int}` — each forum carries `isMember` |
+| **Errors** | `401` missing/invalid token; `422` missing `q` or out-of-range `limit` |
 
 ## notifications
 

@@ -11,7 +11,8 @@ Built with **FastAPI**, **MongoDB**, and modern Python technologies, it provides
 The implemented surface covers:
 
 - **Authentication and sessions:** login with email, handle with `@`, or handle without `@`; Argon2 password verification; JWT access tokens; rotating refresh tokens stored in MongoDB; logout by refresh-token revocation; current-user lookup with Bearer authentication.
-- **Users and posts:** public profiles, followed users, public post detail, and post interactions (votes and reposts).
+- **Users and posts:** public profiles, followed users (full and compact), public post detail, and post interactions (votes and reposts).
+- **Forums, search and explore:** joined/discoverable forums and their posts, forum/people/news search, trends with a temporary post selection, notifications and viewing history.
 - **Media:** upload, metadata and deletion through a storage abstraction.
 - **Lists:** user lists, saved public lists, and sorted, paginated list posts with a stored preview and post count.
 
@@ -59,7 +60,7 @@ Community contributions are welcome, although some discussions may take place be
 To accelerate development and separate concerns cleanly, the ecosystem is decoupled into two dedicated repositories:
 
 1. **Backend (This Repo):** Manages database orchestration, persistent authentication, media handling, and core business logic.
-2. **Frontend (Sister Repo):** [Sunreach](https://github.com/marrin27/Sunreach) User interface layers, routing mechanics, view styling, and local simulation for domains whose endpoints are not available yet.
+2. **Frontend (Sister Repo):** [Sunreach](https://github.com/marrin27/Sunreach) User interface layers, routing mechanics and view styling; it reads all of its data from this API.
 
 Below is a directory-focused architecture overview showing how parts of the backend interact at runtime.
 
@@ -107,13 +108,17 @@ app/
 |-- api/
 |   `-- v1/
 |       |-- auth.py
+|       |-- explore.py
 |       |-- featured_sources.py
 |       |-- forums.py
 |       |-- health.py
+|       |-- history.py
 |       |-- lists.py
 |       |-- media.py
+|       |-- notifications.py
 |       |-- post.py
 |       |-- router.py
+|       |-- search.py
 |       `-- users.py
 |-- core/
 |   |-- config.py
@@ -323,6 +328,7 @@ DELETE /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/vote
 POST   /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/repost
 
 GET    /api/v1/users
+GET    /api/v1/users/following
 GET    /api/v1/users/{user_id}
 ```
 
@@ -512,6 +518,17 @@ Authorization: Bearer ACCESS_JWT
 The response has `items` with public user profiles and `count` with the number
 of returned users.
 
+For avatar bars and filters that only need identity, use the compact variant:
+
+```http
+GET /api/v1/users/following
+Authorization: Bearer ACCESS_JWT
+```
+
+It returns `{ "items": [{ "id", "handle", "displayName", "avatarUrl" }], "count": N }`
+for the same users, without stats, bio, cover or tags. `handle` is returned
+without a leading `@`.
+
 ## 🖼️ Media Storage
 
 The media endpoints use a storage abstraction instead of exposing local file
@@ -641,6 +658,11 @@ When requesting `GET /api/v1/posts?source=users`, reposted posts from the
 authenticated user and followed users are eligible for the post. Forum-only
 posts are only included if the authenticated user belongs to the post forum.
 
+Forum posts are exclusive: `source=global` and the news search never return
+posts whose `container.type` is `forum`. They appear in the forum detail
+(`GET /forums/{forumId}/posts`) and, for forums the user belongs to, in
+`source=forums`.
+
 ### Public Post Detail
 
 ```http
@@ -726,19 +748,39 @@ Both use cursor-based pagination (`limit` `1`–`50`, default `10`).
 
 ## 🏛️ Forums
 
-List forums joined by the authenticated user:
+All forums are public to authenticated users.
 
 ```http
-GET /api/v1/forums
-Authorization: Bearer ACCESS_JWT
-```
-
-List visible posts published in a forum:
-
-```http
+GET /api/v1/forums                      # forums joined by the user (with isMember)
+GET /api/v1/forums/discover?limit=...   # forums to discover
+GET /api/v1/forums/{idOrSlug}           # one forum by backend id or route slug
+GET /api/v1/search/forums?q=...         # search over every forum
 GET /api/v1/forums/{forumId}/posts?types=news&limit=20&cursor=...
 Authorization: Bearer ACCESS_JWT
 ```
+
+`GET /forums/{forumId}/posts` lists the visible posts published in a forum.
+News are visible to anyone entering the forum; forum-only opinions require
+membership.
+
+## 🔥 Explore and Trends
+
+```http
+GET /api/v1/explore/timelines?tabId=for-you&limit=50
+GET /api/v1/explore/top-trends?limit=3
+GET /api/v1/explore/trends/{trendId}/posts?limit=20
+Authorization: Bearer ACCESS_JWT
+```
+
+Trends do not store their posts yet (they will be AI-generated). While that does
+not exist, `GET /explore/trends/{trendId}/posts` returns a temporary selection of
+public news outside forums, in this order: posts listed in the trend's optional
+`postIds` field, posts whose text mentions words of the trend `topic`, and
+recent public news (rotated by a hash of the trend id, so each trend shows a
+different but stable set). The response uses the `PostItem` envelope
+(`items`, `hasMore: false`, `nextCursor: null`). When trends get a real post
+association, only the selection in `PostService.list_topic_posts` needs to be
+replaced.
 
 ## ⭐ Featured Sources
 
@@ -891,9 +933,33 @@ treated as active.
 _id
 title
 routeSlug
+description
 bannerUrl
 bannerAlt
+memberCount
+discussionCount
+tabs
+rules
+bannedProfiles
+createdByUserId
 createdAt
+```
+
+### Trends
+
+```txt
+_id
+tabId
+order
+topic
+description
+media
+mediaAlt
+mentionsCount
+mentionsUnit
+activityLabel
+voices          (handles)
+postIds         (optional: posts attached to the trend, shown first)
 ```
 
 ### Media
@@ -1028,12 +1094,13 @@ the directory are silently skipped.
 ### Seed Migration Plan (B4 — proposal, not executed)
 
 The `collections/` directory currently lives in the frontend repository and is
-shared between frontend mock data and backend seed. The migration plan is:
+shared between the frontend repo and the backend seed. The migration plan is:
 
 1. **Move `collections/` to the backend repository** as the canonical seed
    source. Each JSON file maps to one collection (filename → collection name).
-2. **Fix field naming inconsistencies** before the move. The `follows`
-   collection must use `followerId`/`followedId` (not `follower`/`following`).
+2. **Field naming:** the `follows` collection uses `followerId`/`followedId`
+   (not `follower`/`following`/`followingId`); the unique index is on those two
+   fields.
 3. **Make generators deterministic** — fixed seed, stable IDs derived from
    natural keys — so the seed is idempotent and tests are reproducible.
 4. **Frontend keeps only minimal test fixtures** under `tests/fixtures/`
@@ -1042,8 +1109,7 @@ shared between frontend mock data and backend seed. The migration plan is:
 5. **Run `seed_database.py` once** after the move to populate MongoDB. Re-run
    whenever the seed data changes.
 
-This is not executed yet. The frontend team must coordinate the `collections/`
-move and the `follows` field rename before the seed can be considered canonical.
+This is not executed yet. The `collections/` move is still pending.
 
 ## 📝 v0 Provisional Endpoints
 
@@ -1051,10 +1117,9 @@ The v0 provisional endpoint contracts live in a standalone document:
 [`docs/v0-provisional-endpoints.md`](docs/v0-provisional-endpoints.md).
 
 These endpoints are **provisional v0**. They are read-only over seeded data
-(except `history`, which supports writes). They exist to unblock frontend
-discovery, notifications, and activity history while the backend migrates away
-from local mock data. The frontend consumes them as-is; the backend will not
-change them without prior notice.
+(except `history`, which supports writes) and are what the frontend uses for
+discovery, notifications, trends and activity history. The frontend consumes
+them as-is; the backend will not change them without prior notice.
 
 ## 🔒 Security Notes
 

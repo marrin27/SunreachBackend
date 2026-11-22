@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from bson import ObjectId
+
 
 class TrendsRepository:
     """Read trending topics."""
@@ -44,3 +46,12 @@ class TrendsRepository:
         cursor = await self.trends_collection.aggregate(pipeline)
 
         return [document async for document in cursor]
+
+    async def find_trend_by_id(self, trend_id: str) -> dict[str, Any] | None:
+        """Find one trend by id (stored as string or ObjectId)."""
+        variants: list[Any] = [trend_id]
+
+        if ObjectId.is_valid(trend_id):
+            variants.append(ObjectId(trend_id))
+
+        return await self.trends_collection.find_one({"_id": {"$in": variants}})

@@ -46,6 +46,22 @@ class PublicUserProfile(BaseModel):
     tags: list[str] = Field(default_factory=list)
 
 
+class FollowedUserSummary(BaseModel):
+    """Only what lists and filter bars need to render a followed user."""
+
+    id: str
+    handle: str
+    displayName: str
+    avatarUrl: str | None = None
+
+
+class FollowedUserSummaryList(BaseModel):
+    """Compact followed users returned by `GET /users/following`."""
+
+    items: list[FollowedUserSummary]
+    count: int
+
+
 class FeaturedSource(BaseModel):
     """Compact public profile shown in featured-source lists."""
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import secrets
 import string
@@ -41,6 +42,9 @@ post_id_ALPHABET = string.ascii_letters + string.digits
 post_id_LENGTH = 8
 MAX_post_id_ATTEMPTS = 8
 PARENT_COMMENTS_PREVIEW_LIMIT = 10
+TOPIC_KEYWORD_MIN_LENGTH = 4
+TOPIC_MAX_KEYWORDS = 6
+TOPIC_FILL_POOL_SIZE = 100
 
 
 class PostService:
@@ -369,6 +373,7 @@ class PostService:
             "type": "news",
             "status": "published",
             "visibility.scope": "global",
+            "container.type": {"$ne": "forum"},
             "text": {"$regex": re.escape(needle), "$options": "i"},
         }
         self._apply_cursor_filter(query=search_query, cursor_payload=cursor_payload)
@@ -395,6 +400,120 @@ class PostService:
             source="global",
             selected_types=["news"],
         )
+
+    async def list_topic_posts(
+        self,
+        *,
+        topic: str,
+        seed: str,
+        pinned_post_ids: list[str],
+        current_user: dict[str, Any],
+        limit: int,
+    ) -> PostResponse:
+        """Return public news to show under a trend (temporary algorithm).
+
+        Trends do not store their posts yet (they will be AI-generated), so a
+        trend detail must never be empty. Order of preference:
+
+        1. posts explicitly attached to the trend (`pinned_post_ids`);
+        2. posts whose text mentions any keyword of the topic;
+        3. filler: the most recent public news, rotated by a hash of `seed`, so
+           every trend shows a different (but stable) set of posts.
+
+        Only global news outside forums with an active author are returned.
+        When trends get real associations, only steps 2 and 3 need replacing.
+        """
+        base_filter: dict[str, Any] = {
+            "type": "news",
+            "status": "published",
+            "visibility.scope": "global",
+            "container.type": {"$ne": "forum"},
+        }
+        selected: list[dict[str, Any]] = []
+        seen: set[str] = set()
+
+        async def add_visible(documents: list[dict[str, Any]]) -> None:
+            active_author_ids = await self.post_repository.find_active_user_ids(
+                {str(document.get("authorId")) for document in documents}
+            )
+
+            for document in documents:
+                if len(selected) >= limit:
+                    return
+
+                document_id = str(document["_id"])
+
+                if document_id in seen:
+                    continue
+                if str(document.get("authorId")) not in active_author_ids:
+                    continue
+                if not await self._can_view_post(document, current_user):
+                    continue
+
+                seen.add(document_id)
+                selected.append(document)
+
+        if pinned_post_ids:
+            id_variants: list[Any] = []
+
+            for post_id in pinned_post_ids:
+                id_variants.extend(self.post_repository.id_variants(post_id))
+
+            await add_visible(
+                await self.post_repository.find_posts(
+                    query={**base_filter, "_id": {"$in": id_variants}},
+                    limit=limit,
+                )
+            )
+
+        keywords = self._topic_keywords(topic)
+
+        if keywords and len(selected) < limit:
+            pattern = "|".join(re.escape(keyword) for keyword in keywords)
+            await add_visible(
+                await self.post_repository.find_posts(
+                    query={
+                        **base_filter,
+                        "text": {"$regex": pattern, "$options": "i"},
+                    },
+                    limit=limit * 2,
+                )
+            )
+
+        if len(selected) < limit:
+            pool = [
+                document
+                for document in await self.post_repository.find_posts(
+                    query=base_filter,
+                    limit=TOPIC_FILL_POOL_SIZE,
+                )
+                if str(document["_id"]) not in seen
+            ]
+
+            if pool:
+                offset = int(hashlib.sha1(seed.encode()).hexdigest()[:8], 16) % len(pool)
+                pool = pool[offset:] + pool[:offset]
+
+            await add_visible(pool)
+
+        return await self._build_post_response(
+            documents=selected,
+            has_more=False,
+            limit=limit,
+            source="global",
+            selected_types=["news"],
+        )
+
+    @staticmethod
+    def _topic_keywords(topic: str) -> list[str]:
+        """Return the distinct, lowercase words of a topic worth matching."""
+        keywords: list[str] = []
+
+        for word in re.findall(r"\w+", topic.lower()):
+            if len(word) >= TOPIC_KEYWORD_MIN_LENGTH and word not in keywords:
+                keywords.append(word)
+
+        return keywords[:TOPIC_MAX_KEYWORDS]
 
     async def get_visible_post_items(
         self,
@@ -666,10 +785,13 @@ class PostService:
         visibility_filters: list[dict[str, Any]] = []
 
         if "news" in selected_types and source == "global":
+            # Forum posts are exclusive: they only appear in the forum detail
+            # and in the forums feed of members, never in the global feed.
             visibility_filters.append(
                 {
                     "type": "news",
                     "visibility.scope": "global",
+                    "container.type": {"$ne": "forum"},
                 }
             )
 
@@ -769,7 +891,7 @@ class PostService:
 
         if document.get("type") == "news" and visibility_scope == "global":
             if source == "global":
-                return True
+                return container.get("type") != "forum"
             if source == "users":
                 return (
                     container.get("type") == "user"

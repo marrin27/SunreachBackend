@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.models.user import FeaturedSource, PublicUserProfile
+from app.models.user import FeaturedSource, FollowedUserSummary, PublicUserProfile
 
 """Utilities for converting raw user documents into public API profiles."""
 
@@ -155,4 +155,22 @@ def build_listed_featured_source(user_doc: dict[str, Any]) -> FeaturedSource | N
         initials=profile.initials,
         avatarUrl=profile.avatarUrl,
         bio=profile.bio or "",
+    )
+
+
+def build_followed_user_summary(user_doc: dict[str, Any]) -> FollowedUserSummary | None:
+    """Build the minimal followed-user record (id, handle, name, avatar).
+
+    Returns None when the document has no id or handle.
+    """
+    featured_source = build_listed_featured_source(user_doc)
+
+    if featured_source is None:
+        return None
+
+    return FollowedUserSummary(
+        id=featured_source.id,
+        handle=featured_source.handle,
+        displayName=featured_source.displayName,
+        avatarUrl=featured_source.avatarUrl,
     )

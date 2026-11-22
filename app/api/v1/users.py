@@ -9,7 +9,12 @@ from fastapi import APIRouter, Depends, Query, status
 from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
 from app.dependencies.services import get_post_service, get_user_service
 from app.models.post import PostEntityType, PostResponse
-from app.models.user import FeaturedSourcePage, UserDetailResponse, UserListResponse
+from app.models.user import (
+    FeaturedSourcePage,
+    FollowedUserSummaryList,
+    UserDetailResponse,
+    UserListResponse,
+)
 from app.services.post_service import PostService
 from app.services.user_service import UserService
 
@@ -27,6 +32,22 @@ async def list_users(
 ) -> UserListResponse:
     """Return users followed by the authenticated user."""
     return await user_service.list_followed_users(current_user=current_user)
+
+
+@router.get(
+    "/following",
+    response_model=FollowedUserSummaryList,
+    status_code=status.HTTP_200_OK,
+)
+async def list_following(
+    current_user: dict = Depends(get_current_user_document),
+    user_service: UserService = Depends(get_user_service),
+) -> FollowedUserSummaryList:
+    """Return the followed users with only id, handle, displayName and avatarUrl.
+
+    Lightweight alternative to `GET /users` for avatar bars and filters.
+    """
+    return await user_service.list_followed_user_summaries(current_user=current_user)
 
 
 @router.get(

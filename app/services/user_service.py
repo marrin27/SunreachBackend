@@ -6,12 +6,14 @@ from fastapi import HTTPException, status
 
 from app.mappers.post_mapper import build_post_item
 from app.mappers.user_mapper import (
+    build_followed_user_summary,
     build_listed_featured_source,
     build_public_user_profile,
 )
 from app.models.user import (
     FeaturedSource,
     FeaturedSourcePage,
+    FollowedUserSummaryList,
     UserDetailResponse,
     UserListResponse,
 )
@@ -57,6 +59,24 @@ class UserService:
             items=public_users,
             count=len(public_users),
         )
+
+    async def list_followed_user_summaries(
+        self,
+        *,
+        current_user: dict[str, Any],
+    ) -> FollowedUserSummaryList:
+        """Return the followed users with only id, handle, name and avatar."""
+        followed_user_ids = await self.subscriptions_repository.find_followed_user_ids(
+            str(current_user["_id"])
+        )
+        user_docs = await self.users_repository.find_by_ids(followed_user_ids)
+        summaries = [
+            summary
+            for summary in (build_followed_user_summary(user_doc) for user_doc in user_docs)
+            if summary is not None
+        ]
+
+        return FollowedUserSummaryList(items=summaries, count=len(summaries))
 
     async def list_featured_sources(self) -> list[FeaturedSource]:
         user_docs = await self.users_repository.find_featured_users(limit=3)

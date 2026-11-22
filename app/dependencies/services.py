@@ -251,11 +251,13 @@ def get_history_repository(
 def get_explore_service(
     trends_repository: TrendsRepository = Depends(get_trends_repository),
     users_repository: UsersRepository = Depends(get_users_repository),
+    post_service: PostService = Depends(get_post_service),
 ) -> ExploreService:
     """Build the explore (trends) service."""
     return ExploreService(
         trends_repository=trends_repository,
         users_repository=users_repository,
+        post_service=post_service,
     )
 
 
