@@ -81,6 +81,9 @@ class ListService:
             unique_lists[list_document["_id"]] = list_document
 
         items = list(unique_lists.values())
+        items = [await 
+                 self._ensure_preview_metadata(document) for document in items]
+        
         creators_by_id = await self._load_list_creators(items)
         previews_by_list_id = await self._build_preview_envelopes(items)
         items = [
@@ -392,7 +395,29 @@ class ListService:
 
         await self._refresh_list_preview(list_document)
 
-    async def _refresh_list_preview(self, list_document: dict[str, Any]) -> None:
+    async def _ensure_preview_metadata(
+        self,
+        list_document: dict[str, Any],
+        ) -> dict[str, Any]:
+        """ Backfill ``preview``/``newsCount`` for lists that never had them
+        
+        Lists loaded from seed data (or created before previews existed) have no
+        ``preview`` key, so their overview card would be empty until a write
+        (add/remove/reorder) refreshed it. ``preview: None`` is a valid stored
+        value (empty list) and is NOT recomputed.
+        """
+        if "preview" in list_document:
+            return list_document
+        
+        preview_post, news_count = await self._refresh_list_preview(list_document)
+        
+        return{**list_document,"preview":preview_post, "newsCount": news_count}
+    
+    async def _refresh_list_preview(
+        self,
+        list_document: dict[str, Any],
+    ) -> tuple[dict[str, Any] | None, int]:
+    
         sort_criteria = list_document.get("defaultSort", "manual")
         list_post_documents = await self.lists_repository.find_list_post_documents_for_list(
             str(list_document["_id"])
@@ -409,6 +434,8 @@ class ListService:
             preview_post,
             news_count=len(sorted_items),
         )
+        
+        return preview_post, len(sorted_items)
 
     async def _build_list_post_items(
         self,

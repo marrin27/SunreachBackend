@@ -18,7 +18,10 @@ class FakeListsRepository:
     async def find_list_post_documents_for_list(self, list_id):
         return [item for item in self.list_posts if item["listId"] == list_id]
 
-
+    async def update_list_preview(self, list_id,preview, news_count):
+        self.preview_updates = getattr(self,"preview_updates", [])
+        self.preview_updates.append((list_id, preview, news_count))
+        
 class FakePostRepository:
     def __init__(self, posts=None, users=None, forums=None):
         self.posts = posts or {}
@@ -143,3 +146,33 @@ async def test_list_posts_are_post_envelopes_with_batched_lookups():
 
 async def _fake_list(list_id):
     return {"_id": list_id, "defaultSort": "manual", "visibility": "public"}
+
+
+async def test_list_overview_backfills_preview_for_lists_without_one():
+    """Seeded lists have no `preview` key; the overview must still get one."""
+    post_repository = FakePostRepository(
+        posts={"post-1": _post("post-1")},
+        users=USERS,
+        forums=FORUMS,
+    )
+    lists_repository = FakeListsRepository(
+        own_lists=[
+            {"_id":"list-1", "createdByUserId": "user-1", "preview": None}
+        ],
+        list_posts=[
+            {"_id": "lp-1", "listId": "list-1", "postId":"post-1", "position": 0},
+        ],
+    )
+    
+    result = await _service(post_repository, lists_repository).list_my_and_saved_lists(
+        {"_id": "user-1"}
+    )
+    items = {item["_id"]: item for item in result["items"]}
+    
+    assert items["list-1"]["preview"]["entityId"] == "post-1"
+    assert items["list-1"]["newsCount"] == 1
+    # An explicitly empty list (`preview: None`) is not recomputed.
+    assert items["list-2"]["preview"] is None
+    assert [update[0] for update in lists_repository.preview_updates] == ["list-1"]
+    
+    
