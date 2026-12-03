@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import re
 import secrets
@@ -42,6 +43,7 @@ post_id_ALPHABET = string.ascii_letters + string.digits
 post_id_LENGTH = 8
 MAX_post_id_ATTEMPTS = 8
 PARENT_COMMENTS_PREVIEW_LIMIT = 10
+REPLIES_PREVIEW_LIMIT = 3
 TOPIC_KEYWORD_MIN_LENGTH = 4
 TOPIC_MAX_KEYWORDS = 6
 TOPIC_FILL_POOL_SIZE = 100
@@ -233,6 +235,7 @@ class PostService:
             comments=comments,
             limit=limit,
             parent_comment=None,
+            post_id=str(document["_id"]),
         )
 
     async def list_comment_replies(
@@ -953,17 +956,13 @@ class PostService:
             limit=PARENT_COMMENTS_PREVIEW_LIMIT + 1,
         )
         page_comments = parent_comments[:PARENT_COMMENTS_PREVIEW_LIMIT]
-        authors_by_id = await self._hydrate_comment_authors(self.post_repository, page_comments)
 
         return PostDetailResponse(
             item=await self._build_post_item(document, include_all_pages=True),
-            parentComments=[
-                self._build_comment_response(
-                    comment,
-                    author_doc=authors_by_id.get(str(comment.get("authorId"))),
-                )
-                for comment in page_comments
-            ],
+            parentComments=await self._build_parent_comment_responses(
+                post_id=str(document["_id"]),
+                parent_comments=page_comments,
+            ),
             parentCommentsLimit=PARENT_COMMENTS_PREVIEW_LIMIT,
             parentCommentsNextCursor=self._build_comment_next_cursor(
                 page_comments
@@ -979,19 +978,32 @@ class PostService:
         comments: list[dict[str, Any]],
         limit: int,
         parent_comment: str | None,
+        post_id: str | None = None,
     ) -> PostCommentsPageResponse:
         page_comments = comments[:limit]
         has_more = len(comments) > limit
-        authors_by_id = await self._hydrate_comment_authors(self.post_repository, page_comments)
 
-        return PostCommentsPageResponse(
-            items=[
+        if parent_comment is None and post_id is not None:
+            # Top-level pages carry a reply preview for every comment.
+            items = await self._build_parent_comment_responses(
+                post_id=post_id,
+                parent_comments=page_comments,
+            )
+        else:
+            authors_by_id = await self._hydrate_comment_authors(
+                self.post_repository,
+                page_comments,
+            )
+            items = [
                 self._build_comment_response(
                     comment,
                     author_doc=authors_by_id.get(str(comment.get("authorId"))),
                 )
                 for comment in page_comments
-            ],
+            ]
+
+        return PostCommentsPageResponse(
+            items=items,
             nextCursor=self._build_comment_next_cursor(page_comments)
             if has_more
             else None,
@@ -999,6 +1011,62 @@ class PostService:
             limit=limit,
             parentComment=parent_comment,
         )
+
+    async def _build_parent_comment_responses(
+        self,
+        *,
+        post_id: str,
+        parent_comments: list[dict[str, Any]],
+    ) -> list[PostComment]:
+        """Build top-level comments, each with its first replies attached.
+
+        Without this the client would only learn about replies after opening a
+        single comment thread, so sub-comments never showed in the comment list.
+        """
+        reply_pages = await asyncio.gather(
+            *[
+                self.post_comments_repository.find_replies(
+                    post_id=post_id,
+                    parent_comment=str(parent["_id"]),
+                    limit=REPLIES_PREVIEW_LIMIT + 1,
+                )
+                for parent in parent_comments
+            ]
+        )
+        all_comments = [
+            *parent_comments,
+            *[reply for page in reply_pages for reply in page[:REPLIES_PREVIEW_LIMIT]],
+        ]
+        authors_by_id = await self._hydrate_comment_authors(
+            self.post_repository,
+            all_comments,
+        )
+
+        def build(document: dict[str, Any], **extra: Any) -> PostComment:
+            return self._build_comment_response(
+                document,
+                author_doc=authors_by_id.get(str(document.get("authorId"))),
+                **extra,
+            )
+
+        responses: list[PostComment] = []
+
+        for parent, page in zip(parent_comments, reply_pages, strict=True):
+            visible = page[:REPLIES_PREVIEW_LIMIT]
+            has_more = len(page) > REPLIES_PREVIEW_LIMIT
+            responses.append(
+                build(
+                    parent,
+                    replies=[build(reply) for reply in visible],
+                    replies_limit=REPLIES_PREVIEW_LIMIT,
+                    replies_next_cursor=(
+                        self._build_comment_next_cursor(visible) if has_more else None
+                    ),
+                    has_more_replies=has_more,
+                )
+            )
+
+        return responses
 
     @classmethod
     def _build_comment_next_cursor(
@@ -1056,6 +1124,11 @@ class PostService:
         cls,
         document: dict[str, Any],
         author_doc: dict[str, Any] | None = None,
+        *,
+        replies: list[PostComment] | None = None,
+        replies_limit: int = 0,
+        replies_next_cursor: str | None = None,
+        has_more_replies: bool = False,
     ) -> PostComment:
         jsonable_document = cls._to_jsonable(document)
 
@@ -1083,6 +1156,10 @@ class PostService:
                 "positionId": jsonable_document.get("positionId"),
                 "createdAt": jsonable_document["createdAt"],
                 "updatedAt": jsonable_document["updatedAt"],
+                "replies": replies or [],
+                "repliesLimit": replies_limit,
+                "repliesNextCursor": replies_next_cursor,
+                "hasMoreReplies": has_more_replies,
             }
         )
 

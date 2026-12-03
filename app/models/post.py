@@ -132,6 +132,15 @@ class PostComment(BaseModel):
     positionId: str | None = None
     createdAt: datetime
     updatedAt: datetime
+    # Reply preview, filled only for top-level comments: the first replies plus the
+    # cursor to fetch the rest from the comment replies endpoint.
+    replies: list[PostComment] = Field(default_factory=list)
+    repliesLimit: int = 0
+    repliesNextCursor: str | None = None
+    hasMoreReplies: bool = False
+
+
+PostComment.model_rebuild()
 
 
 class ForumListResponse(BaseModel):
