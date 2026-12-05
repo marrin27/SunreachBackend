@@ -131,8 +131,15 @@ class PostRepository:
         )
 
     async def find_forum_by_forum_id(self, forum_id: str) -> dict[str, Any] | None:
-        """Find a forum by route slug."""
-        return await self.forums_collection.find_one({"routeSlug": forum_id})
+        """Find a forum by route slug, falling back to its id.
+
+        Post routes are built from `routeSlug`, which the response mapper
+        replaces with the forum `_id` when the forum has no slug. Resolving
+        both keeps every route the API emits resolvable.
+        """
+        return await self.forums_collection.find_one(
+            {"$or": [{"routeSlug": forum_id}, *self._build_id_filters(forum_id)]}
+        )
 
     async def find_forum_by_id(self, forum_id: str) -> dict[str, Any] | None:
         """Find a forum by string or ObjectId identifier."""

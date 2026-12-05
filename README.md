@@ -1,7 +1,7 @@
 # 📰 Sunreach (Backend)
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-early%20alpha-orange)]()
+![Status](https://img.shields.io/badge/status-early%20alpha-orange)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 **Sunreach Backend** is the backend API powering the **Sunreach** social news platform.
@@ -505,6 +505,14 @@ Authorization: Bearer ACCESS_JWT
 more news than the preview returns, `hasMoreNews` is `true` and
 `recentNewsLimit` reports the preview size.
 
+`recentNews` only contains news published in the user's own container
+(`container.type = "user"`, global scope). News the user wrote inside a forum
+belongs to that forum and is never listed on the public profile.
+
+Post detail routes for forums (`/f/{forumRef}/...`) accept either the forum
+`routeSlug` or its `_id`; when a forum has no slug the API emits the `_id` as
+the route segment, so both must resolve.
+
 ### Followed Users
 
 The users collection endpoint returns the public profiles followed by the
@@ -528,6 +536,11 @@ Authorization: Bearer ACCESS_JWT
 It returns `{ "items": [{ "id", "handle", "displayName", "avatarUrl" }], "count": N }`
 for the same users, without stats, bio, cover or tags. `handle` is returned
 without a leading `@`.
+
+`GET /api/v1/users/{userId}` returns `stats.forumMemberships` as stored in the
+user document. Like the other `stats` values (`followers`, `following`, `news`,
+`highlights`) it is a synthetic figure written by the user generator, not derived
+from the `forum_memberships` collection.
 
 ## 🖼️ Media Storage
 
@@ -746,6 +759,16 @@ Authorization: Bearer ACCESS_JWT
 
 Both use cursor-based pagination (`limit` `1`–`50`, default `10`).
 
+Each parent comment in the first list embeds a preview of its replies:
+`replies` (up to 3, oldest first), `repliesLimit`, `repliesNextCursor` and
+`hasMoreReplies`. Use the `/replies` endpoint with `repliesNextCursor` to load
+the rest. Replies are single-level: a reply's `parentComment` is its parent
+comment id.
+
+> There is no endpoint yet to create comments or replies (`POST .../comments`).
+> The frontend keeps the composers visible and shows a "pending endpoint"
+> notice; anything typed there is not saved.
+
 ## 🏛️ Forums
 
 All forums are public to authenticated users.
@@ -857,7 +880,7 @@ reason
 
 Indexes are created on startup for users and refresh tokens.
 
-### Lists
+### List Documents
 
 List documents use string `_id` values and these fields:
 

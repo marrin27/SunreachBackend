@@ -238,6 +238,8 @@ class UserService:
     def _build_public_news_query(user_id: str) -> dict[str, Any]:
         return {
             "authorId": user_id,
+            # Forum posts belong to their forum and never to the public profile.
+            "container.type": "user",
             "type": "news",
             "visibility.scope": "global",
             "status": "published",

@@ -123,6 +123,7 @@ def build_public_user_profile(user_doc: dict[str, Any]) -> PublicUserProfile:
             "followers": _safe_int(stats.get("followers")),
             "news": _safe_int(stats.get("news")),
             "highlights": _safe_int(stats.get("highlights")),
+            "forumMemberships": _safe_int(stats.get("forumMemberships")),
         },
         "reputation": _safe_int(user_doc.get("reputation")),
         "highlights": _safe_list_of_strings(user_doc.get("highlights")),

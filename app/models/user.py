@@ -13,6 +13,7 @@ class ProfileStats(BaseModel):
     followers: int = Field(default=0, ge=0)
     news: int = Field(default=0, ge=0)
     highlights: int = Field(default=0, ge=0)
+    forumMemberships: int = Field(default=0, ge=0)
 
 
 class JoinedDate(BaseModel):
