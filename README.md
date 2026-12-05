@@ -174,6 +174,7 @@ app/
 scripts/
 |-- backfill_list_previews.py
 |-- backfill_news_reputation_scores.py
+|-- migrate_user_stats.py
 `-- seed_database.py
 tests/
 ```
@@ -429,8 +430,8 @@ Response:
     "stats": {
       "following": 0,
       "followers": 0,
-      "news": 0,
-      "highlights": 0
+      "posts": 0,
+      "forumMemberships": 0
     },
     "reputation": 0,
     "highlights": [],
@@ -538,9 +539,15 @@ for the same users, without stats, bio, cover or tags. `handle` is returned
 without a leading `@`.
 
 `GET /api/v1/users/{userId}` returns `stats.forumMemberships` as stored in the
-user document. Like the other `stats` values (`followers`, `following`, `news`,
-`highlights`) it is a synthetic figure written by the user generator, not derived
-from the `forum_memberships` collection.
+user document. Like the other `stats` values (`followers`, `following`, `posts`)
+it is a synthetic figure written by the user generator, not derived from the
+`forum_memberships` collection. `stats.posts` is the total number of published
+posts (news and opinions together), matching the "Posts" label in the UI.
+
+Databases seeded before this rename still hold `stats.news` and
+`stats.highlights`. Either re-seed `users`, or run
+`python scripts/migrate_user_stats.py [--dry-run]` (idempotent: renames
+`stats.news` to `stats.posts` and drops `stats.highlights`).
 
 ## 🖼️ Media Storage
 

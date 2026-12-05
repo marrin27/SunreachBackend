@@ -11,8 +11,7 @@ class ProfileStats(BaseModel):
 
     following: int = Field(default=0, ge=0)
     followers: int = Field(default=0, ge=0)
-    news: int = Field(default=0, ge=0)
-    highlights: int = Field(default=0, ge=0)
+    posts: int = Field(default=0, ge=0)
     forumMemberships: int = Field(default=0, ge=0)
 
 
