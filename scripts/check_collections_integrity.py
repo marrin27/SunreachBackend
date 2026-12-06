@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""check_collections_integrity.py - referential-integrity check over ./collections/*.json.
+
+Prints one line per relation (OK/FAIL, total, unresolved) and exits 1 if any
+relation has unresolved references.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data_generators'))
+
+from json_io import dumps_compact, parse_json  # noqa: E402
+from jsutil import console_log, js_str, js_truthy, setup_io  # noqa: E402
+
+
+def read_json(p):
+    with open(p, 'rb') as fh:
+        b = fh.read()
+    if len(b) >= 2 and b[0] == 0xFF and b[1] == 0xFE:
+        s = b[: len(b) // 2 * 2].decode('utf-16-le', errors='replace')
+    elif len(b) >= 2 and b[0] == 0xFE and b[1] == 0xFF:
+        s = b[2: 2 + (len(b) - 2) // 2 * 2].decode('utf-16-be', errors='replace')
+    else:
+        s = b.decode('utf-8', errors='replace')
+    if s.startswith('\ufeff'):
+        s = s[1:]
+    return parse_json(s)
+
+
+def id_val(v):
+    if isinstance(v, dict) and '$oid' in v:
+        return v['$oid']
+    return v
+
+
+def sid(v):
+    return None if v is None else js_str(id_val(v))
+
+
+def _and_path(obj, key):
+    """`obj && obj[key]`: returns obj itself when it is falsy, like JS."""
+    if not js_truthy(obj):
+        return obj
+    return obj.get(key) if isinstance(obj, dict) else None
+
+
+def main():
+    directory = os.path.abspath(os.path.join(os.getcwd(), 'collections'))
+    names = ['users', 'forums', 'posts', 'post_comments', 'post_interactions', 'user_lists', 'list_posts',
+             'saved_lists', 'follows', 'forum_memberships', 'notifications', 'reports', 'trends',
+             'user_settings', 'credentials']
+    data = {}
+    for n in names:
+        p = os.path.join(directory, n + '.json')
+        data[n] = read_json(p) if os.path.exists(p) else []
+
+    def ids(name):
+        return {s for s in (sid(x.get('_id')) for x in data[name]) if s}
+
+    user_ids, forum_ids, post_ids = ids('users'), ids('forums'), ids('posts')
+    comment_ids, list_ids = ids('post_comments'), ids('user_lists')
+
+    checks = []
+
+    def add(label, arr, field_fn, ok_fn):
+        unresolved = 0
+        examples = []
+        for item in arr:
+            v = field_fn(item)
+            if not ok_fn(v, item):
+                unresolved += 1
+                if len(examples) < 3:
+                    examples.append({'_id': sid(item.get('_id')), 'ref': sid(v)})
+        checks.append({'relation': label, 'total': len(arr), 'unresolved': unresolved, 'examples': examples})
+
+    g = lambda k: (lambda x: x.get(k))  # noqa: E731
+
+    add('users._id present', data['users'], g('_id'), lambda v, i: sid(v) is not None)
+    add('forums._id present', data['forums'], g('_id'), lambda v, i: sid(v) is not None)
+    add('forums.createdByUserId -> users._id (if present)', data['forums'], g('createdByUserId'),
+        lambda v, item: sid(v) in user_ids if 'createdByUserId' in item else True)
+    add('posts.authorId -> users._id', data['posts'], g('authorId'), lambda v, i: sid(v) in user_ids)
+
+    def container_ok(v, item):
+        t = _and_path(item.get('container'), 'type')
+        if t == 'user':
+            return sid(v) in user_ids
+        if t == 'forum':
+            return sid(v) in forum_ids
+        return False
+
+    add('posts.container.id -> users|forums by type', data['posts'], lambda x: _and_path(x.get('container'), 'id'), container_ok)
+    add('post_comments.postId -> posts._id', data['post_comments'], g('postId'), lambda v, i: sid(v) in post_ids)
+    add('post_comments.authorId -> users._id', data['post_comments'], g('authorId'), lambda v, i: sid(v) in user_ids)
+    add('post_comments.parentComment -> post_comments._id|null', data['post_comments'], g('parentComment'),
+        lambda v, i: v is None or sid(v) in comment_ids)
+    add('post_interactions.postId -> posts._id', data['post_interactions'], g('postId'), lambda v, i: sid(v) in post_ids)
+    add('post_interactions.userId -> users._id', data['post_interactions'], g('userId'), lambda v, i: sid(v) in user_ids)
+    add('user_lists.createdByUserId -> users._id', data['user_lists'], g('createdByUserId'), lambda v, i: sid(v) in user_ids)
+    add('list_posts.listId -> user_lists._id', data['list_posts'], g('listId'), lambda v, i: sid(v) in list_ids)
+    add('list_posts.postId -> posts._id', data['list_posts'], g('postId'), lambda v, i: sid(v) in post_ids)
+    add('list_posts.addedByUserId -> users._id', data['list_posts'], g('addedByUserId'), lambda v, i: sid(v) in user_ids)
+    add('saved_lists.userId -> users._id', data['saved_lists'], g('userId'), lambda v, i: sid(v) in user_ids)
+    add('saved_lists.listId -> user_lists._id', data['saved_lists'], g('listId'), lambda v, i: sid(v) in list_ids)
+    add('follows.followerId -> users._id', data['follows'], g('followerId'), lambda v, i: sid(v) in user_ids)
+    add('follows.followedId -> users._id', data['follows'], g('followedId'), lambda v, i: sid(v) in user_ids)
+    add('forum_memberships.userId -> users._id', data['forum_memberships'], g('userId'), lambda v, i: sid(v) in user_ids)
+    add('forum_memberships.forumId -> forums._id', data['forum_memberships'], g('forumId'), lambda v, i: sid(v) in forum_ids)
+    add('notifications.recipientId -> users._id', data['notifications'], g('recipientId'), lambda v, i: sid(v) in user_ids)
+    add('notifications.actorId -> users._id|null', data['notifications'], g('actorId'),
+        lambda v, i: v is None or sid(v) in user_ids)
+
+    def source_has(item, key):
+        s = item.get('source')
+        return js_truthy(s) and isinstance(s, dict) and key in s
+
+    for key, label, pool in (('postId', 'notifications.source.postId -> posts._id (when present)', post_ids),
+                             ('commentId', 'notifications.source.commentId -> post_comments._id (when present)', comment_ids),
+                             ('replyId', 'notifications.source.replyId -> post_comments._id (when present)', comment_ids)):
+        add(label, data['notifications'], (lambda k: lambda x: _and_path(x.get('source'), k))(key),
+            (lambda k, p: lambda v, item: True if not source_has(item, k) else sid(v) in p)(key, pool))
+
+    # reports: handle observed schema (userId/postId/commentId) and possible targetType/targetId forms
+    add('reports.userId|reporterId -> users._id (when present)', data['reports'],
+        lambda x: x.get('userId') if x.get('userId') is not None else x.get('reporterId'),
+        lambda v, item: sid(v) in user_ids if ('userId' in item or 'reporterId' in item) else True)
+    add('reports.postId -> posts._id (when present)', data['reports'], g('postId'),
+        lambda v, item: sid(v) in post_ids if 'postId' in item else True)
+    add('reports.commentId -> post_comments._id (when present)', data['reports'], g('commentId'),
+        lambda v, item: sid(v) in comment_ids if 'commentId' in item else True)
+    add('reports.reportedUserId -> users._id (when present)', data['reports'], g('reportedUserId'),
+        lambda v, item: sid(v) in user_ids if 'reportedUserId' in item else True)
+    add('reports.forumId -> forums._id (when present)', data['reports'], g('forumId'),
+        lambda v, item: sid(v) in forum_ids if 'forumId' in item else True)
+
+    def target_ok(item, _unused=None):
+        if 'targetType' not in item and 'targetId' not in item:
+            return True
+        t = item.get('targetType')
+        tid = sid(item.get('targetId'))
+        if t == 'post':
+            return tid in post_ids
+        if t == 'comment':
+            return tid in comment_ids
+        if t in ('user', 'profile'):
+            return tid in user_ids
+        if t == 'forum':
+            return tid in forum_ids
+        return False
+
+    add('reports.target post/comment/user/forum by targetType/targetId (if present)', data['reports'],
+        lambda x: x, lambda item, _i: target_ok(item))
+    add('user_settings.userId -> users._id', data['user_settings'], g('userId'), lambda v, i: sid(v) in user_ids)
+    add('credentials.userId -> users._id (if present)', data['credentials'], g('userId'),
+        lambda v, item: sid(v) in user_ids if 'userId' in item else True)
+    add('trends._id present', data['trends'], g('_id'), lambda v, i: sid(v) is not None)
+
+    has_unresolved = False
+    for c in checks:
+        status = 'FAIL' if c['unresolved'] else 'OK'
+        if c['unresolved']:
+            has_unresolved = True
+        console_log(f"{status}\t{c['relation']}\t{c['unresolved']}/{c['total']}")
+        if c['unresolved']:
+            for ex in c['examples']:
+                console_log(f'  example: {dumps_compact(ex)}')
+    return 1 if has_unresolved else 0
+
+
+if __name__ == '__main__':
+    setup_io()
+    sys.exit(main())

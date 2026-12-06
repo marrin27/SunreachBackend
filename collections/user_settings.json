@@ -1,0 +1,422 @@
+[
+  {
+    "_id": "e355064922c21c87b2164de2",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "847dbd5bd4ffc136fea0e2e2"
+  },
+  {
+    "_id": "834d1fdfd1c820b7342bb178",
+    "locale": "fr",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "536ef68d6d6751de5b051561"
+  },
+  {
+    "_id": "b7008954d21bec827eec9aec",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "6be11f62ccfb1a1c256b23a8"
+  },
+  {
+    "_id": "417c1dc2ffc10dabdf870f34",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "7dbac23a6f669340a1d09104"
+  },
+  {
+    "_id": "67d27e743d1d02f0d41809d8",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "573f0938f50513a51aa82288"
+  },
+  {
+    "_id": "e33120398ed220bd2b668bd4",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "73524899bc37bf5d51ba67b5"
+  },
+  {
+    "_id": "eb8e0a1faf374de435ed118c",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "none",
+    "userId": "009389d6b1336d7e6ae41843"
+  },
+  {
+    "_id": "1339d3680088f35a23972ce9",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "24eff07b0fdc3d13968d0abf"
+  },
+  {
+    "_id": "69d8742849dcee90a29c890f",
+    "locale": "en",
+    "theme": "light",
+    "notificationDelivery": "in-app",
+    "userId": "12601d97db5cdab514e44e5b"
+  },
+  {
+    "_id": "8efed378df82d34579ebfa79",
+    "locale": "en-GB",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "3c22e7ea14d341badc70a573"
+  },
+  {
+    "_id": "af931d6119aec3ffdbd778cf",
+    "locale": "en",
+    "theme": "dark",
+    "notificationDelivery": "in-app",
+    "userId": "58200d53f0a116b48d737f32"
+  },
+  {
+    "_id": "d7eb515b89e1a9d7f7f9b4e0",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "push",
+    "userId": "b721ef74c67719dff7085354"
+  },
+  {
+    "_id": "250a98f4a389fbb455b12255",
+    "locale": "en-US",
+    "theme": "system",
+    "notificationDelivery": "none",
+    "userId": "46c005ecf6cc525b12401809"
+  },
+  {
+    "_id": "dff43db810a8fcf2ea1dcd23",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "push",
+    "userId": "666d92938ab3d9d4fb9101a5"
+  },
+  {
+    "_id": "a261b173e7ca5ae63647712d",
+    "locale": "fr",
+    "theme": "dark",
+    "notificationDelivery": "none",
+    "userId": "bd84a2225456480ceaaeac3a"
+  },
+  {
+    "_id": "08ddcb3a7409da35196069a1",
+    "locale": "de",
+    "theme": "light",
+    "notificationDelivery": "push",
+    "userId": "ea2a2961f94a71c035cba738"
+  },
+  {
+    "_id": "b3057902d06b2b987dc2fef8",
+    "locale": "en-GB",
+    "theme": "system",
+    "notificationDelivery": "push",
+    "userId": "acfb65c3ce6011e432548b6f"
+  },
+  {
+    "_id": "6c425d0bcd18888efa42f546",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "push",
+    "userId": "876d247eea5d0d36efb49c2e"
+  },
+  {
+    "_id": "15ef3d71fa942d1a4e0af902",
+    "locale": "es",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "1d909d1d777756c332628bda"
+  },
+  {
+    "_id": "99870cc885d08b968641c064",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "none",
+    "userId": "9a4b303c8dbf889750a9d8c5"
+  },
+  {
+    "_id": "1238e8684203880d911d2474",
+    "locale": "en-US",
+    "theme": "dark",
+    "notificationDelivery": "in-app",
+    "userId": "138fb067587ad58e18769f97"
+  },
+  {
+    "_id": "bb05bb1d642500d4f6294f4b",
+    "locale": "en",
+    "theme": "light",
+    "notificationDelivery": "none",
+    "userId": "40ad8ea157f482857357112b"
+  },
+  {
+    "_id": "3755bdd2b4d507bf6a224f13",
+    "locale": "es",
+    "theme": "dark",
+    "notificationDelivery": "in-app",
+    "userId": "c2b96c1973097884f8015ac8"
+  },
+  {
+    "_id": "0b779641c3090dba2b285f05",
+    "locale": "fr",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "d9f0cf2da336730bd4a75c56"
+  },
+  {
+    "_id": "88fc01cf22b591473e1323a8",
+    "locale": "fr",
+    "theme": "dark",
+    "notificationDelivery": "in-app",
+    "userId": "eb937744bfefdf713c5130a6"
+  },
+  {
+    "_id": "a25378b1dbb40c853cc43ea5",
+    "locale": "en-GB",
+    "theme": "system",
+    "notificationDelivery": "none",
+    "userId": "ea72dade0be56879cea396af"
+  },
+  {
+    "_id": "2a58da97bda364d73d5682de",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "4c00d8846b9e57bf459f0983"
+  },
+  {
+    "_id": "abd16dcf04967911862ecb6a",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "b1fd84799a3ec9f0c13e300e"
+  },
+  {
+    "_id": "50e2daac019c654ab646aeaf",
+    "locale": "de",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "205888af3a3f445fee8e2b7e"
+  },
+  {
+    "_id": "9c536868d148bbe241d4369f",
+    "locale": "en",
+    "theme": "light",
+    "notificationDelivery": "email",
+    "userId": "85ff1829ed657da385350426"
+  },
+  {
+    "_id": "0cf4e9626f23d19250868308",
+    "locale": "en-GB",
+    "theme": "light",
+    "notificationDelivery": "in-app",
+    "userId": "2d24943dcdb3f64951d8bfc3"
+  },
+  {
+    "_id": "3329ae6e3c4835f4b21423a6",
+    "locale": "en",
+    "theme": "light",
+    "notificationDelivery": "in-app",
+    "userId": "ab30fc91a306283aadcec83e"
+  },
+  {
+    "_id": "3f4e435647404b764e7b9eff",
+    "locale": "es",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "93f595ecc2f496c929a7eb55"
+  },
+  {
+    "_id": "7041b81273f5b38fa3834702",
+    "locale": "en",
+    "theme": "light",
+    "notificationDelivery": "none",
+    "userId": "81363ea1ade0a7c8bb5281ad"
+  },
+  {
+    "_id": "1e26bfa65e51979f0d1ba934",
+    "locale": "de",
+    "theme": "system",
+    "notificationDelivery": "push",
+    "userId": "ec1d26ca07f60b88fa6500a0"
+  },
+  {
+    "_id": "be2eb5cf79053cf38955c1ad",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "3102e7fd655b8f9a4da15136"
+  },
+  {
+    "_id": "34997de4699115ce76224002",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "a35e18e96eeef8ba2ca7ef96"
+  },
+  {
+    "_id": "d2813b8b660dd7fc0d3d7a9e",
+    "locale": "en",
+    "theme": "dark",
+    "notificationDelivery": "email",
+    "userId": "51bd13bdbe8034ad87729743"
+  },
+  {
+    "_id": "770acf25d53cbebf9aa77629",
+    "locale": "de",
+    "theme": "dark",
+    "notificationDelivery": "in-app",
+    "userId": "0bfac37a4f04d0cb4f3369b6"
+  },
+  {
+    "_id": "6c596893797c8a7dc370c459",
+    "locale": "en",
+    "theme": "light",
+    "notificationDelivery": "push",
+    "userId": "04e31d44092e1dac1d5a7c07"
+  },
+  {
+    "_id": "d6e472197b9a9b6ded425680",
+    "locale": "en-GB",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "b14b795c8b2124cbb8cdc8dc"
+  },
+  {
+    "_id": "3cea8a790361eb4b8c682bc7",
+    "locale": "es",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "5d7c57a33c12f80ea59d6d7a"
+  },
+  {
+    "_id": "4d8b2bf9c48b94ec7706b1a7",
+    "locale": "en-GB",
+    "theme": "light",
+    "notificationDelivery": "in-app",
+    "userId": "e4b6beda450f2836696e0c38"
+  },
+  {
+    "_id": "41e1af5886872f3281e6f043",
+    "locale": "en-GB",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "5e6748e46a7d4804480877f8"
+  },
+  {
+    "_id": "50c3e220be5da67b4bf6fc81",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "7dd270de8b78e0075be61983"
+  },
+  {
+    "_id": "0862f36940dac2c17db08e85",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "push",
+    "userId": "d5305ac817e6a20f67e5f656"
+  },
+  {
+    "_id": "b7953c72871bfc26ac438982",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "none",
+    "userId": "573d7c704b4e2b309feb3238"
+  },
+  {
+    "_id": "2471eb602ff66cb3e6bf0785",
+    "locale": "en",
+    "theme": "dark",
+    "notificationDelivery": "push",
+    "userId": "a421619ce3b06a300b383256"
+  },
+  {
+    "_id": "4fae36b71398c6bb3d00d8b3",
+    "locale": "en-US",
+    "theme": "light",
+    "notificationDelivery": "none",
+    "userId": "1762d004b5f0c17734ae9fce"
+  },
+  {
+    "_id": "6d9c75c6ae257599f9f21b6a",
+    "locale": "en",
+    "theme": "light",
+    "notificationDelivery": "in-app",
+    "userId": "fdf9bf124974444410254eed"
+  },
+  {
+    "_id": "64d02c0b8ad9b46e72c05960",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "4077b20dc271978056d10fde"
+  },
+  {
+    "_id": "400a42732d4451f4394ebe01",
+    "locale": "en",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "b71148cb8e6ba1be41440f57"
+  },
+  {
+    "_id": "0e4c1519b54d53530a2730d5",
+    "locale": "en-US",
+    "theme": "system",
+    "notificationDelivery": "email",
+    "userId": "a74f8179ccbe8260e94a6b10"
+  },
+  {
+    "_id": "f358ae57d964c8ff1e689c20",
+    "locale": "de",
+    "theme": "system",
+    "notificationDelivery": "in-app",
+    "userId": "cbc8d0a9e0f68bb5a16966b4"
+  },
+  {
+    "_id": "b0c73f543c57ab12892cbdf8",
+    "locale": "en",
+    "theme": "dark",
+    "notificationDelivery": "in-app",
+    "userId": "44cafb2a525c1507b163db3f"
+  },
+  {
+    "_id": "1529e4835069062b6ce63955",
+    "locale": "en",
+    "theme": "dark",
+    "notificationDelivery": "email",
+    "userId": "a723314472ea28e557dc25bf"
+  },
+  {
+    "_id": "a32e3f27c9ceccd4b25d6f59",
+    "locale": "en",
+    "theme": "dark",
+    "notificationDelivery": "email",
+    "userId": "5a081401b8316bc62fedbf44"
+  },
+  {
+    "_id": "6f864e42f6efe9e4273d85a4",
+    "locale": "en-GB",
+    "theme": "dark",
+    "notificationDelivery": "in-app",
+    "userId": "877f89470cde10985f894b89"
+  },
+  {
+    "_id": "ecde8e195ea1f8988a4888ea",
+    "locale": "en-GB",
+    "theme": "dark",
+    "notificationDelivery": "email",
+    "userId": "b18e49de13d449a66b3038f5"
+  },
+  {
+    "_id": "bdb116990980e547fbe26e2c",
+    "locale": "en-GB",
+    "theme": "light",
+    "notificationDelivery": "push",
+    "userId": "49fc9ac68f944e2144774a9a"
+  }
+]

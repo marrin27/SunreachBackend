@@ -1,0 +1,122 @@
+[
+  {
+    "_id": "487f2b26181560a3aa801727",
+    "name": "Read Later",
+    "description": "Private folder for long-form pieces I want to get back to when I have time.",
+    "visibility": "private",
+    "defaultSort": "addedRecent",
+    "createdAt": "2025-01-08T01:13:37.396Z",
+    "updatedAt": "2025-01-08T01:13:37.396Z",
+    "createdByUserId": "009389d6b1336d7e6ae41843"
+  },
+  {
+    "_id": "9819b5a0ffb4b09a7cb0afed",
+    "name": "Daily Commute",
+    "description": "Transit, bike-share and traffic alerts collected so they’re handy every morning.",
+    "visibility": "public",
+    "defaultSort": "addedRecent",
+    "createdAt": "2024-03-27T15:35:45.470Z",
+    "updatedAt": "2024-03-27T15:35:45.470Z",
+    "createdByUserId": "04e31d44092e1dac1d5a7c07"
+  },
+  {
+    "_id": "6a78280b011297f22d745f3d",
+    "name": "Weekend Culture",
+    "description": "Events, exhibitions and interviews to go through calmly before Saturday.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2026-03-16T20:20:55.112Z",
+    "updatedAt": "2026-03-16T20:20:55.112Z",
+    "createdByUserId": "0bfac37a4f04d0cb4f3369b6"
+  },
+  {
+    "_id": "0485275536809a418cc9fdbd",
+    "name": "Local Emergencies",
+    "description": "Civil protection alerts and cross-checked reports from fire, police and verified neighbors.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2026-03-19T08:18:32.988Z",
+    "updatedAt": "2026-03-19T08:18:32.988Z",
+    "createdByUserId": "12601d97db5cdab514e44e5b"
+  },
+  {
+    "_id": "3c9fe80cd5896c3d7a061b65",
+    "name": "Investigations Tracker",
+    "description": "Dossier of ongoing reporting I need to review and cross-reference with other sources.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2024-06-30T21:40:59.822Z",
+    "updatedAt": "2024-10-27T06:40:22.542Z",
+    "createdByUserId": "138fb067587ad58e18769f97"
+  },
+  {
+    "_id": "6c626e006e168b211a38aa3c",
+    "name": "Energy & Climate",
+    "description": "News and analysis on the energy transition, pricing and climate policy.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2024-10-12T18:22:43.759Z",
+    "updatedAt": "2024-10-12T18:22:43.759Z",
+    "createdByUserId": "1762d004b5f0c17734ae9fce"
+  },
+  {
+    "_id": "afbdcecdf6791890fff5ac14",
+    "name": "Active Forums",
+    "description": "Tracking list for the forums I’m actively participating in.",
+    "visibility": "private",
+    "defaultSort": "manual",
+    "createdAt": "2025-05-01T08:03:51.803Z",
+    "updatedAt": "2026-08-20T02:01:47.968Z",
+    "createdByUserId": "1d909d1d777756c332628bda"
+  },
+  {
+    "_id": "7a6f143bf011afb762b32323",
+    "name": "Sports Highlights",
+    "description": "Competitions, analysis and standout sports stories.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2024-08-06T07:12:27.852Z",
+    "updatedAt": "2025-10-13T12:04:37.028Z",
+    "createdByUserId": "205888af3a3f445fee8e2b7e"
+  },
+  {
+    "_id": "94252b281fbb67bf7988fe30",
+    "name": "Civic Tech",
+    "description": "Local innovation, open government and citizen labs.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2025-05-12T01:40:20.960Z",
+    "updatedAt": "2025-10-14T02:54:29.020Z",
+    "createdByUserId": "24eff07b0fdc3d13968d0abf"
+  },
+  {
+    "_id": "43d5b602f5650de12b15c916",
+    "name": "Public Health",
+    "description": "Health alerts, studies and community wellbeing recommendations.",
+    "visibility": "private",
+    "defaultSort": "manual",
+    "createdAt": "2025-05-05T09:26:28.503Z",
+    "updatedAt": "2026-05-24T00:50:55.767Z",
+    "createdByUserId": "2d24943dcdb3f64951d8bfc3"
+  },
+  {
+    "_id": "3b8958247d5ddeff1be91983",
+    "name": "Housing Watch",
+    "description": "Rent regulation, public housing programs and new development reports.",
+    "visibility": "private",
+    "defaultSort": "manual",
+    "createdAt": "2024-02-14T11:08:58.284Z",
+    "updatedAt": "2024-02-14T11:08:58.284Z",
+    "createdByUserId": "3102e7fd655b8f9a4da15136"
+  },
+  {
+    "_id": "79e02dfaea1164dbb4c0ad7e",
+    "name": "Deep Dives",
+    "description": "Longer explainers and data-driven stories worth a second read.",
+    "visibility": "public",
+    "defaultSort": "recent",
+    "createdAt": "2024-09-02T14:59:19.074Z",
+    "updatedAt": "2024-09-02T14:59:19.074Z",
+    "createdByUserId": "3c22e7ea14d341badc70a573"
+  }
+]

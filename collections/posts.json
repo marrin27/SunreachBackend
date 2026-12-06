@@ -1,0 +1,2538 @@
+[
+  {
+    "_id": "8e5b8a38e2bd63bbb651edc3",
+    "publicId": "QM5vsUCN",
+    "type": "news",
+    "authorId": "573d7c704b4e2b309feb3238",
+    "container": {
+      "type": "forum",
+      "id": "e791b6d1de6e2de157c440af"
+    },
+    "text": "New mobility alert: line 6 is reducing frequency for maintenance. Sharing alternatives and an updated map.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "ba24651cb49b85af8556daaba246f7dd",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+          "alt": "",
+          "_id": "4a9fcdae4246e7a8dc887fb7"
+        },
+        {
+          "type": "image",
+          "mediaId": "b96cd06ffcb24f506c313613561be30d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+          "alt": "",
+          "_id": "0c22ca65569abc4c9fb0ca20"
+        },
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "9205bc7cbb7cff74f54c2d25"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 90,
+      "dislikes": 3,
+      "comments": 0,
+      "reposts": 15,
+      "views": 1797
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-20T19:30:36.679Z",
+    "publishedAt": "2024-09-20T19:30:36.679Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "41c1ce9be671d0806b70345b",
+    "publicId": "sjZH2A7x",
+    "type": "news",
+    "authorId": "a421619ce3b06a300b383256",
+    "container": {
+      "type": "user",
+      "id": "a421619ce3b06a300b383256"
+    },
+    "text": "Housing collective publishes a plain-language guide to tenant rights ahead of the new rent regulations taking effect next month.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "video",
+          "mediaId": "4e2dcd388b241c8efd1f7da6f4d5f7ee",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-3.mp4",
+          "_id": "c44e29dd27b0e1de2bec6b26"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 3578,
+      "dislikes": 17,
+      "comments": 0,
+      "reposts": 788,
+      "views": 294646
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "draft",
+    "updatedAt": "2024-09-09T22:17:17.836Z",
+    "publishedAt": null,
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "8b93232cd23a94d3c438a090",
+    "publicId": "32Bg2h6T",
+    "type": "news",
+    "authorId": "138fb067587ad58e18769f97",
+    "container": {
+      "type": "user",
+      "id": "138fb067587ad58e18769f97"
+    },
+    "text": "Radar update: the cold front is bringing heavy rainfall to the northwest and will push storms further inland overnight. Emergency services are advising against travel on secondary roads.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "1c8e40881142a1b43a5ad0a7"
+        },
+        {
+          "type": "image",
+          "mediaId": "023d2858149bdf70542e63cc0118966d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+          "alt": "Dedico crepusculum tubineus cornu.",
+          "_id": "f846f589dbdb016f9b04f95d"
+        },
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "Tero tremo suus attollo.",
+          "_id": "cbc3b6670d3478b3f8d79d90"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1061,
+      "dislikes": 22,
+      "comments": 0,
+      "reposts": 238,
+      "views": 19409
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-13T04:41:34.328Z",
+    "publishedAt": "2024-10-13T04:41:34.328Z",
+    "newsData": {
+      "tone": "Live Update",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "1ddb88992a6b06aead1ea306",
+    "publicId": "Kc0I0HUA",
+    "type": "news",
+    "authorId": "b1fd84799a3ec9f0c13e300e",
+    "container": {
+      "type": "user",
+      "id": "b1fd84799a3ec9f0c13e300e"
+    },
+    "text": "Updated the incident map with outages expected from the storm. Send geotagged photos through the community app.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "",
+          "_id": "bb3b971987391fc0bf9051c1"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1364,
+      "dislikes": 12,
+      "comments": 0,
+      "reposts": 341,
+      "views": 24524
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "removed",
+    "updatedAt": "2024-09-29T02:23:10.410Z",
+    "publishedAt": "2024-09-29T02:23:10.410Z",
+    "newsData": {
+      "tone": "",
+      "pages": [
+        {
+          "_id": "6a398e80d9a0edf3f8225dce",
+          "text": "Page 1 | Diplomatic sources expect the final document to include an annex with the investment timeline and regional targets.",
+          "attachments": {
+            "links": [],
+            "media": [
+              {
+                "type": "image",
+                "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+                "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+                "alt": "Cupiditate maiores conduco dicta.",
+                "_id": "a55a29c6fbfd37e4bb29b266"
+              }
+            ]
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-29T02:26:10.410Z",
+          "updatedAt": "2024-09-29T02:26:10.410Z",
+          "publishedAt": "2024-09-29T02:26:10.410Z"
+        },
+        {
+          "_id": "5b09ca912b9810d146cb6835",
+          "text": "Page 2 | Engineers say the new floor design trades a small amount of top speed for stability under braking.",
+          "attachments": {
+            "links": [],
+            "media": [
+              {
+                "type": "image",
+                "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+                "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+                "alt": "",
+                "_id": "bf83108685f949743a11405e"
+              }
+            ]
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-29T02:29:10.410Z",
+          "updatedAt": "2024-09-29T02:29:10.410Z",
+          "publishedAt": "2024-09-29T02:29:10.410Z"
+        }
+      ]
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "dac62413d3049984a35628e0",
+    "publicId": "NpgcEoY1",
+    "type": "news",
+    "authorId": "c2b96c1973097884f8015ac8",
+    "container": {
+      "type": "user",
+      "id": "c2b96c1973097884f8015ac8"
+    },
+    "text": "Open link to the incident dashboard. Added a collaborative layer with a point of contact for each neighborhood to speed up response.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "Demoror appositus enim amita.",
+          "_id": "206c73ea797da5817dcea078"
+        },
+        {
+          "type": "image",
+          "mediaId": "ba24651cb49b85af8556daaba246f7dd",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+          "alt": "Depulso aedificium voluntarius voro.",
+          "_id": "b3d2fea941a2a9d12eab9c8b"
+        },
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "",
+          "_id": "ac13f81531dd08fb3645eada"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1076,
+      "dislikes": 11,
+      "comments": 0,
+      "reposts": 268,
+      "views": 25235
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "removed",
+    "updatedAt": "2024-09-07T02:31:12.465Z",
+    "publishedAt": "2024-09-07T02:31:12.465Z",
+    "newsData": {
+      "tone": "",
+      "pages": [
+        {
+          "_id": "ae809860bfd142311102b692",
+          "text": "Page 1 | Local authorities confirmed road closures will remain in place until crews finish clearing debris.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-07T02:34:12.465Z",
+          "updatedAt": "2024-09-07T02:34:12.465Z",
+          "publishedAt": "2024-09-07T02:34:12.465Z"
+        },
+        {
+          "_id": "eb860412fff153ff83d2d46d",
+          "text": "Page 2 | Engineers say the new floor design trades a small amount of top speed for stability under braking.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-07T02:37:12.465Z",
+          "updatedAt": "2024-09-07T02:37:12.465Z",
+          "publishedAt": "2024-09-07T02:37:12.465Z"
+        },
+        {
+          "_id": "bf8236a9b4bcfcb423a7c83e",
+          "text": "Page 3 | City officials say the review board will publish its findings within the next two weeks.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-07T02:40:12.465Z",
+          "updatedAt": "2024-09-07T02:40:12.465Z",
+          "publishedAt": "2024-09-07T02:40:12.465Z"
+        }
+      ]
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 128,
+      "status": "developing",
+      "updatedAt": "2026-07-07T21:00:30.846000+00:00"
+    }
+  },
+  {
+    "_id": "875453f68991a5bf24b3dad2",
+    "publicId": "9ZShayRq",
+    "type": "news",
+    "authorId": "6be11f62ccfb1a1c256b23a8",
+    "container": {
+      "type": "user",
+      "id": "6be11f62ccfb1a1c256b23a8"
+    },
+    "text": "Summary of evacuation protocols reviewed with emergency services. Includes links to emergency kits and community radio stations.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "Urbanus accommodo arcesso arceo.",
+          "_id": "ea035bd2526b0621ce2f3a8e"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1658,
+      "dislikes": 12,
+      "comments": 0,
+      "reposts": 315,
+      "views": 126445
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-21T05:49:58.504Z",
+    "publishedAt": "2024-10-21T05:49:58.504Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 110,
+      "status": "verified",
+      "updatedAt": "2024-11-27T20:47:35.042000+00:00"
+    }
+  },
+  {
+    "_id": "a3c44e1d15fe93fa3097a1a1",
+    "publicId": "zIjGMop0",
+    "type": "news",
+    "authorId": "4c00d8846b9e57bf459f0983",
+    "container": {
+      "type": "user",
+      "id": "4c00d8846b9e57bf459f0983"
+    },
+    "text": "Update | The energy summit in Brussels closes with a preliminary deal to cap gas prices used for power generation. Negotiators say there will be a quarterly review and an emergency clause for winter.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "video",
+          "mediaId": "8ada2dd756b273759087c1e1ed24801e",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-1.mp4",
+          "_id": "194ca360756a91a11de8a79a"
+        },
+        {
+          "type": "video",
+          "mediaId": "4e2dcd388b241c8efd1f7da6f4d5f7ee",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-3.mp4",
+          "_id": "52dfdf33fbf1516715440e49"
+        },
+        {
+          "type": "image",
+          "mediaId": "b96cd06ffcb24f506c313613561be30d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+          "alt": "",
+          "_id": "5a1ee310a00e2c5ab1f6e6f5"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 280,
+      "dislikes": 8,
+      "comments": 3,
+      "reposts": 53,
+      "views": 5033
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-13T23:50:45.669Z",
+    "publishedAt": "2024-09-13T23:50:45.669Z",
+    "newsData": {
+      "tone": "Breaking",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 106,
+      "status": "disputed",
+      "updatedAt": "2025-06-26T22:31:10.800000+00:00"
+    }
+  },
+  {
+    "_id": "8f312b58dd77cea3c847e7e6",
+    "publicId": "QbRaiTrO",
+    "type": "news",
+    "authorId": "573f0938f50513a51aa82288",
+    "container": {
+      "type": "forum",
+      "id": "10844c4f93336d1247f34255"
+    },
+    "text": "McLaren confirms it will keep the Singapore aero package for Austin. Norris said in the press conference the team prefers stability in medium-speed corners over straight-line speed. The garage is already testing a new floor with pressure sensors.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "",
+          "_id": "6649991d83879004f2372c86"
+        },
+        {
+          "type": "video",
+          "mediaId": "9b9925fc8bde3e625c15e95bb5f353b5",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-2.mp4",
+          "_id": "3daf92ec9c1023573722e018"
+        },
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "Map with highlighted neighborhood alerts.",
+          "_id": "f21ea0d7fc9af03742e8eea5"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 236,
+      "dislikes": 7,
+      "comments": 0,
+      "reposts": 37,
+      "views": 3499
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "removed",
+    "updatedAt": "2024-09-23T23:50:24.527Z",
+    "publishedAt": "2024-09-23T23:50:24.527Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 16,
+      "status": "false",
+      "updatedAt": "2025-06-09T19:49:02.254000+00:00"
+    }
+  },
+  {
+    "_id": "0250e279b56e4f9426ed5d53",
+    "publicId": "p7Q2z0rB",
+    "type": "news",
+    "authorId": "d9f0cf2da336730bd4a75c56",
+    "container": {
+      "type": "forum",
+      "id": "e97c964d9605da391abed955"
+    },
+    "text": "Housing collective publishes a plain-language guide to tenant rights ahead of the new rent regulations taking effect next month.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "c96f1a6487eb84e6f6d786cd"
+        },
+        {
+          "type": "image",
+          "mediaId": "ba24651cb49b85af8556daaba246f7dd",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+          "alt": "",
+          "_id": "931f5101618e1b980c7af7b0"
+        },
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "Crowd gathered outside a city hall.",
+          "_id": "ab29de693b75b806d4890b02"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1117,
+      "dislikes": 13,
+      "comments": 0,
+      "reposts": 138,
+      "views": 35954
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-06T06:17:14.115Z",
+    "publishedAt": "2024-10-06T06:17:14.115Z",
+    "newsData": {
+      "tone": "",
+      "pages": [
+        {
+          "_id": "ced8c61f3631a5769d828fd0",
+          "text": "Page 1 | Engineers say the new floor design trades a small amount of top speed for stability under braking.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-10-06T06:20:14.115Z",
+          "updatedAt": "2024-10-06T06:20:14.115Z",
+          "publishedAt": "2024-10-06T06:20:14.115Z"
+        },
+        {
+          "_id": "fdeec066c28f22c2395b7698",
+          "text": "Page 2 | The dataset includes rental listings from the past five years, cross-referenced with public transit access.",
+          "attachments": {
+            "links": [],
+            "media": [
+              {
+                "type": "image",
+                "mediaId": "ba24651cb49b85af8556daaba246f7dd",
+                "url": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+                "alt": "",
+                "_id": "b74b6c0836d185fbbad5575a"
+              }
+            ]
+          },
+          "tone": "Page",
+          "createdAt": "2024-10-06T06:23:14.115Z",
+          "updatedAt": "2024-10-06T06:23:14.115Z",
+          "publishedAt": "2024-10-06T06:23:14.115Z"
+        }
+      ]
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "3adb0b65eb86317692ab962a",
+    "publicId": "tVcA7vdV",
+    "type": "news",
+    "authorId": "bd84a2225456480ceaaeac3a",
+    "container": {
+      "type": "user",
+      "id": "bd84a2225456480ceaaeac3a"
+    },
+    "text": "The Sounds of the Neighborhood festival adds three more headliners for closing night. Multi-camera streaming and free access to the archive of past sessions will be available.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "023d2858149bdf70542e63cc0118966d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+          "alt": "Administratio tenus vulnus video.",
+          "_id": "6f2ecbfe5e04525cf4242bfa"
+        },
+        {
+          "type": "video",
+          "mediaId": "9b9925fc8bde3e625c15e95bb5f353b5",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-2.mp4",
+          "_id": "f94eaab4004312378e2e8f87"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 2885,
+      "dislikes": 49,
+      "comments": 0,
+      "reposts": 588,
+      "views": 103003
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-21T10:05:39.060Z",
+    "publishedAt": "2024-09-21T10:05:39.060Z",
+    "newsData": {
+      "tone": "Culture",
+      "pages": [
+        {
+          "_id": "f25b782b1d5be78d8b126062",
+          "text": "Page 1 | Organizers added a second stage to handle overflow crowds after the first lineup announcement.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-21T10:08:39.060Z",
+          "updatedAt": "2024-09-21T10:08:39.060Z",
+          "publishedAt": "2024-09-21T10:08:39.060Z"
+        }
+      ]
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 91,
+      "status": "verified",
+      "updatedAt": "2025-11-29T09:51:39.588000+00:00",
+      "isProspective": true
+    }
+  },
+  {
+    "_id": "68a4ab71131875af86376e9c",
+    "publicId": "7kUtgcBu",
+    "type": "news",
+    "authorId": "93f595ecc2f496c929a7eb55",
+    "container": {
+      "type": "user",
+      "id": "93f595ecc2f496c929a7eb55"
+    },
+    "text": "Summary of evacuation protocols reviewed with emergency services. Includes links to emergency kits and community radio stations.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "video",
+          "mediaId": "8ada2dd756b273759087c1e1ed24801e",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-1.mp4",
+          "_id": "be851cdf9c2a46be6f06b5fc"
+        },
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "Depopulo cultura demulceo eum.",
+          "_id": "3702a098fd5fe234a5308f07"
+        },
+        {
+          "type": "image",
+          "mediaId": "023d2858149bdf70542e63cc0118966d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+          "alt": "Ustulo sui villa tabula.",
+          "_id": "22ff22f903eeda15daf49399"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 2944,
+      "dislikes": 49,
+      "comments": 8,
+      "reposts": 836,
+      "views": 150781
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-09T09:59:23.509Z",
+    "publishedAt": "2024-10-09T09:59:23.509Z",
+    "newsData": {
+      "tone": "",
+      "pages": [
+        {
+          "_id": "52134457a70f2b5cc3c66c62",
+          "text": "Page 1 | The shelter network reports capacity is at roughly 60%, with three more sites opening by the weekend.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-10-09T10:02:23.509Z",
+          "updatedAt": "2024-10-09T10:02:23.509Z",
+          "publishedAt": "2024-10-09T10:02:23.509Z"
+        },
+        {
+          "_id": "c268405d2879ae60c38244c0",
+          "text": "Page 2 | City officials say the review board will publish its findings within the next two weeks.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-10-09T10:05:23.509Z",
+          "updatedAt": "2024-10-09T10:05:23.509Z",
+          "publishedAt": "2024-10-09T10:05:23.509Z"
+        },
+        {
+          "_id": "14500f54e3f89aca755cb9cf",
+          "text": "Page 3 | The dataset includes rental listings from the past five years, cross-referenced with public transit access.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-10-09T10:08:23.509Z",
+          "updatedAt": "2024-10-09T10:08:23.509Z",
+          "publishedAt": "2024-10-09T10:08:23.509Z"
+        }
+      ]
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "731d169b6d9d05487fde9e4e",
+    "publicId": "cYd5yaNr",
+    "type": "news",
+    "authorId": "24eff07b0fdc3d13968d0abf",
+    "container": {
+      "type": "forum",
+      "id": "fc18f5dbc2b794df65e410df"
+    },
+    "text": "Housing collective publishes a plain-language guide to tenant rights ahead of the new rent regulations taking effect next month.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "",
+          "_id": "6f6252d02a7a9b2b3b4037d3"
+        },
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "47b75aeb125c8877a6e091cc"
+        },
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "",
+          "_id": "ba039fe4f4975d011adb7adc"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1683,
+      "dislikes": 16,
+      "comments": 0,
+      "reposts": 485,
+      "views": 86141
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-22T13:23:51.409Z",
+    "publishedAt": "2024-10-22T13:23:51.409Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "677347777fc5862048f61a68",
+    "publicId": "9Q4juKvx",
+    "type": "news",
+    "authorId": "5d7c57a33c12f80ea59d6d7a",
+    "container": {
+      "type": "user",
+      "id": "5d7c57a33c12f80ea59d6d7a"
+    },
+    "text": "Photo finish at the regional qualifiers: the home team clinches the final spot with a stoppage-time goal. Full highlights and player reactions below.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "Alius casso somniculosus barba.",
+          "_id": "c62c30ebca30eefc6e709441"
+        },
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "Bellum vulgaris valde conservo.",
+          "_id": "1b0490946d23c2b5235ad7ef"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 850,
+      "dislikes": 5,
+      "comments": 0,
+      "reposts": 104,
+      "views": 20123
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-01T13:27:25.996Z",
+    "publishedAt": "2024-09-01T13:27:25.996Z",
+    "newsData": {
+      "tone": "Sports",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": null,
+      "status": "pending",
+      "updatedAt": "2024-12-14T03:08:40.701000+00:00"
+    }
+  },
+  {
+    "_id": "8370e50a98de5dc0db20156c",
+    "publicId": "mfh39Ke5",
+    "type": "news",
+    "authorId": "7dbac23a6f669340a1d09104",
+    "container": {
+      "type": "user",
+      "id": "7dbac23a6f669340a1d09104"
+    },
+    "text": "Interactive map | How the team adjusted downforce in turn 11. Comparing telemetry from the last two race weekends.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "video",
+          "mediaId": "8ada2dd756b273759087c1e1ed24801e",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-1.mp4",
+          "_id": "12c8ca4c8a25fdf2fa052632"
+        },
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "7135597f3df7d0b97825aa53"
+        },
+        {
+          "type": "image",
+          "mediaId": "b96cd06ffcb24f506c313613561be30d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+          "alt": "Volunteers coordinating at a community center.",
+          "_id": "be250918844061b38e892871"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 8252,
+      "dislikes": 34,
+      "comments": 0,
+      "reposts": 2519,
+      "views": 1210398
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-19T01:41:06.257Z",
+    "publishedAt": "2024-10-19T01:41:06.257Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "7f04ec996179ba9aebde6ca5",
+    "publicId": "wlidvpki",
+    "type": "news",
+    "authorId": "1d909d1d777756c332628bda",
+    "container": {
+      "type": "user",
+      "id": "1d909d1d777756c332628bda"
+    },
+    "text": "Interactive map | How the team adjusted downforce in turn 11. Comparing telemetry from the last two race weekends.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "b96cd06ffcb24f506c313613561be30d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+          "alt": "Confido somniculosus ventito abeo.",
+          "_id": "88703fa028c12b2a171fbc35"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 867,
+      "dislikes": 6,
+      "comments": 0,
+      "reposts": 143,
+      "views": 14718
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "draft",
+    "updatedAt": "2024-10-04T10:19:42.764Z",
+    "publishedAt": null,
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "e6a9ca55b5db0fa4ca945661",
+    "publicId": "6VTkIXam",
+    "type": "news",
+    "authorId": "1d909d1d777756c332628bda",
+    "container": {
+      "type": "user",
+      "id": "1d909d1d777756c332628bda"
+    },
+    "text": "Afternoon briefing: weather checks with coastal neighborhoods and coverage of alternative transit options.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "Atque suadeo sol patria.",
+          "_id": "c5ae1ad2fec2b257513ecdc6"
+        },
+        {
+          "type": "image",
+          "mediaId": "b96cd06ffcb24f506c313613561be30d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+          "alt": "",
+          "_id": "25021abec0c3588522ce9afa"
+        },
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "",
+          "_id": "30e6454f3ab3a206e49e9986"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 2181,
+      "dislikes": 27,
+      "comments": 13,
+      "reposts": 371,
+      "views": 86073
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-03T13:27:40.505Z",
+    "publishedAt": "2024-10-03T13:27:40.505Z",
+    "newsData": {
+      "tone": "",
+      "pages": [
+        {
+          "_id": "cb59267a9f1c92ad10fa6b78",
+          "text": "Page 1 | The shelter network reports capacity is at roughly 60%, with three more sites opening by the weekend.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-10-03T13:30:40.505Z",
+          "updatedAt": "2024-10-03T13:30:40.505Z",
+          "publishedAt": "2024-10-03T13:30:40.505Z"
+        },
+        {
+          "_id": "8929b5970fe5cf080b49f544",
+          "text": "Page 2 | Local authorities confirmed road closures will remain in place until crews finish clearing debris.",
+          "attachments": {
+            "links": [],
+            "media": [
+              {
+                "type": "image",
+                "mediaId": "ba24651cb49b85af8556daaba246f7dd",
+                "url": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+                "alt": "Tempora vulnus video cultellus.",
+                "_id": "215e3a6a1aa2da2572795f1a"
+              }
+            ]
+          },
+          "tone": "Page",
+          "createdAt": "2024-10-03T13:33:40.505Z",
+          "updatedAt": "2024-10-03T13:33:40.505Z",
+          "publishedAt": "2024-10-03T13:33:40.505Z"
+        }
+      ]
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "dadab3f360646cdcc5bcfc77",
+    "publicId": "hkDN5xGo",
+    "type": "news",
+    "authorId": "d5305ac817e6a20f67e5f656",
+    "container": {
+      "type": "forum",
+      "id": "10844c4f93336d1247f34255"
+    },
+    "text": "Live from the citizen coordination center. Local volunteers activate a logistics support network for neighborhoods without power.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "f69fa440871d7db7e605bf3c"
+        },
+        {
+          "type": "video",
+          "mediaId": "8ada2dd756b273759087c1e1ed24801e",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-1.mp4",
+          "_id": "a6efb6185e6372bbd9f7798c"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 214,
+      "dislikes": 6,
+      "comments": 0,
+      "reposts": 23,
+      "views": 2673
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "draft",
+    "updatedAt": "2024-10-14T18:07:12.570Z",
+    "publishedAt": null,
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 46,
+      "status": "pending",
+      "updatedAt": "2025-12-05T12:08:05.127000+00:00"
+    }
+  },
+  {
+    "_id": "168b75336fcde06a46fee303",
+    "publicId": "xr5c9tYv",
+    "type": "news",
+    "authorId": "ec1d26ca07f60b88fa6500a0",
+    "container": {
+      "type": "user",
+      "id": "ec1d26ca07f60b88fa6500a0"
+    },
+    "text": "Interactive map | How the team adjusted downforce in turn 11. Comparing telemetry from the last two race weekends.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "Crowd gathered outside a city hall.",
+          "_id": "e590a33b0d73cd046c7689be"
+        },
+        {
+          "type": "video",
+          "mediaId": "4e2dcd388b241c8efd1f7da6f4d5f7ee",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-3.mp4",
+          "_id": "c22805415d2ebf38061ea591"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1853,
+      "dislikes": 13,
+      "comments": 0,
+      "reposts": 432,
+      "views": 105515
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-15T05:45:19.145Z",
+    "publishedAt": "2024-09-15T05:45:19.145Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 28,
+      "status": "false",
+      "updatedAt": "2026-04-24T13:52:11.152000+00:00",
+      "isProspective": true
+    }
+  },
+  {
+    "_id": "6b3736119a641095219a1ca5",
+    "publicId": "5vZ8ypt9",
+    "type": "news",
+    "authorId": "3c22e7ea14d341badc70a573",
+    "container": {
+      "type": "forum",
+      "id": "fc18f5dbc2b794df65e410df"
+    },
+    "text": "The Sounds of the Neighborhood festival adds three more headliners for closing night. Multi-camera streaming and free access to the archive of past sessions will be available.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "Veritas amiculum theca confido.",
+          "_id": "7b24315c09dce3f92583a350"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1379,
+      "dislikes": 31,
+      "comments": 5,
+      "reposts": 235,
+      "views": 32867
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-08T19:23:23.361Z",
+    "publishedAt": "2024-09-08T19:23:23.361Z",
+    "newsData": {
+      "tone": "Culture",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 45,
+      "status": "false",
+      "updatedAt": "2026-01-29T13:59:53.714000+00:00",
+      "isProspective": true
+    }
+  },
+  {
+    "_id": "4af451ec9f0cf0ac34911764",
+    "publicId": "K0xoSYSn",
+    "type": "news",
+    "authorId": "ec1d26ca07f60b88fa6500a0",
+    "container": {
+      "type": "user",
+      "id": "ec1d26ca07f60b88fa6500a0"
+    },
+    "text": "Updated checklist of verified sources for tonight's coverage. Includes direct links to the shared drive and on-call assignments.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "Deleo asperiores cenaculum attero.",
+          "_id": "26bcb0fdd23dadfcb284afe2"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 476,
+      "dislikes": 6,
+      "comments": 17,
+      "reposts": 67,
+      "views": 15662
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-30T03:52:48.918Z",
+    "publishedAt": "2024-09-30T03:52:48.918Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 61,
+      "status": "false",
+      "updatedAt": "2025-10-23T21:57:42.175000+00:00"
+    }
+  },
+  {
+    "_id": "b09e1f5c807622a82ff91462",
+    "publicId": "2YjnWS8W",
+    "type": "news",
+    "authorId": "40ad8ea157f482857357112b",
+    "container": {
+      "type": "forum",
+      "id": "aaab38c4ee896386c3b730ce"
+    },
+    "text": "We just published our special report on short-term rentals: 30 interviews, 12 cross-referenced datasets and interactive visualizations to explain how downtown rents shifted over five years.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "video",
+          "mediaId": "4e2dcd388b241c8efd1f7da6f4d5f7ee",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-3.mp4",
+          "_id": "72aaabda3734248ccbadf607"
+        },
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "",
+          "_id": "9d3c9f36313c928f03c6a6da"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 501,
+      "dislikes": 4,
+      "comments": 0,
+      "reposts": 124,
+      "views": 9135
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-21T06:54:11.161Z",
+    "publishedAt": "2024-09-21T06:54:11.161Z",
+    "newsData": {
+      "tone": "Context",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "05e7825e0dcc57c3751bacee",
+    "publicId": "CIWcdTSM",
+    "type": "news",
+    "authorId": "bd84a2225456480ceaaeac3a",
+    "container": {
+      "type": "forum",
+      "id": "aaab38c4ee896386c3b730ce"
+    },
+    "text": "Housing collective publishes a plain-language guide to tenant rights ahead of the new rent regulations taking effect next month.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "4daecef69e80c659aa8a7bd1"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1601,
+      "dislikes": 26,
+      "comments": 0,
+      "reposts": 454,
+      "views": 54400
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-17T14:40:10.268Z",
+    "publishedAt": "2024-09-17T14:40:10.268Z",
+    "newsData": {
+      "tone": "",
+      "pages": [
+        {
+          "_id": "97857b841e5e73840b3cb6e4",
+          "text": "Page 1 | Additional context on the deal: the preliminary text excludes backup plants and opens a special track for critical imports.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-17T14:43:10.268Z",
+          "updatedAt": "2024-09-17T14:43:10.268Z",
+          "publishedAt": "2024-09-17T14:43:10.268Z"
+        }
+      ]
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "8000d41883a42b99af669d62",
+    "publicId": "nEWSO9xw",
+    "type": "news",
+    "authorId": "2d24943dcdb3f64951d8bfc3",
+    "container": {
+      "type": "forum",
+      "id": "523375510ca7921091bc51cd"
+    },
+    "text": "New mobility alert: line 6 is reducing frequency for maintenance. Sharing alternatives and an updated map.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "Vehemens tersus ambulo apto.",
+          "_id": "3ff10ecfad14d6f6f044e6ad"
+        },
+        {
+          "type": "image",
+          "mediaId": "023d2858149bdf70542e63cc0118966d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+          "alt": "Pecto tabula quasi cimentarius.",
+          "_id": "58e4d354d716f6c2a20f38ae"
+        },
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "",
+          "_id": "8c1d38487645d73ddce5ca5d"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 372,
+      "dislikes": 3,
+      "comments": 0,
+      "reposts": 40,
+      "views": 14340
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-26T18:23:17.881Z",
+    "publishedAt": "2024-10-26T18:23:17.881Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "7a412faab02c343f3c7cb6d6",
+    "publicId": "cxDy6xPK",
+    "type": "news",
+    "authorId": "847dbd5bd4ffc136fea0e2e2",
+    "container": {
+      "type": "user",
+      "id": "847dbd5bd4ffc136fea0e2e2"
+    },
+    "text": "Afternoon briefing: weather checks with coastal neighborhoods and coverage of alternative transit options.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "",
+          "_id": "d8f1dac611556afff80ea04c"
+        },
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "bc9b954e2ef83165d2218158"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 109,
+      "dislikes": 3,
+      "comments": 0,
+      "reposts": 16,
+      "views": 1418
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "draft",
+    "updatedAt": "2024-09-08T07:08:51.497Z",
+    "publishedAt": null,
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 92,
+      "status": "verified",
+      "updatedAt": "2025-11-28T23:17:16.328000+00:00"
+    }
+  },
+  {
+    "_id": "22b21329ddb993820426d1f5",
+    "publicId": "hwwmYQTo",
+    "type": "news",
+    "authorId": "ab30fc91a306283aadcec83e",
+    "container": {
+      "type": "forum",
+      "id": "44ecb2d31203d915ae259f56"
+    },
+    "text": "Interactive map | How the team adjusted downforce in turn 11. Comparing telemetry from the last two race weekends.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "ba24651cb49b85af8556daaba246f7dd",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+          "alt": "",
+          "_id": "90f079a7af47ea1e003d9522"
+        },
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "Pecto decretum debilito quas.",
+          "_id": "d0f595b7a3b20d92bfbd9b86"
+        },
+        {
+          "type": "image",
+          "mediaId": "b96cd06ffcb24f506c313613561be30d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+          "alt": "",
+          "_id": "c401aa3ad8b63aef013cc3f9"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 2210,
+      "dislikes": 32,
+      "comments": 0,
+      "reposts": 522,
+      "views": 103448
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-24T08:09:16.796Z",
+    "publishedAt": "2024-09-24T08:09:16.796Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 83,
+      "status": "developing",
+      "updatedAt": "2024-09-24T13:52:48.475000+00:00"
+    }
+  },
+  {
+    "_id": "318838d3ca329b41fa8685fe",
+    "publicId": "kCMBkcSS",
+    "type": "news",
+    "authorId": "73524899bc37bf5d51ba67b5",
+    "container": {
+      "type": "user",
+      "id": "73524899bc37bf5d51ba67b5"
+    },
+    "text": "Update | The energy summit in Brussels closes with a preliminary deal to cap gas prices used for power generation. Negotiators say there will be a quarterly review and an emergency clause for winter.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "b96cd06ffcb24f506c313613561be30d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+          "alt": "Adicio tabella antiquus cupiditate.",
+          "_id": "015065d6e9f43247f1277404"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 4051,
+      "dislikes": 41,
+      "comments": 0,
+      "reposts": 1050,
+      "views": 438894
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-18T00:23:53.845Z",
+    "publishedAt": "2024-09-18T00:23:53.845Z",
+    "newsData": {
+      "tone": "Breaking",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "cb431d73261cb2ee1ad18447",
+    "publicId": "X0aS2HRS",
+    "type": "news",
+    "authorId": "9a4b303c8dbf889750a9d8c5",
+    "container": {
+      "type": "forum",
+      "id": "cffb6c78978f50cac2c6eed9"
+    },
+    "text": "McLaren confirms it will keep the Singapore aero package for Austin. Norris said in the press conference the team prefers stability in medium-speed corners over straight-line speed. The garage is already testing a new floor with pressure sensors.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "video",
+          "mediaId": "9b9925fc8bde3e625c15e95bb5f353b5",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-2.mp4",
+          "_id": "7aa1d22a5cefd4187371efb9"
+        },
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "Iure aro inventore tui.",
+          "_id": "a9ea0275567cf0d68066ebf5"
+        },
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "",
+          "_id": "cb4e6217edde6442eb9a01d4"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 2442,
+      "dislikes": 45,
+      "comments": 0,
+      "reposts": 317,
+      "views": 114376
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-24T16:09:04.641Z",
+    "publishedAt": "2024-09-24T16:09:04.641Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 15,
+      "status": "verified",
+      "updatedAt": "2025-12-04T16:38:54.875000+00:00",
+      "isProspective": true
+    }
+  },
+  {
+    "_id": "4f765e52fa4089b2b483e74a",
+    "publicId": "KRX3sScb",
+    "type": "news",
+    "authorId": "7dbac23a6f669340a1d09104",
+    "container": {
+      "type": "user",
+      "id": "7dbac23a6f669340a1d09104"
+    },
+    "text": "Sharing an interactive map of neighborhood incidents with layers per district and synced weather alerts.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "",
+          "_id": "184936392844ea24d1970c88"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 665,
+      "dislikes": 12,
+      "comments": 0,
+      "reposts": 98,
+      "views": 23001
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-31T02:18:19.210Z",
+    "publishedAt": "2024-10-31T02:18:19.210Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 41,
+      "status": "verified",
+      "updatedAt": "2025-11-13T18:43:04.116000+00:00"
+    }
+  },
+  {
+    "_id": "8c0d8b474e4e120a7b62d277",
+    "publicId": "H6063n72",
+    "type": "news",
+    "authorId": "44cafb2a525c1507b163db3f",
+    "container": {
+      "type": "forum",
+      "id": "8e177a310791531b285eb261"
+    },
+    "text": "Opening a collaborative board to collect public questions about the energy plan. Join the shared document and add your questions.",
+    "attachments": {
+      "links": [
+        {
+          "_id": "9e4dda36b3f99699958651f0",
+          "url": "https://energy-agency.example/reports/world-energy-outlook",
+          "title": "World Energy Outlook",
+          "image": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+          "imageAlt": "Solar panels under a sunset sky.",
+          "siteName": "energy-agency.example"
+        }
+      ],
+      "media": []
+    },
+    "stats": {
+      "likes": 5891,
+      "dislikes": 46,
+      "comments": 0,
+      "reposts": 955,
+      "views": 723102
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-03T02:40:28.026Z",
+    "publishedAt": "2024-09-03T02:40:28.026Z",
+    "newsData": {
+      "tone": "",
+      "pages": [
+        {
+          "_id": "785d01a8e2f12a52b4b0b72d",
+          "text": "Page 1 | Organizers added a second stage to handle overflow crowds after the first lineup announcement.",
+          "attachments": {
+            "links": [],
+            "media": [
+              {
+                "type": "image",
+                "mediaId": "023d2858149bdf70542e63cc0118966d",
+                "url": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+                "alt": "",
+                "_id": "1e966814d82b5088a47aa060"
+              }
+            ]
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-03T02:43:28.026Z",
+          "updatedAt": "2024-09-03T02:43:28.026Z",
+          "publishedAt": "2024-09-03T02:43:28.026Z"
+        }
+      ]
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 47,
+      "status": "pending",
+      "updatedAt": "2025-06-16T02:59:16.358000+00:00"
+    }
+  },
+  {
+    "_id": "8e8ef0ea4c5fed1de1969bc4",
+    "publicId": "loAnsYuU",
+    "type": "news",
+    "authorId": "3102e7fd655b8f9a4da15136",
+    "container": {
+      "type": "user",
+      "id": "3102e7fd655b8f9a4da15136"
+    },
+    "text": "Opening a collaborative board to collect public questions about the energy plan. Join the shared document and add your questions.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "",
+          "_id": "3aa8a02ef7be0e0a9c4fe3e1"
+        },
+        {
+          "type": "video",
+          "mediaId": "8ada2dd756b273759087c1e1ed24801e",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-1.mp4",
+          "_id": "4ac27b26007447b583ffa064"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 2134,
+      "dislikes": 22,
+      "comments": 0,
+      "reposts": 314,
+      "views": 135353
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-09T03:12:23.584Z",
+    "publishedAt": "2024-10-09T03:12:23.584Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 23,
+      "status": "developing",
+      "updatedAt": "2024-10-14T10:47:57.285000+00:00"
+    }
+  },
+  {
+    "_id": "fdb4c546ffa9d915d764ab72",
+    "publicId": "2kuG847q",
+    "type": "news",
+    "authorId": "b71148cb8e6ba1be41440f57",
+    "container": {
+      "type": "user",
+      "id": "b71148cb8e6ba1be41440f57"
+    },
+    "text": "We just published our special report on short-term rentals: 30 interviews, 12 cross-referenced datasets and interactive visualizations to explain how downtown rents shifted over five years.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "4ef2ae159bc23d889587a495c4be5f75",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+          "alt": "Volutabrum vulgo cubicularis similique.",
+          "_id": "09dc95748199d4372c31341d"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 2819,
+      "dislikes": 33,
+      "comments": 0,
+      "reposts": 634,
+      "views": 199917
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-09-02T22:18:11.930Z",
+    "publishedAt": "2024-09-02T22:18:11.930Z",
+    "newsData": {
+      "tone": "Context",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "8732d001f8ec1b1f79413a28",
+    "publicId": "pC7lFFYv",
+    "type": "news",
+    "authorId": "acfb65c3ce6011e432548b6f",
+    "container": {
+      "type": "user",
+      "id": "acfb65c3ce6011e432548b6f"
+    },
+    "text": "Sharing an interactive map of neighborhood incidents with layers per district and synced weather alerts.",
+    "attachments": {
+      "links": [
+        {
+          "_id": "ec80c2ce63f4ede4341486ca",
+          "url": "https://health-org.example/publications/seasonal-flu-guidance",
+          "title": "Seasonal Flu Guidance",
+          "image": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+          "imageAlt": "Clinic waiting room with informational posters.",
+          "siteName": "health-org.example"
+        }
+      ],
+      "media": []
+    },
+    "stats": {
+      "likes": 33,
+      "dislikes": 1,
+      "comments": 0,
+      "reposts": 4,
+      "views": 492
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "removed",
+    "updatedAt": "2024-09-03T09:20:04.794Z",
+    "publishedAt": "2024-09-03T09:20:04.794Z",
+    "newsData": {
+      "tone": "",
+      "pages": [
+        {
+          "_id": "efb79054b90582762ec10472",
+          "text": "Page 1 | Organizers added a second stage to handle overflow crowds after the first lineup announcement.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-03T09:23:04.794Z",
+          "updatedAt": "2024-09-03T09:23:04.794Z",
+          "publishedAt": "2024-09-03T09:23:04.794Z"
+        },
+        {
+          "_id": "d6e8d4aac4f778f2dc7e4e02",
+          "text": "Page 2 | Local authorities confirmed road closures will remain in place until crews finish clearing debris.",
+          "attachments": {
+            "links": [],
+            "media": [
+              {
+                "type": "image",
+                "mediaId": "023d2858149bdf70542e63cc0118966d",
+                "url": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+                "alt": "",
+                "_id": "002558bed603a4577839a033"
+              }
+            ]
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-03T09:26:04.794Z",
+          "updatedAt": "2024-09-03T09:26:04.794Z",
+          "publishedAt": "2024-09-03T09:26:04.794Z"
+        },
+        {
+          "_id": "a6e998ac551ef1773e5f67f8",
+          "text": "Page 3 | Local authorities confirmed road closures will remain in place until crews finish clearing debris.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-03T09:29:04.794Z",
+          "updatedAt": "2024-09-03T09:29:04.794Z",
+          "publishedAt": "2024-09-03T09:29:04.794Z"
+        }
+      ]
+    },
+    "opinionData": null,
+    "reputation": {
+      "score": 86,
+      "status": "verified",
+      "updatedAt": "2026-06-15T03:11:07.681000+00:00"
+    }
+  },
+  {
+    "_id": "3712135c88adfafb77949c5d",
+    "publicId": "hPgQUnBY",
+    "type": "news",
+    "authorId": "24eff07b0fdc3d13968d0abf",
+    "container": {
+      "type": "user",
+      "id": "24eff07b0fdc3d13968d0abf"
+    },
+    "text": "New mobility alert: line 6 is reducing frequency for maintenance. Sharing alternatives and an updated map.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "5f4c5ba0b374351160305a0af1adf0e3",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+          "alt": "",
+          "_id": "d5ec4a557eea022af4991e7f"
+        },
+        {
+          "type": "image",
+          "mediaId": "023d2858149bdf70542e63cc0118966d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+          "alt": "Civitas stips illum aegrotatio.",
+          "_id": "7c199c9ab91bd04205caa52e"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 1180,
+      "dislikes": 18,
+      "comments": 11,
+      "reposts": 239,
+      "views": 28803
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-15T00:53:56.384Z",
+    "publishedAt": "2024-10-15T00:53:56.384Z",
+    "newsData": {
+      "tone": "",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "2219153e8b58593ce04a9782",
+    "publicId": "2lGgzeSn",
+    "type": "news",
+    "authorId": "1762d004b5f0c17734ae9fce",
+    "container": {
+      "type": "forum",
+      "id": "10844c4f93336d1247f34255"
+    },
+    "text": "City health services open a free flu-shot clinic this weekend at three community centers. No appointment needed, just bring ID.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "Rain over a busy street.",
+          "_id": "e9dce80b8f6e8f34f9a1ead2"
+        },
+        {
+          "type": "image",
+          "mediaId": "023d2858149bdf70542e63cc0118966d",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-2.png",
+          "alt": "Map with highlighted neighborhood alerts.",
+          "_id": "89d9568593a026818af7f420"
+        },
+        {
+          "type": "video",
+          "mediaId": "4e2dcd388b241c8efd1f7da6f4d5f7ee",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-3.mp4",
+          "_id": "f2c19303e6e67dad9b655f6d"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 47,
+      "dislikes": 1,
+      "comments": 13,
+      "reposts": 8,
+      "views": 392
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "published",
+    "updatedAt": "2024-10-29T18:29:00.140Z",
+    "publishedAt": "2024-10-29T18:29:00.140Z",
+    "newsData": {
+      "tone": "Health",
+      "pages": []
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "c76cc4d8a7537438c5802732",
+    "publicId": "FnOkSdEi",
+    "type": "news",
+    "authorId": "009389d6b1336d7e6ae41843",
+    "container": {
+      "type": "forum",
+      "id": "d1875d631d6aac74947b50b5"
+    },
+    "text": "We just published our special report on short-term rentals: 30 interviews, 12 cross-referenced datasets and interactive visualizations to explain how downtown rents shifted over five years.",
+    "attachments": {
+      "links": [],
+      "media": [
+        {
+          "type": "image",
+          "mediaId": "e8b7c8bf40f1ca11b835f78694645892",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+          "alt": "",
+          "_id": "aa360ee6323d228bd9e6082f"
+        },
+        {
+          "type": "image",
+          "mediaId": "25b998695b06eb5f01f12ac75a0a0f96",
+          "url": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+          "alt": "",
+          "_id": "3c866086a5ba065d67af42d8"
+        },
+        {
+          "type": "video",
+          "mediaId": "4e2dcd388b241c8efd1f7da6f4d5f7ee",
+          "url": "http://localhost:8000/simulated-media/videos/seed/seed-video-3.mp4",
+          "_id": "77549d37e593c44b6b355d4d"
+        }
+      ]
+    },
+    "stats": {
+      "likes": 220,
+      "dislikes": 3,
+      "comments": 0,
+      "reposts": 38,
+      "views": 3470
+    },
+    "visibility": {
+      "scope": "global"
+    },
+    "status": "draft",
+    "updatedAt": "2024-09-26T06:50:19.719Z",
+    "publishedAt": null,
+    "newsData": {
+      "tone": "Context",
+      "pages": [
+        {
+          "_id": "759e00f00a8d5db532aebb75",
+          "text": "Page 1 | Negotiators note the mechanism will trigger on a blended index and require twice-yearly production audits.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-26T06:53:19.719Z",
+          "updatedAt": "2024-09-26T06:53:19.719Z",
+          "publishedAt": "2024-09-26T06:53:19.719Z"
+        },
+        {
+          "_id": "4f66cf13e1ce29966a700c1e",
+          "text": "Page 2 | Moderators say the rollout will expand to additional regions once the initial review period ends.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-26T06:56:19.719Z",
+          "updatedAt": "2024-09-26T06:56:19.719Z",
+          "publishedAt": "2024-09-26T06:56:19.719Z"
+        },
+        {
+          "_id": "f125d798733fb9dd6389e4ef",
+          "text": "Page 3 | Local authorities confirmed road closures will remain in place until crews finish clearing debris.",
+          "attachments": {
+            "links": [],
+            "media": []
+          },
+          "tone": "Page",
+          "createdAt": "2024-09-26T06:59:19.719Z",
+          "updatedAt": "2024-09-26T06:59:19.719Z",
+          "publishedAt": "2024-09-26T06:59:19.719Z"
+        }
+      ]
+    },
+    "opinionData": null
+  },
+  {
+    "_id": "1c1e354e8aefd40543d3350a",
+    "publicId": "CU9yEq2y",
+    "type": "opinion",
+    "authorId": "666d92938ab3d9d4fb9101a5",
+    "container": {
+      "type": "user",
+      "id": "666d92938ab3d9d4fb9101a5"
+    },
+    "text": "Moderation transparency reports should list what was removed and why, not only how many items were removed.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 24,
+      "dislikes": 2,
+      "comments": 0,
+      "reposts": 3,
+      "views": 420
+    },
+    "visibility": {
+      "scope": "followers"
+    },
+    "status": "published",
+    "publishedAt": "2024-10-08T20:33:11.304Z",
+    "updatedAt": "2024-10-08T20:33:11.304Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "e20cc5e92a8f5ab119270a00",
+    "publicId": "CLbLzrq1",
+    "type": "opinion",
+    "authorId": "536ef68d6d6751de5b051561",
+    "container": {
+      "type": "forum",
+      "id": "d8714a5eb98552c6409da0cf"
+    },
+    "text": "Public libraries remain the most underrated civic infrastructure we have.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "forum"
+    },
+    "status": "published",
+    "publishedAt": "2024-10-14T22:50:34.178Z",
+    "updatedAt": "2024-10-14T22:50:34.178Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "91af68a2f6bf316ebf3ae8cb",
+    "publicId": "58Qzm9Fq",
+    "type": "opinion",
+    "authorId": "3c22e7ea14d341badc70a573",
+    "container": {
+      "type": "user",
+      "id": "3c22e7ea14d341badc70a573"
+    },
+    "text": "Local reporting works best when the community can challenge it. Corrections should be as visible as the original story.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "followers"
+    },
+    "status": "published",
+    "publishedAt": "2024-09-06T05:37:25.341Z",
+    "updatedAt": "2024-09-06T05:37:25.341Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "19d5c789ed917cd3fcdb154d",
+    "publicId": "IKfuv9O0",
+    "type": "opinion",
+    "authorId": "5d7c57a33c12f80ea59d6d7a",
+    "container": {
+      "type": "forum",
+      "id": "c9ef9b983fec2791a029f2b8"
+    },
+    "text": "Congestion charges only work if transit improves first. Doing it in the other order punishes commuters.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "forum"
+    },
+    "status": "published",
+    "publishedAt": "2024-10-08T09:15:24.876Z",
+    "updatedAt": "2024-10-08T09:15:24.876Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "c13e2186f71faa7d1b0c4a61",
+    "publicId": "4ZuqTcOb",
+    "type": "opinion",
+    "authorId": "acfb65c3ce6011e432548b6f",
+    "container": {
+      "type": "user",
+      "id": "acfb65c3ce6011e432548b6f"
+    },
+    "text": "Local reporting works best when the community can challenge it. Corrections should be as visible as the original story.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "followers"
+    },
+    "status": "published",
+    "publishedAt": "2024-10-10T20:58:30.596Z",
+    "updatedAt": "2024-10-10T20:58:30.596Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "35a7a5485982275bb81fbcf8",
+    "publicId": "KZChXyzl",
+    "type": "opinion",
+    "authorId": "cbc8d0a9e0f68bb5a16966b4",
+    "container": {
+      "type": "forum",
+      "id": "447017c36f72d53136361805"
+    },
+    "text": "I would rather read three verified paragraphs than a viral thread with no sources attached.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "forum"
+    },
+    "status": "published",
+    "publishedAt": "2024-09-10T17:12:47.054Z",
+    "updatedAt": "2024-09-10T17:12:47.054Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "746d9d4987637c224ce52b04",
+    "publicId": "630Fi4Bt",
+    "type": "opinion",
+    "authorId": "a723314472ea28e557dc25bf",
+    "container": {
+      "type": "user",
+      "id": "a723314472ea28e557dc25bf"
+    },
+    "text": "I would rather read three verified paragraphs than a viral thread with no sources attached.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "followers"
+    },
+    "status": "published",
+    "publishedAt": "2024-09-15T04:48:48.440Z",
+    "updatedAt": "2024-09-15T04:48:48.440Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "c130d519497c09c5b2d34559",
+    "publicId": "ulPvRt3I",
+    "type": "opinion",
+    "authorId": "2d24943dcdb3f64951d8bfc3",
+    "container": {
+      "type": "forum",
+      "id": "552feb65a0b3be06dded4ae2"
+    },
+    "text": "The festival lineup is great, but the free archive of past sessions is the real contribution to the neighborhood.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "forum"
+    },
+    "status": "published",
+    "publishedAt": "2024-09-27T12:12:26.060Z",
+    "updatedAt": "2024-09-27T12:12:26.060Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "997336958a06ae1414f6741f",
+    "publicId": "PZ0PiVZG",
+    "type": "opinion",
+    "authorId": "4077b20dc271978056d10fde",
+    "container": {
+      "type": "user",
+      "id": "4077b20dc271978056d10fde"
+    },
+    "text": "Local reporting works best when the community can challenge it. Corrections should be as visible as the original story.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "followers"
+    },
+    "status": "published",
+    "publishedAt": "2024-09-29T08:31:13.313Z",
+    "updatedAt": "2024-09-29T08:31:13.313Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "16f82dffc53633cffc857e53",
+    "publicId": "wBMWhXXz",
+    "type": "opinion",
+    "authorId": "44cafb2a525c1507b163db3f",
+    "container": {
+      "type": "forum",
+      "id": "8e177a310791531b285eb261"
+    },
+    "text": "Public libraries remain the most underrated civic infrastructure we have.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 140,
+      "dislikes": 9,
+      "comments": 0,
+      "reposts": 21,
+      "views": 3100
+    },
+    "visibility": {
+      "scope": "forum"
+    },
+    "status": "published",
+    "publishedAt": "2024-10-25T09:35:41.892Z",
+    "updatedAt": "2024-10-25T09:35:41.892Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "c2ae900188f054b6c340e696",
+    "publicId": "vQ7Dxrlv",
+    "type": "opinion",
+    "authorId": "acfb65c3ce6011e432548b6f",
+    "container": {
+      "type": "user",
+      "id": "acfb65c3ce6011e432548b6f"
+    },
+    "text": "Moderation transparency reports should list what was removed and why, not only how many items were removed.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 140,
+      "dislikes": 9,
+      "comments": 0,
+      "reposts": 21,
+      "views": 3100
+    },
+    "visibility": {
+      "scope": "followers"
+    },
+    "status": "published",
+    "publishedAt": "2024-09-08T07:56:12.586Z",
+    "updatedAt": "2024-09-08T07:56:12.586Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "96bfe61ae864d9c749091107",
+    "publicId": "jJFLczr6",
+    "type": "opinion",
+    "authorId": "2d24943dcdb3f64951d8bfc3",
+    "container": {
+      "type": "forum",
+      "id": "523375510ca7921091bc51cd"
+    },
+    "text": "I would rather read three verified paragraphs than a viral thread with no sources attached.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 140,
+      "dislikes": 9,
+      "comments": 0,
+      "reposts": 21,
+      "views": 3100
+    },
+    "visibility": {
+      "scope": "forum"
+    },
+    "status": "published",
+    "publishedAt": "2024-09-08T22:44:22.309Z",
+    "updatedAt": "2024-09-08T22:44:22.309Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "f1f9694265e5577f39930e85",
+    "publicId": "KO6O70y6",
+    "type": "opinion",
+    "authorId": "04e31d44092e1dac1d5a7c07",
+    "container": {
+      "type": "user",
+      "id": "04e31d44092e1dac1d5a7c07"
+    },
+    "text": "A four-day week sounds radical until you look at what meetings actually cost every team.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 24,
+      "dislikes": 2,
+      "comments": 0,
+      "reposts": 3,
+      "views": 420
+    },
+    "visibility": {
+      "scope": "followers"
+    },
+    "status": "published",
+    "publishedAt": "2024-10-20T07:43:59.832Z",
+    "updatedAt": "2024-10-20T07:43:59.832Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  },
+  {
+    "_id": "d647a18b7b7a9893ce2c03a3",
+    "publicId": "Tb4OjeMu",
+    "type": "opinion",
+    "authorId": "40ad8ea157f482857357112b",
+    "container": {
+      "type": "forum",
+      "id": "aaab38c4ee896386c3b730ce"
+    },
+    "text": "The storm response was good, the communication was not. Alerts reached half the affected streets too late.",
+    "attachments": {
+      "links": [],
+      "media": []
+    },
+    "stats": {
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 0,
+      "reposts": 0,
+      "views": 40
+    },
+    "visibility": {
+      "scope": "forum"
+    },
+    "status": "published",
+    "publishedAt": "2024-09-19T02:16:48.853Z",
+    "updatedAt": "2024-09-19T02:16:48.853Z",
+    "newsData": null,
+    "opinionData": {
+      "tone": "Opinion"
+    }
+  }
+]

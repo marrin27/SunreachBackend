@@ -1,0 +1,477 @@
+[
+  {
+    "_id": "d8714a5eb98552c6409da0cf",
+    "title": "Community sports",
+    "description": "Coverage of local leagues, neighborhood clubs and grassroots sporting events with citizen participation.",
+    "routeSlug": "community+sports",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+    "bannerAlt": "Floodlit sports field at dusk.",
+    "createdAt": "2024-04-06T23:38:40.941Z",
+    "memberCount": 625,
+    "discussionCount": 57,
+    "tabs": [
+      "sports",
+      "society",
+      "culture"
+    ],
+    "rules": [
+      "Post verifiable content related to community sports.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one.",
+      "No spam, self-promotion or unrelated links."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "c2b96c1973097884f8015ac8"
+  },
+  {
+    "_id": "2f8e87979f38ff107c7975c4",
+    "title": "Arts & independent media",
+    "description": "Spotlight on independent creators, zines, galleries and grassroots publishing.",
+    "routeSlug": "arts+&+independent+media",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+    "bannerAlt": "Gallery wall lined with framed artwork.",
+    "createdAt": "2024-11-27T22:00:01.235Z",
+    "memberCount": 75,
+    "discussionCount": 11,
+    "tabs": [
+      "sports"
+    ],
+    "rules": [
+      "Post verifiable content related to arts & independent media.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one.",
+      "No spam, self-promotion or unrelated links."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "fdf9bf124974444410254eed"
+  },
+  {
+    "_id": "10844c4f93336d1247f34255",
+    "title": "Elite sports",
+    "description": "Cross-coverage of international competitions, performance analysis and match schedules.",
+    "routeSlug": "elite+sports",
+    "bannerUrl": null,
+    "bannerAlt": "",
+    "createdAt": "2026-03-14T10:59:36.896Z",
+    "memberCount": 458,
+    "discussionCount": 20,
+    "tabs": [
+      "national",
+      "international"
+    ],
+    "rules": [
+      "Post verifiable content related to elite sports.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "d5305ac817e6a20f67e5f656"
+  },
+  {
+    "_id": "44ecb2d31203d915ae259f56",
+    "title": "Wildlife & green spaces",
+    "description": "Tracking urban wildlife sightings, park maintenance and community rewilding projects.",
+    "routeSlug": "wildlife+&+green+spaces",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+    "bannerAlt": "Park pathway lined with trees in early morning light.",
+    "createdAt": "2025-05-29T18:08:42.004Z",
+    "memberCount": 78,
+    "discussionCount": 13,
+    "tabs": [
+      "sports"
+    ],
+    "rules": [
+      "Post verifiable content related to wildlife & green spaces.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "cbc8d0a9e0f68bb5a16966b4"
+  },
+  {
+    "_id": "ebaa50c93611d2ed37a5a946",
+    "title": "Everyday economy & consumer watch",
+    "description": "Shared tracking of prices, responsible consumption and shifting energy tariffs that affect daily life.",
+    "routeSlug": "everyday+economy+&+consumer+watch",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+    "bannerAlt": "Person reviewing economic charts on a tablet.",
+    "createdAt": "2024-05-03T13:25:38.213Z",
+    "memberCount": 8940,
+    "discussionCount": 261,
+    "tabs": [
+      "national",
+      "for-you"
+    ],
+    "rules": [
+      "Post verifiable content related to everyday economy & consumer watch.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "b18e49de13d449a66b3038f5"
+  },
+  {
+    "_id": "729a6703ba57da05f3c06de3",
+    "title": "Education & schools",
+    "description": "Parents, teachers and students sharing updates on local schools, funding and policy changes.",
+    "routeSlug": "education+&+schools",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+    "bannerAlt": "Classroom with students working at their desks.",
+    "createdAt": "2023-11-09T02:41:10.775Z",
+    "memberCount": 981,
+    "discussionCount": 25,
+    "tabs": [
+      "national"
+    ],
+    "rules": [
+      "Post verifiable content related to education & schools.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "b721ef74c67719dff7085354"
+  },
+  {
+    "_id": "8e177a310791531b285eb261",
+    "title": "International affairs",
+    "description": "Collaborative coverage of summits, multilateral agreements and developments affecting the region.",
+    "routeSlug": "international+affairs",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-6.png",
+    "bannerAlt": "Conference room with people seated around a round table.",
+    "createdAt": "2023-10-24T06:16:32.878Z",
+    "memberCount": 283,
+    "discussionCount": 13,
+    "tabs": [
+      "sports",
+      "international",
+      "national"
+    ],
+    "rules": [
+      "Post verifiable content related to international affairs.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "c2b96c1973097884f8015ac8"
+  },
+  {
+    "_id": "552feb65a0b3be06dded4ae2",
+    "title": "Local innovation",
+    "description": "Best practices in civic innovation, technology pilots and citizen labs.",
+    "routeSlug": "local+innovation",
+    "bannerUrl": null,
+    "bannerAlt": "",
+    "createdAt": "2023-01-24T23:45:13.317Z",
+    "memberCount": 999,
+    "discussionCount": 37,
+    "tabs": [
+      "sports",
+      "culture",
+      "international"
+    ],
+    "rules": [
+      "Post verifiable content related to local innovation.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one.",
+      "No spam, self-promotion or unrelated links.",
+      "Stay on topic — off-topic posts may be removed."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "2d24943dcdb3f64951d8bfc3"
+  },
+  {
+    "_id": "523375510ca7921091bc51cd",
+    "title": "Local culture & events",
+    "description": "Shared calendar of festivals, exhibitions and cultural gatherings with schedule verification.",
+    "routeSlug": "local+culture+&+events",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+    "bannerAlt": "Stage lit up for a cultural event.",
+    "createdAt": "2023-07-10T20:35:50.059Z",
+    "memberCount": 7465,
+    "discussionCount": 264,
+    "tabs": [
+      "culture",
+      "for-you",
+      "sports"
+    ],
+    "rules": [
+      "Post verifiable content related to local culture & events.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one.",
+      "No spam, self-promotion or unrelated links.",
+      "Stay on topic — off-topic posts may be removed."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "2d24943dcdb3f64951d8bfc3"
+  },
+  {
+    "_id": "34708eee80998b9269dfd826",
+    "title": "Urban mobility & transit",
+    "description": "Open discussion tracking transit line changes, service cuts and sustainable mobility plans.",
+    "routeSlug": "urban+mobility+&+transit",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+    "bannerAlt": "Busy urban intersection with traffic and light signals.",
+    "createdAt": "2025-01-12T14:31:33.095Z",
+    "memberCount": 19294,
+    "discussionCount": 179,
+    "tabs": [
+      "culture",
+      "society",
+      "sports"
+    ],
+    "rules": [
+      "Post verifiable content related to urban mobility & transit.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one.",
+      "No spam, self-promotion or unrelated links.",
+      "Stay on topic — off-topic posts may be removed."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "573f0938f50513a51aa82288"
+  },
+  {
+    "_id": "cffb6c78978f50cac2c6eed9",
+    "title": "Small business & local economy",
+    "description": "Support network for independent shops and local entrepreneurs sharing resources and foot-traffic reports.",
+    "routeSlug": "small+business+&+local+economy",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-4.png",
+    "bannerAlt": "Storefront of a small independent shop on a busy street.",
+    "createdAt": "2025-04-01T08:23:24.300Z",
+    "memberCount": 300,
+    "discussionCount": 60,
+    "tabs": [
+      "for-you"
+    ],
+    "rules": [
+      "Post verifiable content related to small business & local economy.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "573d7c704b4e2b309feb3238"
+  },
+  {
+    "_id": "c9ef9b983fec2791a029f2b8",
+    "title": "Public health & wellbeing",
+    "description": "Daily digests of campaigns, health alerts and verified community resources.",
+    "routeSlug": "public+health+&+wellbeing",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+    "bannerAlt": "Healthcare workers walking through a hospital corridor.",
+    "createdAt": "2025-10-18T17:31:57.577Z",
+    "memberCount": 4833,
+    "discussionCount": 88,
+    "tabs": [
+      "culture"
+    ],
+    "rules": [
+      "Post verifiable content related to public health & wellbeing.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "5d7c57a33c12f80ea59d6d7a"
+  },
+  {
+    "_id": "fc18f5dbc2b794df65e410df",
+    "title": "Extreme weather & emergencies",
+    "description": "Channel for weather alerts, safe routes and damage reports following storms.",
+    "routeSlug": "extreme+weather+&+emergencies",
+    "bannerUrl": null,
+    "bannerAlt": "",
+    "createdAt": "2025-03-05T22:38:01.571Z",
+    "memberCount": 13052,
+    "discussionCount": 249,
+    "tabs": [
+      "sports"
+    ],
+    "rules": [
+      "Post verifiable content related to extreme weather & emergencies.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "a421619ce3b06a300b383256"
+  },
+  {
+    "_id": "e791b6d1de6e2de157c440af",
+    "title": "Safer neighborhoods",
+    "description": "Collaborative map of incidents, safety alerts and neighborhood support routes.",
+    "routeSlug": "safer+neighborhoods",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-1.png",
+    "bannerAlt": "Illuminated city map spread across a work table.",
+    "createdAt": "2025-12-07T00:01:28.749Z",
+    "memberCount": 252,
+    "discussionCount": 4,
+    "tabs": [
+      "culture",
+      "national"
+    ],
+    "rules": [
+      "Post verifiable content related to safer neighborhoods.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one.",
+      "No spam, self-promotion or unrelated links.",
+      "Stay on topic — off-topic posts may be removed."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "7dd270de8b78e0075be61983"
+  },
+  {
+    "_id": "447017c36f72d53136361805",
+    "title": "Real-time urban alerts",
+    "description": "Coordinated network for reporting traffic closures, neighborhood incidents and essential service outages across every district.",
+    "routeSlug": "real-time+urban+alerts",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-3.png",
+    "bannerAlt": "Illuminated traffic control board glowing at night.",
+    "createdAt": "2022-06-27T04:11:31.054Z",
+    "memberCount": 7749,
+    "discussionCount": 211,
+    "tabs": [
+      "international",
+      "national",
+      "for-you"
+    ],
+    "rules": [
+      "Post verifiable content related to real-time urban alerts.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "bd84a2225456480ceaaeac3a"
+  },
+  {
+    "_id": "d1875d631d6aac74947b50b5",
+    "title": "Housing & the city",
+    "description": "Conversation on rents, public housing and reports on new urban developments.",
+    "routeSlug": "housing+&+the+city",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-5.png",
+    "bannerAlt": "Residential apartment blocks in an urban neighborhood.",
+    "createdAt": "2024-11-05T06:28:47.270Z",
+    "memberCount": 6240,
+    "discussionCount": 363,
+    "tabs": [
+      "society",
+      "national"
+    ],
+    "rules": [
+      "Post verifiable content related to housing & the city.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines."
+    ],
+    "bannedProfiles": [
+      "@MerrittErnser"
+    ],
+    "createdByUserId": "009389d6b1336d7e6ae41843"
+  },
+  {
+    "_id": "aaab38c4ee896386c3b730ce",
+    "title": "Tech & digital rights",
+    "description": "Discussion of local tech policy, data privacy and digital access initiatives.",
+    "routeSlug": "tech+&+digital+rights",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+    "bannerAlt": "Close-up of a laptop screen displaying code.",
+    "createdAt": "2023-06-09T08:06:58.334Z",
+    "memberCount": 4198,
+    "discussionCount": 97,
+    "tabs": [
+      "national",
+      "sports",
+      "society"
+    ],
+    "rules": [
+      "Post verifiable content related to tech & digital rights.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one.",
+      "No spam, self-promotion or unrelated links."
+    ],
+    "bannedProfiles": [],
+    "createdByUserId": "bd84a2225456480ceaaeac3a"
+  },
+  {
+    "_id": "e97c964d9605da391abed955",
+    "title": "Public interest investigations",
+    "description": "Space for sharing findings, open documents and collaborative verification processes.",
+    "routeSlug": "public+interest+investigations",
+    "bannerUrl": "http://localhost:8000/simulated-media/images/seed/seed-image-7.png",
+    "bannerAlt": "Desk covered in documents and laptops during an investigation.",
+    "createdAt": "2025-11-29T07:23:42.847Z",
+    "memberCount": 1168,
+    "discussionCount": 41,
+    "tabs": [
+      "sports"
+    ],
+    "rules": [
+      "Post verifiable content related to public interest investigations.",
+      "Use respectful language in opinions and replies.",
+      "Avoid duplicates; add new context before posting.",
+      "Do not share personal data or sensitive information.",
+      "Include sources when stating relevant figures or facts.",
+      "Do not use misleading or out-of-context headlines.",
+      "Clearly mark a post when it is an update to a previous one.",
+      "No spam, self-promotion or unrelated links.",
+      "Stay on topic — off-topic posts may be removed."
+    ],
+    "bannedProfiles": [
+      "@Van21"
+    ],
+    "createdByUserId": "5a081401b8316bc62fedbf44"
+  }
+]

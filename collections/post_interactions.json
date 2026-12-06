@@ -1,0 +1,722 @@
+[
+  {
+    "_id": "272de63a02238f4b726b3178",
+    "userId": "b1fd84799a3ec9f0c13e300e",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-04-06T08:00:25.403Z",
+    "updatedAt": "2026-04-06T08:00:25.403Z",
+    "postId": "2219153e8b58593ce04a9782"
+  },
+  {
+    "_id": "907486ce5072c0f0f457ef15",
+    "userId": "a421619ce3b06a300b383256",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-04-08T09:47:29.124Z",
+    "updatedAt": "2026-04-08T09:47:29.124Z",
+    "postId": "0250e279b56e4f9426ed5d53"
+  },
+  {
+    "_id": "b3969f5ee4826590d5b49e90",
+    "userId": "009389d6b1336d7e6ae41843",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-04-09T10:26:49.499Z",
+    "updatedAt": "2026-04-09T10:26:49.499Z",
+    "postId": "6b3736119a641095219a1ca5"
+  },
+  {
+    "_id": "5cf5be08455200419715a610",
+    "userId": "51bd13bdbe8034ad87729743",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-04-13T10:20:21.511Z",
+    "updatedAt": "2026-04-13T10:20:21.511Z",
+    "postId": "168b75336fcde06a46fee303"
+  },
+  {
+    "_id": "938abad11c6f586e56b240e9",
+    "userId": "a723314472ea28e557dc25bf",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-04-15T16:23:04.320Z",
+    "updatedAt": "2026-04-15T16:23:04.320Z",
+    "postId": "b09e1f5c807622a82ff91462"
+  },
+  {
+    "_id": "8c321539e611f72994ba4d58",
+    "userId": "ec1d26ca07f60b88fa6500a0",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-04-18T05:38:02.613Z",
+    "updatedAt": "2026-04-18T05:38:02.613Z",
+    "postId": "e6a9ca55b5db0fa4ca945661"
+  },
+  {
+    "_id": "02b6dfe4591c02c24e670c74",
+    "userId": "b721ef74c67719dff7085354",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-04-21T19:16:22.855Z",
+    "updatedAt": "2026-04-23T08:32:22.855Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "345db982c5f34ab1e0aa08e4",
+    "userId": "5d7c57a33c12f80ea59d6d7a",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-04-22T19:32:55.756Z",
+    "updatedAt": "2026-04-22T19:32:55.756Z",
+    "postId": "6b3736119a641095219a1ca5"
+  },
+  {
+    "_id": "db9e9b0c11ff157afd972d6d",
+    "userId": "93f595ecc2f496c929a7eb55",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-04-26T20:14:03.739Z",
+    "updatedAt": "2026-04-26T20:14:03.739Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "498031eaf4adee1bf18a0b12",
+    "userId": "49fc9ac68f944e2144774a9a",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-04-28T04:47:20.720Z",
+    "updatedAt": "2026-04-28T04:47:20.720Z",
+    "postId": "6b3736119a641095219a1ca5"
+  },
+  {
+    "_id": "ae22d64d3966a7f1afc88a56",
+    "userId": "0bfac37a4f04d0cb4f3369b6",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-04-30T01:38:22.964Z",
+    "updatedAt": "2026-04-30T01:38:22.964Z",
+    "postId": "8000d41883a42b99af669d62"
+  },
+  {
+    "_id": "ed4d5e547856d45d97603159",
+    "userId": "4077b20dc271978056d10fde",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-05-03T04:39:31.443Z",
+    "updatedAt": "2026-05-03T04:39:31.443Z",
+    "postId": "22b21329ddb993820426d1f5"
+  },
+  {
+    "_id": "a00638cb1c4f11567ff77ce5",
+    "userId": "3c22e7ea14d341badc70a573",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-05-03T07:09:12.149Z",
+    "updatedAt": "2026-05-03T07:09:12.149Z",
+    "postId": "8370e50a98de5dc0db20156c"
+  },
+  {
+    "_id": "ba6b84d530d6f655614f2e1b",
+    "userId": "b71148cb8e6ba1be41440f57",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-05-05T14:52:09.613Z",
+    "updatedAt": "2026-05-05T14:52:09.613Z",
+    "postId": "22b21329ddb993820426d1f5"
+  },
+  {
+    "_id": "009229262262d6c922ba7708",
+    "userId": "2d24943dcdb3f64951d8bfc3",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-05-08T01:28:49.924Z",
+    "updatedAt": "2026-05-08T01:28:49.924Z",
+    "postId": "05e7825e0dcc57c3751bacee"
+  },
+  {
+    "_id": "34c5eb4666503ccc8e4371a0",
+    "userId": "4c00d8846b9e57bf459f0983",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-05-10T05:24:53.692Z",
+    "updatedAt": "2026-05-10T05:24:53.692Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "016e854be47fea3a2a2d983c",
+    "userId": "9a4b303c8dbf889750a9d8c5",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-05-15T13:57:35.735Z",
+    "updatedAt": "2026-05-15T13:57:35.735Z",
+    "postId": "0250e279b56e4f9426ed5d53"
+  },
+  {
+    "_id": "d44f638793f5792d1c720f95",
+    "userId": "acfb65c3ce6011e432548b6f",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-05-19T07:37:00.666Z",
+    "updatedAt": "2026-05-19T07:37:00.666Z",
+    "postId": "2219153e8b58593ce04a9782"
+  },
+  {
+    "_id": "1424b9be89b222401314fbd9",
+    "userId": "49fc9ac68f944e2144774a9a",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-05-21T11:22:59.715Z",
+    "updatedAt": "2026-05-21T11:22:59.715Z",
+    "postId": "0250e279b56e4f9426ed5d53"
+  },
+  {
+    "_id": "eb2f294592316f15cd0e8b18",
+    "userId": "573d7c704b4e2b309feb3238",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-05-24T20:59:08.816Z",
+    "updatedAt": "2026-05-24T20:59:08.816Z",
+    "postId": "4af451ec9f0cf0ac34911764"
+  },
+  {
+    "_id": "ebc1484922b7e3e706d2bd7d",
+    "userId": "6be11f62ccfb1a1c256b23a8",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-05-28T19:51:27.004Z",
+    "updatedAt": "2026-05-28T19:51:27.004Z",
+    "postId": "b09e1f5c807622a82ff91462"
+  },
+  {
+    "_id": "3ad5b7405992a9ecae8ea390",
+    "userId": "666d92938ab3d9d4fb9101a5",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-05-29T00:44:27.087Z",
+    "updatedAt": "2026-05-30T18:06:27.087Z",
+    "postId": "cb431d73261cb2ee1ad18447"
+  },
+  {
+    "_id": "4a2f97e445f43b2b1daa4456",
+    "userId": "eb937744bfefdf713c5130a6",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-05-30T04:02:37.974Z",
+    "updatedAt": "2026-05-30T04:02:37.974Z",
+    "postId": "22b21329ddb993820426d1f5"
+  },
+  {
+    "_id": "144d00da18d4f083005ee477",
+    "userId": "a35e18e96eeef8ba2ca7ef96",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-06-13T13:22:20.330Z",
+    "updatedAt": "2026-06-15T04:04:20.330Z",
+    "postId": "2219153e8b58593ce04a9782"
+  },
+  {
+    "_id": "74deb119c5a00b6d2582bfac",
+    "userId": "b71148cb8e6ba1be41440f57",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-06-17T08:44:24.163Z",
+    "updatedAt": "2026-06-17T08:44:24.163Z",
+    "postId": "2219153e8b58593ce04a9782"
+  },
+  {
+    "_id": "7457ea0c58b6f91f483bb8bf",
+    "userId": "a35e18e96eeef8ba2ca7ef96",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-06-19T17:10:38.023Z",
+    "updatedAt": "2026-06-19T17:10:38.023Z",
+    "postId": "8b93232cd23a94d3c438a090"
+  },
+  {
+    "_id": "bd670e8a15605a8ee62b3373",
+    "userId": "b1fd84799a3ec9f0c13e300e",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-06-20T18:39:44.800Z",
+    "updatedAt": "2026-06-20T18:39:44.800Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "2794fdf1f025ba79c488b7e4",
+    "userId": "a35e18e96eeef8ba2ca7ef96",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-06-21T01:51:26.489Z",
+    "updatedAt": "2026-06-21T01:51:26.489Z",
+    "postId": "8e5b8a38e2bd63bbb651edc3"
+  },
+  {
+    "_id": "8f2f031829cdb743d401cfeb",
+    "userId": "5d7c57a33c12f80ea59d6d7a",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-06-21T12:09:26.101Z",
+    "updatedAt": "2026-06-21T12:09:26.101Z",
+    "postId": "168b75336fcde06a46fee303"
+  },
+  {
+    "_id": "6b02b371f37f118889d2a140",
+    "userId": "573d7c704b4e2b309feb3238",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-06-24T08:15:35.655Z",
+    "updatedAt": "2026-06-24T18:04:35.655Z",
+    "postId": "8370e50a98de5dc0db20156c"
+  },
+  {
+    "_id": "2fa00ea91d40ae3770b5282c",
+    "userId": "5a081401b8316bc62fedbf44",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-06-25T19:05:34.738Z",
+    "updatedAt": "2026-06-25T19:05:34.738Z",
+    "postId": "875453f68991a5bf24b3dad2"
+  },
+  {
+    "_id": "001001b468735f18ac380f73",
+    "userId": "666d92938ab3d9d4fb9101a5",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-06-28T05:05:44.328Z",
+    "updatedAt": "2026-06-28T05:05:44.328Z",
+    "postId": "8370e50a98de5dc0db20156c"
+  },
+  {
+    "_id": "25e22f152a70e0664fe71c84",
+    "userId": "d9f0cf2da336730bd4a75c56",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-07-02T22:08:52.474Z",
+    "updatedAt": "2026-07-02T22:08:52.474Z",
+    "postId": "8e8ef0ea4c5fed1de1969bc4"
+  },
+  {
+    "_id": "931d2777c4661a545bf5949d",
+    "userId": "b721ef74c67719dff7085354",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-07-03T16:23:03.763Z",
+    "updatedAt": "2026-07-03T16:23:03.763Z",
+    "postId": "a3c44e1d15fe93fa3097a1a1"
+  },
+  {
+    "_id": "b71e5b4adcadc21fe1da793b",
+    "userId": "5e6748e46a7d4804480877f8",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-09T04:56:15.216Z",
+    "updatedAt": "2026-07-09T04:56:15.216Z",
+    "postId": "8370e50a98de5dc0db20156c"
+  },
+  {
+    "_id": "6d983618682e2239e5293e5c",
+    "userId": "205888af3a3f445fee8e2b7e",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-12T07:55:34.292Z",
+    "updatedAt": "2026-07-14T16:20:34.292Z",
+    "postId": "0250e279b56e4f9426ed5d53"
+  },
+  {
+    "_id": "bbeed37235c27f2ffddc7ca4",
+    "userId": "c2b96c1973097884f8015ac8",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-07-12T10:37:37.611Z",
+    "updatedAt": "2026-07-12T10:37:37.611Z",
+    "postId": "05e7825e0dcc57c3751bacee"
+  },
+  {
+    "_id": "9622a8ae8cc4dad95c047017",
+    "userId": "5d7c57a33c12f80ea59d6d7a",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-07-13T22:05:50.340Z",
+    "updatedAt": "2026-07-13T22:05:50.340Z",
+    "postId": "0250e279b56e4f9426ed5d53"
+  },
+  {
+    "_id": "60fa4953253efcaf68c5decd",
+    "userId": "7dd270de8b78e0075be61983",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-15T01:26:15.886Z",
+    "updatedAt": "2026-07-15T03:33:15.886Z",
+    "postId": "2219153e8b58593ce04a9782"
+  },
+  {
+    "_id": "7332112ec9fa3b27bf0f619e",
+    "userId": "138fb067587ad58e18769f97",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-07-15T23:27:47.566Z",
+    "updatedAt": "2026-07-15T23:27:47.566Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "fa6a47e17a4af8379c5a5671",
+    "userId": "b14b795c8b2124cbb8cdc8dc",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-16T17:52:33.463Z",
+    "updatedAt": "2026-07-16T17:52:33.463Z",
+    "postId": "cb431d73261cb2ee1ad18447"
+  },
+  {
+    "_id": "6a26d6dc0a0608c6875eb44f",
+    "userId": "1d909d1d777756c332628bda",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-20T12:02:14.480Z",
+    "updatedAt": "2026-07-20T12:02:14.480Z",
+    "postId": "fdb4c546ffa9d915d764ab72"
+  },
+  {
+    "_id": "eb391ac726b3c7de87d9be6a",
+    "userId": "eb937744bfefdf713c5130a6",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-21T13:25:14.724Z",
+    "updatedAt": "2026-07-21T13:25:14.724Z",
+    "postId": "318838d3ca329b41fa8685fe"
+  },
+  {
+    "_id": "a2bd4b291e85a863fdbb367d",
+    "userId": "876d247eea5d0d36efb49c2e",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-07-22T18:55:50.139Z",
+    "updatedAt": "2026-07-22T18:55:50.139Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "fb212a43e853cf9e018c4f0d",
+    "userId": "a723314472ea28e557dc25bf",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-25T18:29:22.296Z",
+    "updatedAt": "2026-07-25T18:29:22.296Z",
+    "postId": "8e8ef0ea4c5fed1de1969bc4"
+  },
+  {
+    "_id": "7b71af21725b791fb99bb9ba",
+    "userId": "d5305ac817e6a20f67e5f656",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-07-26T00:24:57.958Z",
+    "updatedAt": "2026-07-26T00:24:57.958Z",
+    "postId": "cb431d73261cb2ee1ad18447"
+  },
+  {
+    "_id": "1ca11f58ebe09779579f9b57",
+    "userId": "7dd270de8b78e0075be61983",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-26T05:59:07.759Z",
+    "updatedAt": "2026-07-26T05:59:07.759Z",
+    "postId": "05e7825e0dcc57c3751bacee"
+  },
+  {
+    "_id": "21a25682cc8c45141ae1bb7d",
+    "userId": "7dd270de8b78e0075be61983",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-26T15:40:57.148Z",
+    "updatedAt": "2026-07-26T15:40:57.148Z",
+    "postId": "8e8ef0ea4c5fed1de1969bc4"
+  },
+  {
+    "_id": "1e7216a6cefa0da61e81290e",
+    "userId": "ea72dade0be56879cea396af",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-07-26T20:15:20.359Z",
+    "updatedAt": "2026-07-26T20:15:20.359Z",
+    "postId": "875453f68991a5bf24b3dad2"
+  },
+  {
+    "_id": "1a18e3b78780892ba943121a",
+    "userId": "eb937744bfefdf713c5130a6",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-28T09:19:10.377Z",
+    "updatedAt": "2026-07-28T09:19:10.377Z",
+    "postId": "b09e1f5c807622a82ff91462"
+  },
+  {
+    "_id": "e0278ac8c0879370a93fc895",
+    "userId": "1d909d1d777756c332628bda",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-07-29T15:48:48.235Z",
+    "updatedAt": "2026-07-29T15:48:48.235Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "5b3537f07e7eea4d9f56e2ca",
+    "userId": "2d24943dcdb3f64951d8bfc3",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-07-31T18:17:47.837Z",
+    "updatedAt": "2026-07-31T23:04:47.837Z",
+    "postId": "4af451ec9f0cf0ac34911764"
+  },
+  {
+    "_id": "390e84238b55fa9a2c964cdd",
+    "userId": "3c22e7ea14d341badc70a573",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-08-01T03:25:35.848Z",
+    "updatedAt": "2026-08-01T03:25:35.848Z",
+    "postId": "a3c44e1d15fe93fa3097a1a1"
+  },
+  {
+    "_id": "a63faa116a5c4bc278181171",
+    "userId": "573f0938f50513a51aa82288",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-08-02T02:39:44.433Z",
+    "updatedAt": "2026-08-02T02:39:44.433Z",
+    "postId": "22b21329ddb993820426d1f5"
+  },
+  {
+    "_id": "dfeefc6c092623d628c39c61",
+    "userId": "0bfac37a4f04d0cb4f3369b6",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-03T02:51:28.950Z",
+    "updatedAt": "2026-08-03T02:51:28.950Z",
+    "postId": "0250e279b56e4f9426ed5d53"
+  },
+  {
+    "_id": "eb323e53491dc98de09c486f",
+    "userId": "009389d6b1336d7e6ae41843",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-08-09T18:16:36.918Z",
+    "updatedAt": "2026-08-09T18:16:36.918Z",
+    "postId": "168b75336fcde06a46fee303"
+  },
+  {
+    "_id": "5ffc8c7ad22a0d7b88079fa4",
+    "userId": "73524899bc37bf5d51ba67b5",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-16T19:40:41.704Z",
+    "updatedAt": "2026-08-16T19:40:41.704Z",
+    "postId": "e6a9ca55b5db0fa4ca945661"
+  },
+  {
+    "_id": "04ff422cc142dc9cc672752b",
+    "userId": "5d7c57a33c12f80ea59d6d7a",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-18T11:38:37.368Z",
+    "updatedAt": "2026-08-19T22:51:37.368Z",
+    "postId": "8000d41883a42b99af669d62"
+  },
+  {
+    "_id": "8b20e617a50c4984762073ff",
+    "userId": "93f595ecc2f496c929a7eb55",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-20T12:10:22.458Z",
+    "updatedAt": "2026-08-20T12:10:22.458Z",
+    "postId": "3adb0b65eb86317692ab962a"
+  },
+  {
+    "_id": "c6f836a1f5e9cd8e97ee3eff",
+    "userId": "fdf9bf124974444410254eed",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-21T11:39:44.463Z",
+    "updatedAt": "2026-08-21T11:39:44.463Z",
+    "postId": "168b75336fcde06a46fee303"
+  },
+  {
+    "_id": "21cd47ac95452afe357ebc7d",
+    "userId": "b71148cb8e6ba1be41440f57",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-22T12:30:49.236Z",
+    "updatedAt": "2026-08-22T12:30:49.236Z",
+    "postId": "cb431d73261cb2ee1ad18447"
+  },
+  {
+    "_id": "9e8a697caaa0c287cec52fc4",
+    "userId": "b721ef74c67719dff7085354",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-24T03:58:50.101Z",
+    "updatedAt": "2026-08-24T03:58:50.101Z",
+    "postId": "318838d3ca329b41fa8685fe"
+  },
+  {
+    "_id": "0d8e6158259e5631e0ae7217",
+    "userId": "b721ef74c67719dff7085354",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-26T03:28:27.566Z",
+    "updatedAt": "2026-08-26T03:28:27.566Z",
+    "postId": "2219153e8b58593ce04a9782"
+  },
+  {
+    "_id": "13ee521440248fb44be9b63d",
+    "userId": "3c22e7ea14d341badc70a573",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-27T19:03:04.888Z",
+    "updatedAt": "2026-08-27T19:03:04.888Z",
+    "postId": "4f765e52fa4089b2b483e74a"
+  },
+  {
+    "_id": "abc81d132d61431ff6aa4204",
+    "userId": "9a4b303c8dbf889750a9d8c5",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-08-27T22:29:13.253Z",
+    "updatedAt": "2026-08-27T22:29:13.253Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "eb047ff01ebb96a6d902fa06",
+    "userId": "573d7c704b4e2b309feb3238",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-08-28T13:02:19.488Z",
+    "updatedAt": "2026-08-28T13:02:19.488Z",
+    "postId": "2219153e8b58593ce04a9782"
+  },
+  {
+    "_id": "429bab24782f5040bbdf75fa",
+    "userId": "a421619ce3b06a300b383256",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-08-28T15:40:02.110Z",
+    "updatedAt": "2026-08-28T15:40:02.110Z",
+    "postId": "e6a9ca55b5db0fa4ca945661"
+  },
+  {
+    "_id": "99cd837d64dfaf8881371ffb",
+    "userId": "a421619ce3b06a300b383256",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-09-01T05:40:16.955Z",
+    "updatedAt": "2026-09-01T21:46:16.955Z",
+    "postId": "318838d3ca329b41fa8685fe"
+  },
+  {
+    "_id": "a5dee8226d3e0003646a83e2",
+    "userId": "bd84a2225456480ceaaeac3a",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-09-02T18:46:05.618Z",
+    "updatedAt": "2026-09-02T18:46:05.618Z",
+    "postId": "677347777fc5862048f61a68"
+  },
+  {
+    "_id": "a7bd66d99bc38a01f54bc308",
+    "userId": "7dbac23a6f669340a1d09104",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-09-03T11:01:18.946Z",
+    "updatedAt": "2026-09-03T19:35:18.946Z",
+    "postId": "3712135c88adfafb77949c5d"
+  },
+  {
+    "_id": "b2b3cf7c533173f002641ab6",
+    "userId": "877f89470cde10985f894b89",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-09-03T18:09:50.776Z",
+    "updatedAt": "2026-09-03T18:09:50.776Z",
+    "postId": "8c0d8b474e4e120a7b62d277"
+  },
+  {
+    "_id": "488b20db720e2a8cfa9109b1",
+    "userId": "205888af3a3f445fee8e2b7e",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-09-04T21:24:57.737Z",
+    "updatedAt": "2026-09-04T21:24:57.737Z",
+    "postId": "8e5b8a38e2bd63bbb651edc3"
+  },
+  {
+    "_id": "8dcdaefd58154ce3b72a8238",
+    "userId": "b71148cb8e6ba1be41440f57",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-09-05T14:12:39.604Z",
+    "updatedAt": "2026-09-05T14:12:39.604Z",
+    "postId": "875453f68991a5bf24b3dad2"
+  },
+  {
+    "_id": "8627b1b5269cac7583938233",
+    "userId": "847dbd5bd4ffc136fea0e2e2",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-09-08T15:47:24.548Z",
+    "updatedAt": "2026-09-08T15:47:24.548Z",
+    "postId": "22b21329ddb993820426d1f5"
+  },
+  {
+    "_id": "3e912e270c790eb021eb69c3",
+    "userId": "b14b795c8b2124cbb8cdc8dc",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-09-12T02:46:13.085Z",
+    "updatedAt": "2026-09-12T02:46:13.085Z",
+    "postId": "6b3736119a641095219a1ca5"
+  },
+  {
+    "_id": "e413a70822509e4fa2609ca1",
+    "userId": "a74f8179ccbe8260e94a6b10",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-09-12T03:31:31.303Z",
+    "updatedAt": "2026-09-12T03:31:31.303Z",
+    "postId": "68a4ab71131875af86376e9c"
+  },
+  {
+    "_id": "9d72b57ca6f382a9d0094442",
+    "userId": "24eff07b0fdc3d13968d0abf",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-09-12T07:56:45.647Z",
+    "updatedAt": "2026-09-14T07:51:45.647Z",
+    "postId": "68a4ab71131875af86376e9c"
+  },
+  {
+    "_id": "e2df712516659437579f7f0d",
+    "userId": "ea2a2961f94a71c035cba738",
+    "kind": "vote",
+    "value": 1,
+    "createdAt": "2026-09-13T00:03:08.643Z",
+    "updatedAt": "2026-09-13T00:03:08.643Z",
+    "postId": "0250e279b56e4f9426ed5d53"
+  },
+  {
+    "_id": "1a6b95c0458a2c84dfc7bdc2",
+    "userId": "4c00d8846b9e57bf459f0983",
+    "kind": "repost",
+    "value": 1,
+    "createdAt": "2026-09-13T14:08:21.864Z",
+    "updatedAt": "2026-09-13T14:08:21.864Z",
+    "postId": "677347777fc5862048f61a68"
+  },
+  {
+    "_id": "771207f6a513be24b107eed3",
+    "userId": "009389d6b1336d7e6ae41843",
+    "kind": "vote",
+    "value": -1,
+    "createdAt": "2026-09-16T06:39:55.554Z",
+    "updatedAt": "2026-09-16T06:39:55.554Z",
+    "postId": "b09e1f5c807622a82ff91462"
+  }
+]
