@@ -10,11 +10,6 @@ APP_HOST=0.0.0.0
 APP_PORT=8000
 APP_RELOAD=true
 
-ENVIRONMENT=development
-DEBUG=true
-
-API_V1_PREFIX=/api/v1
-
 # MongoDB
 MONGO_URI=Uri_mongoDB
 MONGO_DB_NAME=news_social_app
@@ -69,7 +64,18 @@ MINIO_SECURE=false
 MEDIA_URL_TTL_MINUTES=30
 ```
 
-The full set of variables with defaults is also available in `.env.example`. Copy it to `.env` and adjust the values to match your local setup. Never commit real credentials.
+`.env.example` lists the configuration currently used by the running app.
+Copy it to `.env`, replace its placeholder values, and adjust settings for
+your local setup. Never commit real credentials.
+
+`ACCESS_TOKEN_EXPIRE_MINUTES` controls the lifetime of access JWTs; its default
+is 15 minutes. Keep the variable if you need a different lifetime.
+
+`ENVIRONMENT`, `DEBUG`, and `API_V1_PREFIX` are declared in `app/core/config.py`
+but are not currently applied by the running app: `ENVIRONMENT` only feeds an
+unused helper, `DEBUG` is not passed to FastAPI, and `app/main.py` mounts the
+router at the fixed `/api/v1` prefix. They are omitted from `.env.example`
+until those settings are wired into application startup.
 
 Generate a local JWT secret:
 

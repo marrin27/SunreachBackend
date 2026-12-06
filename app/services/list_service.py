@@ -283,6 +283,7 @@ class ListService:
             )
 
         max_position = await self.lists_repository.find_max_position(list_id)
+        # Leave room between default positions for later manual reordering.
         position = max_position + 1000.0
 
         list_post_document: dict[str, Any] = {
@@ -427,6 +428,7 @@ class ListService:
 
         preview_post = None
         if sorted_items:
+            # Keep the overview card aligned with the first item in default order.
             preview_post = self._build_preview_payload(sorted_items[0]["post"])
 
         await self.lists_repository.update_list_preview(
@@ -464,6 +466,8 @@ class ListService:
         items: list[dict[str, Any]],
         sort_criteria: str,
     ) -> list[dict[str, Any]]:
+        # "added*" orders use the list relation's timestamp; content orders use
+        # the post's own publication time and stats.
         if sort_criteria == "manual":
             return sorted(
                 items,

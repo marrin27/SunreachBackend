@@ -75,7 +75,7 @@ The seeded users share the example password `DevPassword123!`; it exists only fo
 | [docs/API.md](docs/API.md) | All `/api/v1` endpoints: auth, users, lists, posts, comments, forums, search, explore, notifications, history |
 | [docs/MEDIA_STORAGE.md](docs/MEDIA_STORAGE.md) | Storage drivers and media endpoints |
 | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | MongoDB collections and fields |
-| [docs/SEEDING.md](docs/SEEDING.md) | Seeding, data generators, migration and backfill scripts |
+| [docs/SEEDING.md](docs/SEEDING.md) | Seeding, data generators, and maintenance scripts |
 
 Project policies: CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, AUTHORS.md, DCO and LICENSE.
 

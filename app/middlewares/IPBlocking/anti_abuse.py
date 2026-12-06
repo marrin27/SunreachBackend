@@ -30,6 +30,7 @@ class AbuseGuard(BaseHTTPMiddleware):
         if self.config.threshold <= 0 or self.config.window <= 0:
             return await call_next(request)
 
+        # Wall-clock adjustments must not extend or shorten a request window.
         now = monotonic()
         client_id = self._client_id(request)
         banned_until = self._banned_until.get(client_id, 0.0)
@@ -60,6 +61,7 @@ class AbuseGuard(BaseHTTPMiddleware):
 
     @staticmethod
     def _client_id(request: Request) -> str:
+        # A proxy must overwrite this header; otherwise clients can spoof their rate-limit key.
         forwarded_for = request.headers.get("x-forwarded-for")
         if forwarded_for:
             return forwarded_for.split(",", 1)[0].strip()

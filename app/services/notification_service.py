@@ -48,6 +48,7 @@ class NotificationService:
         cursor: str | None,
     ) -> NotificationResponse:
         cursor_after = self._decode_cursor(cursor)
+        # Fetch one extra row to determine hasMore without a separate count query.
         documents = await self.notifications_repository.find_for_recipient(
             recipient_id=str(current_user["_id"]),
             cursor_after=cursor_after,
@@ -83,6 +84,7 @@ class NotificationService:
             actor_doc = actors_by_id.get(str(document.get("actorId")))
             post_id = source.get("postId")
             post_item = posts_by_id.get(str(post_id)) if post_id else None
+            # Do not expose reply content when its parent post is no longer visible.
             reply = self._build_reply(
                 comment_doc=comments_by_id.get(str(source.get("replyId")))
                 if source.get("replyId") and post_item is not None

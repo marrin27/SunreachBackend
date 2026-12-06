@@ -22,6 +22,7 @@ def id_from_natural_key(key):
 
 
 def pick_n_deterministic(candidates, n, key):
+    # Hash ranking makes the chosen subset repeatable and independent of input order.
     scored = [{'id': i, 'score': hash_hex(f'{key}|{i}')} for i in candidates]
     scored.sort(key=functools.cmp_to_key(
         lambda a, b: locale_compare(a['score'], b['score']) or locale_compare(a['id'], b['id'])))

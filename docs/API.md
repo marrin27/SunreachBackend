@@ -27,7 +27,16 @@ POST   /api/v1/auth/login
 POST   /api/v1/auth/refresh
 POST   /api/v1/auth/logout
 GET    /api/v1/auth/me
+```
 
+All auth endpoints except `GET /api/v1/auth/me` are public. `GET /api/v1/auth/me`
+requires Bearer authentication.
+
+## 🔒 Other Protected Endpoints
+
+These endpoint groups also require Bearer authentication:
+
+```txt
 POST   /api/v1/media
 GET    /api/v1/media/{media_id}
 DELETE /api/v1/media/{media_id}
@@ -40,8 +49,6 @@ GET    /api/v1/users
 GET    /api/v1/users/following
 GET    /api/v1/users/{user_id}
 ```
-
-All auth endpoints except `GET /api/v1/auth/me` are public. `GET /api/v1/auth/me` requires Bearer authentication.
 
 ### Lists
 
@@ -252,10 +259,11 @@ it is a synthetic figure written by the user generator, not derived from the
 `forum_memberships` collection. `stats.posts` is the total number of published
 posts (news and opinions together), matching the "Posts" label in the UI.
 
-Databases seeded before this rename still hold `stats.news` and
-`stats.highlights`. Either re-seed `users`, or run
-`python scripts/migrate_user_stats.py [--dry-run]` (idempotent: renames
-`stats.news` to `stats.posts` and drops `stats.highlights`).
+Older databases may still hold `stats.news` and `stats.highlights`. The
+repository no longer ships a migration utility for these fields; re-seed the
+`users` collection from current data or use a separately reviewed migration to
+map `stats.news` to `stats.posts` and remove the obsolete `stats.highlights`
+field.
 
 ## 📰 Post Interactions
 
@@ -368,17 +376,17 @@ List parent comments for a public post:
 
 ```http
 GET /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/comments?limit=10&cursor=...
-Authorization: Bearer ACCESS_JWT
 ```
 
 List replies for one parent comment:
 
 ```http
 GET /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/comments/{commentId}/replies?limit=10&cursor=...
-Authorization: Bearer ACCESS_JWT
 ```
 
-Both use cursor-based pagination (`limit` `1`–`50`, default `10`).
+Both endpoints are public and accept an optional Bearer token. When supplied,
+the requester's visibility is checked before returning post and reply content.
+They use cursor-based pagination (`limit` `1`–`50`, default `10`).
 
 Each parent comment in the first list embeds a preview of its replies:
 `replies` (up to 3, oldest first), `repliesLimit`, `repliesNextCursor` and

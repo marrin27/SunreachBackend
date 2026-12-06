@@ -66,6 +66,7 @@ async def test_refresh_rotates_token_and_revokes_previous_one():
         user_id="user-1",
         family_id="family-1",
     )
+    # The stored record supplies the exact jti/family pair that rotation must revoke and extend.
     users_repository = FakeUsersRepository(
         user_doc={"_id": "user-1", "handle": "reader", "isActive": True}
     )

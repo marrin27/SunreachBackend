@@ -110,6 +110,8 @@ class PostService:
             },
         }
 
+        # A new publicId can resolve a collision on the unique container/type
+        # route index; the rest of the post document stays unchanged per attempt.
         for _ in range(MAX_post_id_ATTEMPTS):
             document = {
                 **base_document,
@@ -389,6 +391,8 @@ class PostService:
         )
         visible_documents = []
 
+        # MongoDB filters the post fields, but active-account state lives in
+        # users; discard those candidates before deriving the page envelope.
         for document in documents:
             if str(document.get("authorId")) not in active_author_ids:
                 continue
@@ -703,6 +707,7 @@ class PostService:
         post_type = document.get("type")
 
         if visibility_scope == "global":
+            # Global news is public; every other scope requires an authenticated viewer.
             return post_type == "news"
 
         if current_user is None:
@@ -757,6 +762,8 @@ class PostService:
         )
         visible_documents = []
 
+        # Reposts are fetched separately from the feed query, so apply the same
+        # visibility rules before merging them into the response page.
         for repost in reposts:
             document = posts_by_id.get(str(repost["postId"]))
 
@@ -818,6 +825,8 @@ class PostService:
                 }
             )
 
+        # Opinion visibility depends on both its scope and its owner/container;
+        # keep each source's rules explicit rather than widening a shared filter.
         if "opinion" in selected_types:
             if source in {"global", "users"}:
                 visibility_filters.append(
@@ -854,6 +863,7 @@ class PostService:
 
         query: dict[str, Any] = {
             "status": "published",
+            # Keep an empty type/source selection from becoming an unrestricted query.
             "$or": visibility_filters or [{"_id": {"$exists": False}}],
         }
 
@@ -906,6 +916,8 @@ class PostService:
                     and str(container.get("id")) in joined_forum_ids
                 )
         if document.get("authorId") == current_user_id and source != "forums":
+            # Match the feed query: authors retain access to their own scoped
+            # posts outside the forum-only source.
             return True
         if visibility_scope == "followers":
             return str(document.get("authorId")) in followed_user_ids
@@ -1168,6 +1180,7 @@ class PostService:
         if isinstance(value, ObjectId):
             return str(value)
 
+        # datetime subclasses date, so handle it first to preserve the time component.
         if isinstance(value, datetime):
             return value.isoformat()
 
@@ -1190,8 +1203,10 @@ class PostService:
         documents_by_id: dict[str, dict[str, Any]] = {}
 
         for document in documents:
+            # The same post may arrive from both the ordinary feed and repost lookup.
             documents_by_id[str(document["_id"])] = document
 
+        # _id breaks publication-time ties, matching the database's keyset order.
         return sorted(
             documents_by_id.values(),
             key=lambda document: (
@@ -1216,6 +1231,8 @@ class PostService:
         if published_at is None:
             return
 
+        # Use the same descending (publishedAt, _id) pair as POST_SORT so
+        # adjacent pages neither repeat nor skip posts with equal timestamps.
         query["$and"] = [
             *query.get("$and", []),
             {

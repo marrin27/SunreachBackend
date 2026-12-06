@@ -48,6 +48,7 @@ def build_repository(forums_collection):
 async def test_find_discover_forums_excludes_ids_in_both_representations():
     collection = FakeForumsCollection([{"_id": "forum-2"}])
     repository = build_repository(collection)
+    # Membership IDs may be stored as strings or ObjectIds, so exercise both representations.
     object_id = str(ObjectId())
 
     result = await repository.find_discover_forums(

@@ -13,6 +13,12 @@ settings = get_settings()
 
 
 class MediaStorage(ABC):
+    """Storage adapter contract.
+
+    Object keys are storage-relative identifiers; adapters map them to local
+    paths or remote objects and resolve a client-facing URL when requested.
+    """
+
     @abstractmethod
     async def save_file(
         self,
@@ -32,6 +38,8 @@ class MediaStorage(ABC):
 
 
 class LocalMediaStorage(MediaStorage):
+    """Serve media files from a local directory through a public API route."""
+
     def __init__(
         self,
         *,
@@ -61,6 +69,8 @@ class LocalMediaStorage(MediaStorage):
             path.unlink()
 
     async def get_url(self, object_key: str) -> str:
+        # Encode path components individually so key hierarchy separators stay
+        # as slashes while reserved characters inside a component are escaped.
         encoded_key = "/".join(
             quote(part)
             for part in object_key.split("/")
@@ -71,6 +81,8 @@ class LocalMediaStorage(MediaStorage):
     def _resolve_object_key(self, object_key: str) -> Path:
         candidate = (self.root_dir / object_key).resolve()
 
+        # Canonicalize first so neither `..` segments nor symlinks can resolve
+        # an object key outside the configured media directory.
         if not candidate.is_relative_to(self.root_dir):
             raise ValueError("Invalid media object key.")
 
@@ -78,6 +90,8 @@ class LocalMediaStorage(MediaStorage):
 
 
 class MinioMediaStorage(MediaStorage):
+    """Store objects in MinIO and expose them through expiring signed URLs."""
+
     def __init__(
         self,
         *,
@@ -112,6 +126,8 @@ class MinioMediaStorage(MediaStorage):
             for bucket_data in self.client.list_buckets().get("Buckets", [])
         }
 
+        # Provision the configured bucket at adapter construction so uploads
+        # do not fail later just because the bucket has not been created.
         if bucket not in existing_buckets:
             self.client.create_bucket(Bucket=bucket)
 
@@ -132,6 +148,7 @@ class MinioMediaStorage(MediaStorage):
         self.client.delete_object(Bucket=self.bucket, Key=object_key)
 
     async def get_url(self, object_key: str) -> str:
+        # The URL grants temporary read access without making the bucket public.
         return self.client.generate_presigned_url(
             "get_object",
             Params={"Bucket": self.bucket, "Key": object_key},
@@ -141,6 +158,7 @@ class MinioMediaStorage(MediaStorage):
 
 @lru_cache
 def build_media_storage() -> MediaStorage:
+    """Build and reuse one configured adapter per process."""
     storage_driver = settings.storage_driver.strip().lower()
 
     if storage_driver == "local":

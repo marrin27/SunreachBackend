@@ -56,6 +56,8 @@ async def create_mongodb_indexes(db: Any) -> None:
     """Ensure required MongoDB indexes exist for the configured collections."""
     users_collection = db[settings.mongo_users_collection]
 
+    # Legacy/imported users may lack normalized fields; only normalized string
+    # values participate in these uniqueness constraints.
     await users_collection.create_index(
         [("emailNormalized", ASCENDING)],
         unique=True,
@@ -148,6 +150,8 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_posts_by_visibility_type_published",
     )
 
+    # Enforce one follow per ordered user pair in MongoDB itself; an
+    # application-side check alone would still allow concurrent duplicates.
     await follows_collection.create_index(
         [
             ("followerId", 1),
@@ -190,6 +194,8 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_media_created_at",
     )
 
+    # This unique key backs one vote and one repost per user/post, while still
+    # allowing both interaction kinds for the same pair.
     await post_interactions_collection.create_index(
         [
             ("postId", ASCENDING),
@@ -242,6 +248,7 @@ async def create_mongodb_indexes(db: Any) -> None:
         name="idx_lists_visibility",
     )
 
+    # Ignore legacy records without a complete string relationship key.
     await saved_lists_collection.create_index(
         [("userId", ASCENDING), ("listId", ASCENDING)],
         unique=True,
@@ -260,6 +267,7 @@ async def create_mongodb_indexes(db: Any) -> None:
         [("listId", ASCENDING), ("position", ASCENDING)],
         name="idx_list_posts_list_id_position",
     )
+    # Preserve compatibility with incomplete imported relation documents.
     await list_posts_collection.create_index(
         [("listId", ASCENDING), ("postId", ASCENDING)],
         unique=True,

@@ -30,6 +30,7 @@ if not isinstance(posts, list) or not isinstance(users, list):
     console_error(f'Could not load "{POSTS_PATH}" and/or "{USERS_PATH}" (resolved against {os.getcwd()}).')
     sys.exit(1)
 
+# Older seed posts may omit status; treat those as published for compatibility.
 POST_IDS = [p.get('_id') for p in posts if not js_truthy(p.get('status')) or p.get('status') == 'published']
 USER_IDS = [u.get('_id') for u in users if js_truthy(u.get('_id'))]
 

@@ -24,6 +24,7 @@ def id_from_natural_key(key):
 
 
 def pick_n_deterministic(candidates, n, key):
+    # Hash ranking gives each user a stable saved-list subset across runs.
     scored = [{'item': item, 'score': hash_hex(f"{key}|{item['_id']}")} for item in candidates]
     scored.sort(key=functools.cmp_to_key(
         lambda a, b: locale_compare(a['score'], b['score']) or locale_compare(a['item']['_id'], b['item']['_id'])))
@@ -62,6 +63,7 @@ def saved_count_for_user(user_id, available):
 
 def saved_at_for(user_id, lst):
     created_ms = date_parse(lst['createdAt']) if js_truthy(lst.get('createdAt')) else WINDOW_START_MS
+    # A list cannot be saved before it exists; clamp missing/old dates to the window start.
     from_ms = js_max(created_ms, WINDOW_START_MS)
     span = js_max(1, REFERENCE_END_MS - from_ms)
     ms = from_ms + js_floor(unit_from_key(f"saved-at:{user_id}|{lst['_id']}") * span)

@@ -24,6 +24,7 @@ def id_from_natural_key(key):
 
 
 def pick_n_deterministic(sorted_ids, n, key):
+    # Stable hash ranking keeps each list's selection unchanged across runs.
     scored = [{'id': i, 'score': hash_hex(f'{key}|{i}')} for i in sorted_ids]
     scored.sort(key=functools.cmp_to_key(
         lambda a, b: locale_compare(a['score'], b['score']) or locale_compare(a['id'], b['id'])))
@@ -56,6 +57,7 @@ for lst in lists:
         (from_ms + js_floor(unit_from_key(f'added:{natural_list_key}|{post_id}|{i}') * span)
          for i, post_id in enumerate(chosen_posts)),
         reverse=True)
+    # Position zero is the newest item, matching the list's display ordering.
     for position, post_id in enumerate(chosen_posts):
         record = {
             '_id': id_from_natural_key(f'{natural_list_key}|{post_id}|{position}'),

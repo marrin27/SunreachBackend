@@ -33,6 +33,7 @@ memberships = read_json(MEMBERSHIPS_PATH) or []
 
 
 def _published(p):
+    # Older seed posts may omit status; preserve their historical published default.
     return not js_truthy(p.get('status')) or p.get('status') == 'published'
 
 

@@ -68,6 +68,7 @@ def run_patch_seed(input_path, output_path, credentials_output_path, shared_pass
     if not isinstance(records, list):
         raise RuntimeError('Input file must contain a JSON array of records.')
 
+    # Hash once for shared credentials; per-user mode creates a distinct hash per record.
     shared_hash = None if per_user else hash_password(shared_password)
     credentials = []
 

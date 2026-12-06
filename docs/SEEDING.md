@@ -1,6 +1,6 @@
 # Seeding and Data Scripts
 
-The repository ships example collections under `collections/`, the generators that produce them, and the scripts that load and maintain them. The `collections/` folder and the generators exist in both the backend and the frontend repositories.
+The repository ships example collections under `collections/`, the generators that produce them, and the scripts that load and maintain them. A corresponding collection/generator set is also maintained in the frontend repository; this guide describes the backend workflow.
 
 ## Data generators
 
@@ -18,14 +18,52 @@ pip install -r requirements.txt
 
 Run them from the repository root, **in this order**, because each generator
 reads the files produced by the previous ones and aborts instead of inventing
-ids:
+ids. Set `MEDIA_JSON` so the media registry writes its output into the
+directory consumed by the seed script:
 
 ```powershell
+$env:MEDIA_JSON = "collections\media.json"
 python scripts\data_generators\generate_users.py 60 > collections\users.json
 python scripts\data_generators\generate_forums.py 25 collections\users.json > collections\forums.json
 python scripts\data_generators\generate_forum_memberships.py 20 collections\forums.json collections\users.json > collections\forum_memberships.json
 python scripts\data_generators\generate_posts.py 40 collections\users.json collections\forums.json collections\forum_memberships.json > collections\posts.json
-python scripts\data_generators\generate_opinions.py 10 collections\users.json collections\forums.json collections\forum_memberships.json > collections\opinions.json
+```
+
+`generate_posts.py` already produces both news and opinion posts (about 30%
+are opinions). `generate_opinions.py` is an optional extra that emits only
+additional opinion documents; it does not append them to `posts.json`.
+`seed_database.py` does not load an `opinions` collection, so merge any extra
+output into `collections\posts.json` now, before continuing with the dependent
+generators below. The following PowerShell sequence writes the extra records
+to a temporary file and appends them to the existing post array:
+
+```powershell
+$extraOpinions = Join-Path $env:TEMP "sunreach-extra-opinions.json"
+python scripts\data_generators\generate_opinions.py 10 collections\users.json collections\forums.json collections\forum_memberships.json > $extraOpinions
+@'
+import json
+import os
+from pathlib import Path
+
+posts_path = Path("collections/posts.json")
+extra_path = Path(os.environ["TEMP"]) / "sunreach-extra-opinions.json"
+posts = json.loads(posts_path.read_text(encoding="utf-8"))
+extra = json.loads(extra_path.read_text(encoding="utf-8"))
+posts_path.write_text(
+    json.dumps(posts + extra, ensure_ascii=False, indent=2) + "\n",
+    encoding="utf-8",
+)
+'@ | python -
+Remove-Item $extraOpinions
+```
+
+Do not redirect the opinion generator directly to `posts.json`, which would
+replace existing posts, or leave its output as `opinions.json` and expect the
+seed script to import it.
+
+Continue the generation sequence:
+
+```powershell
 python scripts\data_generators\generate_comments.py 60 collections\posts.json collections\users.json > collections\post_comments.json
 python scripts\data_generators\generate_post_interactions.py 80 collections\posts.json collections\users.json > collections\post_interactions.json
 python scripts\data_generators\generate_user_lists.py 12 collections\users.json > collections\user_lists.json
@@ -36,13 +74,15 @@ python scripts\data_generators\generate_user_settings.py collections\users.json 
 python scripts\data_generators\generate_reports.py 10 collections\posts.json collections\users.json > collections\reports.json
 python scripts\data_generators\generate_trends.py collections\users.json > collections\trends.json
 python scripts\data_generators\generate_notifications.py 30 collections\posts.json collections\users.json collections\post_comments.json collections\forum_memberships.json > collections\notifications.json
-python scripts\check_collections_integrity.py
 ```
 
-`generate_posts.py` already produces both news and opinion posts (about 30%
-are opinions). `generate_opinions.py` is an optional extra that creates more
-opinion posts (follower-only and forum opinions) for the same `posts`
-collection. Every script documents its arguments in its module docstring.
+Every script documents its arguments in its module docstring.
+
+After generation (and any optional merge), validate the collection references:
+
+```powershell
+python scripts\check_collections_integrity.py
+```
 
 Notes:
 
@@ -73,7 +113,7 @@ Notes:
 
 ## Loading the data into MongoDB
 
-The `seed_database.py` script imports every collection from JSON files located
+The `seed_database.py` script imports supported collection files from JSON
 under `collections/` in the correct dependency order. It is **repeatable**:
 each collection is cleared and re-seeded (`delete_many` + `insert_many`), so
 re-running the script produces the same final state regardless of prior runs.
@@ -97,10 +137,12 @@ Optional flags:
 against a non-local host unless `--force` is passed. It prints the target
 database and per-collection document counts before making any change.
 
-The collections directory must contain one JSON file per collection. Each file
-is either a top-level JSON array of documents or an object with a single key
-holding the array (e.g. `{"users": [...]}`). The filename determines the
-collection name (e.g. `users.json` → `users` collection).
+Each supported collection file is either a top-level JSON array of documents
+or an object with an array value (e.g. `{"users": [...]}`).
+The filename determines the collection name (e.g. `users.json` → `users`
+collection). Only names in the script's `SEED_ORDER` are processed. Missing
+supported files are reported and skipped; extra JSON files (including
+`credentials.json`, `reports.json`, and `user_settings.json`) are not imported.
 
 Insertion order (dependency-respecting):
 
@@ -112,13 +154,15 @@ Insertion order (dependency-respecting):
 6. `media`
 7. `post_interactions`
 8. `post_comments`
-9. `user_lists`
-10. `saved_lists`
-11. `list_posts`
+9. `trends`
+10. `notifications`
+11. `user_lists`
+12. `saved_lists`
+13. `list_posts`
 
 After seeding, the script backfills `preview` and `newsCount` on every list so
 their stored metadata matches the current contents. Collections not present in
-the directory are silently skipped.
+the directory are skipped with a message.
 
 ## Maintenance scripts
 
@@ -127,8 +171,10 @@ the directory are silently skipped.
 | `scripts\check_collections_integrity.py` | Checks referential integrity over `collections/*.json` (exit code 1 on unresolved references). |
 | `scripts\backfill_list_previews.py` | Rebuilds `preview` and `newsCount` on lists written directly to MongoDB. |
 | `scripts\backfill_news_reputation_scores.py` | Recomputes news reputation scores. |
-| `scripts\migrate_user_stats.py [--dry-run]` | Renames `stats.news` to `stats.posts` and drops `stats.highlights` on existing users (idempotent). |
-| `scripts\migrate_follows_schema.py` | Migrates legacy `follows` documents that carry `status`. |
+
+The repository no longer includes migration scripts for legacy follow fields
+or user-stat fields. Re-seed those collections from current data, or use a
+separately reviewed migration when existing database records must be preserved.
 
 `stats.posts` is the total number of published posts (news and opinions); like the other `stats` values it is a synthetic figure written by the user generator.
 

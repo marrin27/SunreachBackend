@@ -40,7 +40,7 @@ def _as_utc_aware(value: datetime) -> datetime:
 
 
 class AuthService:
-    """Service responsible for authenticating users with email or handle."""
+    """Authenticate users and manage refresh-token rotation and revocation."""
 
     def __init__(
         self,
@@ -57,6 +57,8 @@ class AuthService:
         user_doc = await self.users_repository.find_by_identifier(payload.identifier)
 
         if user_doc is None:
+            # Run the same expensive password hash verification as for a real
+            # account so unknown identifiers are harder to distinguish by timing.
             verify_password(payload.password, DUMMY_PASSWORD_HASH)
             raise self._invalid_credentials_exception()
 
@@ -83,6 +85,8 @@ class AuthService:
             "user": build_public_user_profile(user_doc),
         }
         
+        # Keep the refresh token out of the JSON response; clients receive it
+        # only through the HttpOnly cookie set below.
         self._set_refresh_cookie(
             response,
             refresh_token=result["refreshToken"],
@@ -111,9 +115,13 @@ class AuthService:
         token_jti = token_payload["jti"]
         family_id = token_payload.get("familyId")
 
+        # Refresh-token families are the unit of reuse revocation, so a token
+        # without a family cannot safely participate in the rotation lifecycle.
         if not isinstance(family_id, str) or not family_id:
             raise self._invalid_refresh_token_exception()
 
+        # A valid signature alone does not prove this token is still active.
+        # Match its hash and identity claims to the persisted record first.
         token_hash = hash_refresh_token(refresh_token)
 
         stored_token = await self.refresh_tokens_repository.find_by_token_hash(
@@ -133,6 +141,8 @@ class AuthService:
             raise self._invalid_refresh_token_exception()
 
         if stored_token.get("revokedAt") is not None:
+            # A consumed token being presented again indicates possible theft;
+            # invalidate every remaining token issued from the same login.
             await self.refresh_tokens_repository.revoke_family(
                 family_id=family_id,
                 reason="reuse_detected",
@@ -140,6 +150,8 @@ class AuthService:
 
             raise self._invalid_refresh_token_exception()
 
+        # Check the persisted expiry as well as the JWT expiry; database
+        # datetimes may be naive, so normalize them before comparing to UTC.
         expires_at = stored_token.get("expiresAt")
 
         if not isinstance(expires_at, datetime):
@@ -153,12 +165,15 @@ class AuthService:
 
             raise self._invalid_refresh_token_exception()
 
+        # Check current account state; the JWT subject alone cannot establish
+        # that the account is still allowed to continue this session.
         user_doc = await self.users_repository.find_by_id(user_id)
 
         if user_doc is None:
             raise self._invalid_refresh_token_exception()
 
         if not user_doc.get("isActive", True):
+            # Disable the whole session family when its account is disabled.
             await self.refresh_tokens_repository.revoke_family(
                 family_id=family_id,
                 reason="inactive_user",
@@ -171,12 +186,16 @@ class AuthService:
 
         remember = bool(stored_token.get("remember", True))
 
+        # Keep the replacement in the same family for replay detection and
+        # preserve the original persistent-vs-session cookie choice.
         token_pair = await self._create_and_store_token_pair(
             user_doc,
             family_id=family_id,
             remember=remember,
         )
 
+        # Persist the replacement before revoking its predecessor so a storage
+        # failure cannot invalidate the only usable refresh token.
         await self.refresh_tokens_repository.revoke_by_token_hash(
             token_hash=token_hash,
             reason="rotated",
@@ -204,6 +223,8 @@ class AuthService:
 
     async def logout(self, refresh_token: str | None, response: Response) -> LogoutResponse:
         """Revoke a refresh token if present and valid, returning an idempotent response."""
+        # Treat absent and invalid cookies alike so logout is idempotent and
+        # does not disclose whether a supplied token was valid.
         if not refresh_token:
             return LogoutResponse(message="Session closed.")
 
@@ -247,6 +268,8 @@ class AuthService:
             )
         )
 
+        # Persist only the HMAC digest so a database read cannot replay the
+        # secret; return the raw token only for the caller's HttpOnly cookie.
         await self.refresh_tokens_repository.create(
             user_id=user_id,
             jti=refresh_jti,
@@ -304,6 +327,7 @@ class AuthService:
         remember: bool,
     ) -> None:
         """Attach the refresh token as an httpOnly cookie. Never exposed to JS."""
+        # Omitting max_age makes a non-remembered token a browser-session cookie.
         response.set_cookie(
             key=REFRESH_COOKIE_NAME,
             value=refresh_token,
@@ -317,5 +341,6 @@ class AuthService:
     @staticmethod
     def _clear_refresh_cookie(response: Response) -> None:
         """Expire the refresh-token cookie on logout."""
+        # Deletion must target the same cookie path used when it was issued.
         response.delete_cookie(key=REFRESH_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
 

@@ -63,6 +63,7 @@ class FakePostInteractionsRepository:
 
 
 async def test_vote_updates_counters_when_value_changes():
+    # A downvote-to-upvote transition verifies the counter receives both the old and new values.
     post_repository = FakePostRepository(
         document={
             "_id": "post-1",
@@ -104,6 +105,7 @@ async def test_vote_updates_counters_when_value_changes():
 
 
 async def test_repost_increments_counter_only_when_new_repost_is_created():
+    # became_active distinguishes a new repost from a repeat operation with no counter change.
     post_repository = FakePostRepository(
         document={
             "_id": "post-1",

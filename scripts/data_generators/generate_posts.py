@@ -133,6 +133,8 @@ def stats_for_tier(tier):
     }
     cfg = tiers[tier]
     likes = F.number.int(min=cfg['likes'][0], max=cfg['likes'][1])
+    # Derive the remaining counters from likes so each tier has coherent,
+    # realistic engagement ratios rather than unrelated random totals.
     comments = js_round(likes * F.number.float(min=cfg['commentsRatio'][0], max=cfg['commentsRatio'][1]))
     dislikes = js_round(likes * F.number.float(min=cfg['dislikeRatio'][0], max=cfg['dislikeRatio'][1]))
     reposts = js_round(likes * F.number.float(min=cfg['repostRatio'][0], max=cfg['repostRatio'][1]))
@@ -141,8 +143,8 @@ def stats_for_tier(tier):
 
 
 def random_reputation(base_date):
-    # ~55% of posts carry a reputation block (the caller always attaches it here);
-    # score can be null or a number, isProspective only appears (as true) sometimes.
+    # Every generated news post gets a block; pending items may still have a
+    # score, while prospective is represented only when the flag is true.
     status = F.helpers.array_element(['verified', 'disputed', 'developing', 'false', 'pending'])
     score = None if (status == 'pending' and F.datatype.boolean(0.5)) else F.number.int(min=0, max=130)
     updated = F.date.between(from_=base_date, to='2026-09-20T00:00:00.000Z')

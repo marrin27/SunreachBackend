@@ -42,6 +42,7 @@ class FakeCollection:
 
     async def update_one(self, query, update, upsert=False):
         self.calls.append(("update_one", query, update, upsert))
+        # A null upserted_id represents an existing link, while a non-null ID represents a create.
         return SimpleNamespace(upserted_id=self.upserted_id)
 
     async def delete_one(self, query):

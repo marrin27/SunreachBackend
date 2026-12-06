@@ -36,6 +36,7 @@ class UsersRepository:
         return await self.users_collection.find_one(
             {
                 "$or": [
+                    # Escape and anchor the normalized email for an exact match.
                     {
                         "emailNormalized": {
                             "$regex": f"^{re.escape(email_normalized)}$",
@@ -150,11 +151,15 @@ class UsersRepository:
         """
         pipeline: list[dict[str, Any]] = [
             {"$match": match},
+            # Normalize missing reputation in-query so sorting and cursor values
+            # use the same value for users who have no score stored.
             {"$addFields": {"reputationSort": {"$ifNull": ["$reputation", 0]}}},
         ]
 
         if cursor_after is not None:
             reputation, handle_normalized = cursor_after
+            # Continue after the cursor in the mixed descending/ascending order:
+            # lower reputation first, then higher handle for ties.
             pipeline.append(
                 {
                     "$match": {
@@ -173,6 +178,7 @@ class UsersRepository:
             [
                 {"$sort": {"reputationSort": -1, "handleNormalized": 1}},
                 {"$limit": limit},
+                # Omit credential and contact fields from discovery/search results.
                 {"$project": {"passwordHash": 0, "email": 0, "emailNormalized": 0}},
             ]
         )

@@ -115,7 +115,6 @@ scripts/
 |-- backfill_list_previews.py
 |-- backfill_news_reputation_scores.py
 |-- check_collections_integrity.py
-|-- migrate_user_stats.py
 |-- seed_database.py
 |-- data_generators/
 |   |-- generate_*.py        (one generator per collection)

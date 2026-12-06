@@ -25,6 +25,7 @@ USERS_PATH = arg(1, 'users.json')
 FORUMS_PATH = arg(2, 'forums.json')
 MEMBERSHIPS_PATH = arg(3, 'forum_memberships.json')
 
+# Seed exports use several labels for memberships that are currently active.
 ACTIVE_MEMBERSHIP_STATUSES = {'active', 'accepted', 'member', 'joined'}
 
 

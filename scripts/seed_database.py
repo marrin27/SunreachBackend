@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """Idempotent seed script for the Sunreach backend database.
 
-Imports every collection from JSON files located under `collections/` in the
-correct dependency order. Each collection is cleared and re-seeded, so the
-script can be run repeatedly without duplicating documents or leaving
-orphans. After seeding, it backfills `preview` and `newsCount` on every list so
-their stored metadata matches the current contents.
+Loads supported collection files from JSON under `collections/` in the
+dependency order below. Each supported collection is cleared and re-seeded;
+missing supported files are reported and skipped, while extra JSON files are
+ignored. After seeding, it backfills `preview` and `newsCount` on every list.
 
 Usage:
-    python scripts/seed_database.py [--collections-dir PATH] [--dry-run] [--no-backfill]
+    python scripts/seed_database.py [--collections-dir PATH] [--dry-run] [--no-backfill] [--force]
 
-The collections directory must contain one JSON file per collection. Each file
-is either a top-level JSON array of documents or an object with a single key
-holding the array (e.g. {"users": [...]}). The filename determines the
+Each supported JSON file is either a top-level array of documents or an object
+with an array value (e.g. {"users": [...]}). The filename determines the
 collection name (e.g. users.json -> users collection).
 
 Order of insertion (dependency-respecting):
@@ -27,9 +25,9 @@ Order of insertion (dependency-respecting):
     8. post_comments     (posts, users)
     9. trends            (users, through `voices` handles)
     10. notifications    (users, posts, post_comments)
-    11. lists            (users)
-    12. saved_lists      (users, lists)
-    13. list_posts       (lists, posts)
+    11. user_lists       (users)
+    12. saved_lists      (users, user_lists)
+    13. list_posts       (user_lists, posts)
 
 Safety:
     This script is intended for local development only. It refuses to run
@@ -56,10 +54,9 @@ from app.repositories.lists_repository import ListsRepository  # noqa: E402
 from app.repositories.post_repository import PostRepository  # noqa: E402
 from app.services.list_service import ListService  # noqa: E402
 
-# Dependency-respecting insertion order. Collections not present in the
-# collections directory are silently skipped. The seed files use the
-# `user_lists`/`list_posts`/`saved_lists` naming convention, so the order
-# below maps to those filenames.
+# Dependency-respecting insertion order. Missing supported files are reported
+# and skipped; extra JSON files are ignored. These names match the collection
+# filenames, including the `user_lists`/`list_posts`/`saved_lists` convention.
 SEED_ORDER: list[str] = [
     "forums",
     "users",
@@ -167,7 +164,7 @@ async def seed_collection(db, collection_name: str, documents: list[dict]) -> in
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--collections-dir", default="collections",
-                        help="Directory containing one JSON file per collection (default: collections).")
+                        help="Directory containing supported collection JSON files (default: collections).")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print what would be seeded without writing to MongoDB.")
     parser.add_argument("--no-backfill", action="store_true",

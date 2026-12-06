@@ -66,6 +66,8 @@ class MediaService:
         )
         temporary_path: str | None = None
 
+        # File storage and metadata persistence are separate systems, so a
+        # later failure triggers best-effort cleanup of the copied object.
         try:
             temporary_path, size_bytes, sha256 = await self._persist_upload_temporarily(
                 file

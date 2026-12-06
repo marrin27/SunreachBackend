@@ -16,6 +16,7 @@ def build_forum_response(
     forum_id = str(document.get("_id"))
     member_count = document.get("memberCount")
 
+    # bool is an int subclass, but it is not a meaningful member count.
     if isinstance(member_count, bool) or not isinstance(member_count, int):
         member_count = None
     elif member_count < 0:

@@ -15,16 +15,16 @@ and backend repos:
       bake reputation examples into the seed data itself, so they survive
       being reseeded into MongoDB afterwards.
 
-Deliberately does NOT write `reputation.status` in either mode: the backend
-always recomputes status from score/signals at serve time (see
-app/services/news_reputation.py) and never trusts a stored status value.
-This script only imports and calls that exact production function to PRINT
-a preview of the resulting status, so the threshold logic is never
-duplicated and can never drift out of sync with what the running app
-actually computes.
+Writes a `reputation.status` example alongside the score/signals, but the
+backend always recomputes status from those inputs at serve time (see
+app/services/news_reputation.py) and never trusts the stored value. This
+script imports and calls that exact production function for its preview (and
+for the JSON output), so threshold logic is never duplicated and cannot drift
+out of sync with what the running app actually computes.
 
-Leaves ~25% of touched-eligible news documents untouched by design, so the
-"no score yet" case (static, non-interactive badge) stays testable.
+By default all eligible news documents are updated. Set `--coverage` below
+`1.0` to leave a random portion untouched, preserving examples of the "no score
+yet" state for testing.
 
 Usage:
     python scripts/backfill_news_reputation_scores.py --target mongo --dry-run
@@ -144,6 +144,7 @@ def run_mongo(args: argparse.Namespace) -> None:
     posts = db[settings.mongo_posts_collection]
 
     news_docs = list(posts.find({"type": "news"}, {"_id": 1}))
+    # Shuffle before slicing so partial coverage is not biased by collection order.
     random.shuffle(news_docs)
     cutoff = int(len(news_docs) * args.coverage)
     docs_to_touch = news_docs[:cutoff]
@@ -185,6 +186,7 @@ def run_json(args: argparse.Namespace) -> None:
         )
 
     news_indices = [i for i, doc in enumerate(documents) if doc.get("type") == "news"]
+    # Shuffle before slicing so partial coverage is not biased by source-file order.
     random.shuffle(news_indices)
     cutoff = int(len(news_indices) * args.coverage)
     indices_to_touch = set(news_indices[:cutoff])
@@ -195,6 +197,7 @@ def run_json(args: argparse.Namespace) -> None:
 
     now = datetime.now(UTC)
 
+    # Apply changes in source order so the rewritten array stays easy to diff.
     for index in sorted(indices_to_touch):
         doc = documents[index]
         payload, preview_status = build_reputation(now)

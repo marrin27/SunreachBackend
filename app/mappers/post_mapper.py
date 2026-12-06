@@ -18,6 +18,7 @@ def _to_jsonable(value: Any) -> Any:
     if isinstance(value, ObjectId):
         return str(value)
 
+    # datetime subclasses date, so handle it first to preserve the time component.
     if isinstance(value, datetime):
         return value.isoformat()
 

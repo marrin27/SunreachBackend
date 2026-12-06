@@ -77,6 +77,7 @@ async def get_optional_current_user_document(
             expected_type="access",
         )
     except InvalidTokenError:
+        # Optional authentication must not turn a public read into a 401.
         return None
 
     user_doc = await users_repository.find_by_id(payload["sub"])

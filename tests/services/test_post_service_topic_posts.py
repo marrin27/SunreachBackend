@@ -34,6 +34,7 @@ class FakePostRepository:
 
     @staticmethod
     def _matches(document, query):
+        """Mirror the Mongo query operators exercised by these topic tests."""
         if "_id" in query and document["_id"] not in query["_id"]["$in"]:
             return False
         if "text" in query:

@@ -120,6 +120,7 @@ class PostCommentsRepository:
         if created_at is None:
             return
 
+        # Keep the cursor alternatives conjunctive with the post and parent scope.
         query["$and"] = [
             *query.get("$and", []),
             {

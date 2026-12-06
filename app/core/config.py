@@ -151,6 +151,7 @@ class Settings(BaseSettings):
 
         if isinstance(value, str):
             normalized = value.strip().lower()
+            # Accept deployment labels as well as conventional boolean strings.
             if normalized in {"1", "true", "yes", "y", "on", "debug", "development"}:
                 return True
             if normalized in {"0", "false", "no", "n", "off", "release", "production"}:
@@ -161,6 +162,7 @@ class Settings(BaseSettings):
     @field_validator("cors_allowed_origins", mode="before")
     @classmethod
     def parse_cors_allowed_origins(cls, value: Any) -> list[str]:
+        # NoDecode keeps Pydantic from JSON-decoding this comma-separated env value first.
         if value is None:
             return []
 

@@ -90,6 +90,7 @@ async def test_find_by_id_checks_string_and_object_id_variants():
 async def test_find_by_ids_preserves_requested_unique_order():
     user_1 = {"_id": "user-1"}
     user_2 = {"_id": "user-2"}
+    # Return documents in the opposite order to verify restoration by requested ID.
     collection = FakeUsersCollection(find_documents=[user_2, user_1])
     repository = UsersRepository(collection)
 

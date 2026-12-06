@@ -28,6 +28,7 @@ def read_json(p):
 
 
 def id_val(v):
+    # Accept MongoDB Extended JSON ids as well as plain string/ObjectId values.
     if isinstance(v, dict) and '$oid' in v:
         return v['$oid']
     return v

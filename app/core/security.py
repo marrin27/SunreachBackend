@@ -32,6 +32,7 @@ def verify_password(plain_password: str, hashed_password: str | None) -> bool:
     try:
         return password_hash.verify(plain_password, hashed_password)
     except Exception:
+        # Malformed stored hashes fail closed as an invalid credential.
         return False
 
 
@@ -85,6 +86,8 @@ def create_refresh_token(
     expires_at = now + timedelta(days=settings.refresh_token_expire_days)
 
     jti = str(uuid4())
+    # Keep a caller-supplied family id across rotations so reuse detection can
+    # revoke every descendant of the original login.
     token_family_id = family_id or str(uuid4())
 
     payload: dict[str, Any] = {
@@ -135,6 +138,7 @@ def decode_token(
 
 
 def hash_refresh_token(refresh_token: str) -> str:
+    # A database-only leak does not reveal a replayable refresh token.
     return hmac.new(
         settings.jwt_secret.encode("utf-8"),
         refresh_token.encode("utf-8"),

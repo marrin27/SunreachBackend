@@ -201,6 +201,8 @@ url_memo = {}  # old url -> pool doc, so the same old url maps to the same asset
 
 
 def pool_for(old_url):
+    # Keep one replacement per source URL so repeated references remain linked
+    # to the same asset across posts, comments, and other collections.
     if old_url not in url_memo:
         url_memo[old_url] = media.video() if VIDEOS_RE.search(old_url) else media.image()
     return url_memo[old_url]
@@ -226,6 +228,7 @@ def walk(value, file):
             if value.get('type') in ('image', 'video'):
                 value['mediaId'] = doc['id']
             bump(file, 'other urls')
+        # Iterate a snapshot because this walk can replace values in-place.
         for k, v in list(value.items()):
             if _is_old_media_url(v):
                 value[k] = pool_for(v)['url']

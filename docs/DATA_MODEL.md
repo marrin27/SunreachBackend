@@ -24,7 +24,7 @@ Recommended user document fields:
 
 ```json
 {
-  "handle": "@AgendaCultural",
+  "handle": "AgendaCultural",
   "handleNormalized": "agendacultural",
   "email": "agendacultural@news-social.local",
   "emailNormalized": "agendacultural@news-social.local",
@@ -80,7 +80,7 @@ Post documents use string `_id` values. Key fields:
 
 ```txt
 _id
-entityType       (news | opinion)
+type             (news | opinion)
 publicId
 container        { type: "user" | "forum", id: STRING }
 visibility       { scope: "global" | "followers" | "forum" }
@@ -106,8 +106,9 @@ createdAt
 
 The `follows` collection uses `followerId`/`followedId` field names consistently
 across backend, seed, and frontend. There is no `status` field: every stored
-relationship counts as active. Legacy documents carrying `status` can be
-migrated with `scripts/migrate_follows_schema.py`.
+relationship counts as active. The repository no longer includes a migration
+script for legacy documents carrying `status`; normalize or re-seed those
+documents through a separately reviewed data migration if needed.
 
 ## Forum Memberships
 

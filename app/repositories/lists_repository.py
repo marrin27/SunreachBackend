@@ -76,6 +76,8 @@ class ListsRepository:
         return result.deleted_count
 
     async def delete_list_and_relations(self, list_id: str) -> int:
+        # Remove dependent records first so a successful parent deletion leaves
+        # no saved-list or list-post references behind.
         await self.list_posts_collection.delete_many({"listId": list_id})
         await self.saved_lists_collection.delete_many({"listId": list_id})
         result = await self.lists_collection.delete_one({"_id": list_id})

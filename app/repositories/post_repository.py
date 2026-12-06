@@ -214,6 +214,7 @@ class PostRepository:
         for user_id in user_ids:
             filters.extend(self._id_variants(user_id))
 
+        # These documents feed public author summaries, so exclude credentials and contact fields here.
         cursor = self.users_collection.find(
             {
                 "_id": {"$in": filters},

@@ -48,6 +48,7 @@ class FakeUploadFile:
         if self.closed:
             return b""
         if size < 0:
+            # A negative size consumes the remaining payload, matching a whole-file upload read.
             data = self.payload
             self.payload = b""
             return data

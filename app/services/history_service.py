@@ -88,6 +88,8 @@ class HistoryService:
         )
         has_more = len(documents) > limit
         page_documents = documents[:limit]
+        # A stored view does not grant lasting access; re-check current post
+        # visibility so deleted or newly private content is not returned.
         posts_by_id = await self.post_service.get_visible_post_items(
             post_ids=[str(document["postId"]) for document in page_documents],
             current_user=current_user,

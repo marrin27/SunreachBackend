@@ -63,6 +63,7 @@ for index, template in enumerate(selected_templates):
     name, description, default_visibility = template
     # With no users, JS indexes userIds[NaN] -> undefined: the key is omitted from the JSON.
     created_by_user_id = user_ids[index % len(user_ids)] if user_ids else None
+    # The natural key also seeds each list's generated attributes, so reruns are stable.
     natural_key = f"{'undefined' if created_by_user_id is None else created_by_user_id}|{name}"
     _id = id_from_natural_key(natural_key)
     created_at = date_between(f'created:{natural_key}', CREATED_FROM_MS, CREATED_TO_MS)

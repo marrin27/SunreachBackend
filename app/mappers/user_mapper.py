@@ -43,6 +43,7 @@ def _build_joined(value: Any) -> dict[str, Any] | None:
     month = _safe_str_or_none(value.get("month"))
     year = value.get("year")
 
+    # bool is an int subclass, but it is not a meaningful join year.
     if month is None or isinstance(year, bool):
         return None
 

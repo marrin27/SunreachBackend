@@ -70,6 +70,7 @@ def _pick(arr):
 
 # ---- minimal PNG encoder (solid color) --------------------------------------
 def _png_chunk(type_, data):
+    # PNG frames every chunk with its payload length and a CRC over type+data.
     body = type_.encode('ascii') + data
     return struct.pack('>I', len(data)) + body + struct.pack('>I', zlib.crc32(body) & 0xFFFFFFFF)
 
@@ -233,6 +234,7 @@ class MediaRegistry:
         except Exception:
             pass  # first run or unreadable file: start fresh
         by_id = {}
+        # Replace known pool entries but preserve other media documents in the file.
         for d in existing:
             by_id[d.get('id') if isinstance(d, dict) else None] = d
         all_ = [*IMAGES, *VIDEOS, *self._sandbox]
