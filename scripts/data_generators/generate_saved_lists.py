@@ -7,9 +7,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import functools
 
 from json_io import dumps, read_json
-from jsutil import (arg, console_error, date_parse, hash_hex, js_floor, js_max, js_min,
-                    js_parse_int, js_slice, js_sorted, js_str, js_truthy, locale_compare,
-                    setup_io, to_iso, unit_from_key, write_stdout)
+from jsutil import (
+    arg,
+    console_error,
+    date_parse,
+    hash_hex,
+    js_floor,
+    js_max,
+    js_min,
+    js_parse_int,
+    js_slice,
+    js_sorted,
+    js_str,
+    js_truthy,
+    locale_compare,
+    setup_io,
+    to_iso,
+    unit_from_key,
+    write_stdout,
+)
 
 setup_io()
 
@@ -37,8 +53,11 @@ if not isinstance(lists, list) or not isinstance(users, list):
     console_error(f'Could not load "{LISTS_PATH}" and/or "{USERS_PATH}" (resolved against {os.getcwd()}).')
     sys.exit(1)
 public_lists = sorted(
-    [l for l in lists if l.get('visibility') == 'public'],
-    key=functools.cmp_to_key(lambda a, b: locale_compare(js_str(a.get('_id')), js_str(b.get('_id')))))
+    [list_doc for list_doc in lists if list_doc.get('visibility') == 'public'],
+    key=functools.cmp_to_key(
+        lambda a, b: locale_compare(js_str(a.get('_id')), js_str(b.get('_id')))
+    ),
+)
 user_ids = js_sorted([u.get('_id') for u in users if js_truthy(u.get('_id'))])
 if not public_lists or not user_ids:
     console_error('Need at least one public list and one user to generate saved lists.')
@@ -79,15 +98,22 @@ def _by_saved_at(a, b):
 
 results = []
 for user_id in user_ids:
-    candidates = [l for l in public_lists if l.get('createdByUserId') != user_id]
+    candidates = [
+        list_doc for list_doc in public_lists if list_doc.get('createdByUserId') != user_id
+    ]
     count = saved_count_for_user(user_id, len(candidates))
     if not count:
         continue
     chosen = pick_n_deterministic(candidates, count, f'saved-pick:{user_id}')
     user_records = [
-        {'_id': id_from_natural_key(f"{user_id}|{l['_id']}"), 'savedAt': saved_at_for(user_id, l),
-         'listId': l['_id'], 'userId': user_id}
-        for l in chosen]
+        {
+            '_id': id_from_natural_key(f"{user_id}|{list_doc['_id']}"),
+            'savedAt': saved_at_for(user_id, list_doc),
+            'listId': list_doc['_id'],
+            'userId': user_id,
+        }
+        for list_doc in chosen
+    ]
     user_records.sort(key=functools.cmp_to_key(_by_saved_at))
     results.extend(user_records)
 

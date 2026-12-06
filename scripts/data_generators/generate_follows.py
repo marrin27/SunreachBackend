@@ -4,11 +4,25 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from json_io import dumps, read_json
-from jsutil import (arg, console_error, date_parse, hash_hex, js_floor, js_max, js_min,
-                    js_sorted, js_truthy, locale_compare, setup_io, to_iso, unit_from_key,
-                    write_stdout)
 import functools
+
+from json_io import dumps, read_json
+from jsutil import (
+    arg,
+    console_error,
+    date_parse,
+    hash_hex,
+    js_floor,
+    js_max,
+    js_min,
+    js_sorted,
+    js_truthy,
+    locale_compare,
+    setup_io,
+    to_iso,
+    unit_from_key,
+    write_stdout,
+)
 
 setup_io()
 

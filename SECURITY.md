@@ -14,11 +14,17 @@ Older commits, forks, and unofficial builds are not supported.
 
 ## Reporting a Vulnerability
 
-If you believe you have discovered a security vulnerability, please report it responsibly.
+If you believe you have discovered a security vulnerability, please report it
+privately through the repository's **Security** tab using **Report a
+vulnerability**. This GitHub feature must be enabled in the repository's
+security settings by its maintainers; enable it before announcing the
+repository publicly. Do not disclose a vulnerability in a public issue,
+discussion, or pull request before it has been reviewed.
 
-Please do **not** disclose the vulnerability publicly before it has been reviewed.
-
-Instead, please contact the project maintainers through a private communication channel whenever possible. If no dedicated contact method is available, use GitHub to reach the maintainers directly rather than opening a public Issue.
+If GitHub's private vulnerability reporting form is unavailable, contact
+[GitHub Support](https://support.github.com/contact) rather than posting
+details publicly. This project does not use a personal or Sunreach-specific
+email address for security reports.
 
 ## What to Include
 

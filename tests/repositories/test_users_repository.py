@@ -53,7 +53,12 @@ async def test_find_by_identifier_uses_normalized_email_and_handle():
     assert result == {"_id": "user-1"}
     assert collection.last_find_one_query == {
         "$or": [
-            {"emailNormalized": "test@example.com"},
+            {
+                "emailNormalized": {
+                    "$regex": "^test@example\\.com$",
+                    "$options": "i",
+                }
+            },
             {"handleNormalized": "test@example.com"},
         ]
     }

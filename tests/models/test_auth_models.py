@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.models.auth import LoginRequest, RefreshTokenRequest
+from app.models.auth import LoginRequest
 
 
 def test_login_request_accepts_email_identifier():
@@ -19,8 +19,3 @@ def test_login_request_keeps_handle_identifier():
 def test_login_request_rejects_invalid_email_identifier():
     with pytest.raises(ValidationError):
         LoginRequest(identifier="bad@email", password="password123")
-
-
-def test_refresh_token_request_requires_non_trivial_token():
-    with pytest.raises(ValidationError):
-        RefreshTokenRequest(refreshToken="short")

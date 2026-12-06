@@ -1,6 +1,8 @@
 
+from fastapi import Response
+
 from app.core.security import create_refresh_token, hash_password
-from app.models.auth import LoginRequest, RefreshTokenRequest
+from app.models.auth import LoginRequest
 from app.services.auth_service import AuthService
 
 
@@ -51,14 +53,17 @@ async def test_login_success_returns_user_profile_and_persists_tokens():
         refresh_tokens_repository=refresh_tokens_repository,
     )
 
+    http_response = Response()
     response = await service.login(
-        LoginRequest(identifier="reader@example.com", password="secret1234")
+        LoginRequest(identifier="reader@example.com", password="secret1234"),
+        http_response,
     )
 
     assert response.accessToken
     assert response.user.id == "user-1"
-    assert response.user.handle == "@reader"
+    assert response.user.handle == "reader"
     assert refresh_tokens_repository.created[0]["user_id"] == "user-1"
+    assert "refreshToken=" in http_response.headers["set-cookie"]
 
 
 async def test_refresh_rotates_token_and_revokes_previous_one():
@@ -84,13 +89,13 @@ async def test_refresh_rotates_token_and_revokes_previous_one():
         refresh_tokens_repository=refresh_tokens_repository,
     )
 
-    response = await service.refresh(
-        RefreshTokenRequest(refreshToken=refresh_token)
-    )
+    http_response = Response()
+    response = await service.refresh(refresh_token, http_response)
 
     assert response.accessToken
     assert refresh_tokens_repository.revoked[0]["reason"] == "rotated"
     assert refresh_tokens_repository.created[0]["family_id"] == family_id
+    assert "refreshToken=" in http_response.headers["set-cookie"]
 
 
 async def test_logout_invalid_token_is_idempotent():
@@ -99,9 +104,7 @@ async def test_logout_invalid_token_is_idempotent():
         refresh_tokens_repository=FakeRefreshTokensRepository(),
     )
 
-    response = await service.logout(
-        RefreshTokenRequest(refreshToken="not-a-valid-token-123")
-    )
+    response = await service.logout("not-a-valid-token-123", Response())
 
     assert response.message == "Session closed."
     assert service.refresh_tokens_repository.revoked == []

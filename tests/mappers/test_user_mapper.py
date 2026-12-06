@@ -11,8 +11,8 @@ def test_build_public_user_profile_applies_public_defaults():
             "stats": {
                 "following": "7",
                 "followers": -2,
-                "news": "bad",
-                "highlights": 3,
+                "posts": "bad",
+                "forumMemberships": "3",
             },
             "reputation": "bad",
             "highlights": ["featured", None, 42],
@@ -27,8 +27,8 @@ def test_build_public_user_profile_applies_public_defaults():
     assert profile.avatarUrl is None
     assert profile.stats.following == 7
     assert profile.stats.followers == 0
-    assert profile.stats.news == 0
-    assert profile.stats.highlights == 3
+    assert profile.stats.posts == 0
+    assert profile.stats.forumMemberships == 3
     assert profile.reputation == 0
     assert profile.highlights == ["featured", "42"]
     assert profile.tags == []

@@ -157,10 +157,11 @@ async def test_list_overview_backfills_preview_for_lists_without_one():
     )
     lists_repository = FakeListsRepository(
         own_lists=[
-            {"_id":"list-1", "createdByUserId": "user-1", "preview": None}
+            {"_id": "list-1", "createdByUserId": "user-1"},
+            {"_id": "list-2", "createdByUserId": "user-1", "preview": None},
         ],
         list_posts=[
-            {"_id": "lp-1", "listId": "list-1", "postId":"post-1", "position": 0},
+            {"_id": "lp-1", "listId": "list-1", "postId": "post-1", "position": 0},
         ],
     )
     

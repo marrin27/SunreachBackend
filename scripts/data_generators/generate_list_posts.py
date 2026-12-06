@@ -7,9 +7,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import functools
 
 from json_io import dumps, read_json
-from jsutil import (arg, console_error, date_parse, hash_hex, js_floor, js_max, js_min,
-                    js_parse_int, js_slice, js_sorted, js_str, js_truthy, locale_compare,
-                    setup_io, to_iso, unit_from_key, write_stdout)
+from jsutil import (
+    arg,
+    console_error,
+    date_parse,
+    hash_hex,
+    js_floor,
+    js_max,
+    js_min,
+    js_parse_int,
+    js_slice,
+    js_sorted,
+    js_str,
+    js_truthy,
+    locale_compare,
+    setup_io,
+    to_iso,
+    unit_from_key,
+    write_stdout,
+)
 
 setup_io()
 

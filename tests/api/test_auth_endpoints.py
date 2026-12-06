@@ -13,29 +13,40 @@ class FakeAuthService:
     def __init__(self):
         self.calls = []
 
-    async def login(self, payload):
+    async def login(self, payload, response):
         self.calls.append(("login", payload))
+        response.set_cookie(
+            key="refreshToken",
+            value="refresh-token",
+            httponly=True,
+            secure=True,
+            path="/api/v1/auth",
+        )
         return {
             "accessToken": "access-token",
-            "refreshToken": "refresh-token",
             "tokenType": "bearer",
             "expiresIn": 900,
-            "refreshExpiresIn": 2592000,
             "user": PUBLIC_USER,
         }
 
-    async def refresh(self, payload):
-        self.calls.append(("refresh", payload))
+    async def refresh(self, refresh_token, response):
+        self.calls.append(("refresh", refresh_token))
+        response.set_cookie(
+            key="refreshToken",
+            value="new-refresh-token",
+            httponly=True,
+            secure=True,
+            path="/api/v1/auth",
+        )
         return {
             "accessToken": "new-access-token",
-            "refreshToken": "new-refresh-token",
             "tokenType": "bearer",
             "expiresIn": 900,
-            "refreshExpiresIn": 2592000,
         }
 
-    async def logout(self, payload):
-        self.calls.append(("logout", payload))
+    async def logout(self, refresh_token, response):
+        self.calls.append(("logout", refresh_token))
+        response.delete_cookie(key="refreshToken", path="/api/v1/auth")
         return {"message": "Session closed."}
 
 
@@ -56,6 +67,8 @@ def test_login_endpoint_delegates_to_auth_service(client):
     body = response.json()
     assert body["accessToken"] == "access-token"
     assert body["user"]["_id"] == "user-1"
+    assert "refreshToken" not in body
+    assert "refreshToken=refresh-token" in response.headers["set-cookie"]
     assert auth_service.calls[0][0] == "login"
     assert auth_service.calls[0][1].identifier == "reader@example.com"
 
@@ -63,30 +76,40 @@ def test_login_endpoint_delegates_to_auth_service(client):
 def test_refresh_endpoint_delegates_to_auth_service(client):
     auth_service = FakeAuthService()
     client.app.dependency_overrides[get_auth_service] = lambda: auth_service
+    client.cookies.set("refreshToken", "r" * 20, path="/api/v1/auth")
 
-    response = client.post(
-        "/api/v1/auth/refresh",
-        json={"refreshToken": "r" * 20},
-    )
+    response = client.post("/api/v1/auth/refresh")
 
     assert response.status_code == 200
     assert response.json()["accessToken"] == "new-access-token"
+    assert "refreshToken" not in response.json()
+    assert "refreshToken=new-refresh-token" in response.headers["set-cookie"]
     assert auth_service.calls[0][0] == "refresh"
-    assert auth_service.calls[0][1].refreshToken == "r" * 20
+    assert auth_service.calls[0][1] == "r" * 20
 
 
 def test_logout_endpoint_delegates_to_auth_service(client):
     auth_service = FakeAuthService()
     client.app.dependency_overrides[get_auth_service] = lambda: auth_service
+    client.cookies.set("refreshToken", "r" * 20, path="/api/v1/auth")
 
-    response = client.post(
-        "/api/v1/auth/logout",
-        json={"refreshToken": "r" * 20},
-    )
+    response = client.post("/api/v1/auth/logout")
 
     assert response.status_code == 200
     assert response.json() == {"message": "Session closed."}
+    assert "refreshToken=" in response.headers["set-cookie"]
     assert auth_service.calls[0][0] == "logout"
+    assert auth_service.calls[0][1] == "r" * 20
+
+
+def test_refresh_endpoint_requires_cookie(client):
+    auth_service = FakeAuthService()
+    client.app.dependency_overrides[get_auth_service] = lambda: auth_service
+
+    response = client.post("/api/v1/auth/refresh")
+
+    assert response.status_code == 401
+    assert auth_service.calls == []
 
 
 def test_me_endpoint_returns_current_public_user(client):

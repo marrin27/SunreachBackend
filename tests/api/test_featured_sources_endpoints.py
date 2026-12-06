@@ -6,7 +6,7 @@ class FakeUserService:
         return [
             {
                 "id": "canonical-user-id",
-                "handle": "@registered_handle",
+                "handle": "registered_handle",
                 "displayName": "Registered user",
                 "initials": "RU",
                 "avatarUrl": None,
@@ -18,13 +18,13 @@ class FakeUserService:
 def test_get_featured_sources_returns_registered_user_array(client):
     client.app.dependency_overrides[get_user_service] = lambda: FakeUserService()
 
-    response = client.get("/api/v1/lists/featured-sources")
+    response = client.get("/api/v1/featured-sources")
 
     assert response.status_code == 200
     assert response.json() == [
         {
             "id": "canonical-user-id",
-            "handle": "@registered_handle",
+            "handle": "registered_handle",
             "displayName": "Registered user",
             "initials": "RU",
             "avatarUrl": None,

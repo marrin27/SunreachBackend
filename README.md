@@ -92,8 +92,8 @@ Project policies: CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, AUTHORS.md, 
 
 Before opening a Pull Request, please ensure:
 
-- Run `ruff check .` successfully.
-- Run `python -m pytest` successfully.
+- Run `python -m ruff check .` successfully.
+- Run `python -m pytest -q` successfully.
 - Keep commits signed using the Developer Certificate of Origin (DCO).
 - Follow the project's `CODE_OF_CONDUCT.md`.
 - Report security issues according to `SECURITY.md`.

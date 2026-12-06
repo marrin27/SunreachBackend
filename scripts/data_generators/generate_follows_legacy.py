@@ -19,8 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import json
 
 from jsfaker import F
-from json_io import dumps, parse_json
-from jsutil import arg, console_error, js_parse_int, js_truthy, setup_io, to_iso, write_stdout
+from json_io import dumps
+from jsutil import arg, console_error, js_parse_int, setup_io, to_iso, write_stdout
 
 setup_io()
 
@@ -30,7 +30,7 @@ USERS_PATH = arg(1, 'users.json')
 
 def load_json(file_path):
     try:
-        with open(os.path.abspath(os.path.join(os.getcwd(), file_path)), 'r', encoding='utf-8') as fh:
+        with open(os.path.abspath(os.path.join(os.getcwd(), file_path)), encoding='utf-8') as fh:
             return json.loads(fh.read())
     except Exception:
         return None
@@ -44,7 +44,7 @@ if not users:
 
 results = []
 
-for user in users:
+for _ in users:
     item_count = F.number.int(min=1, max=MAX_FOLLOWERS) + 1
     used_users = set()
     chosen_users = []

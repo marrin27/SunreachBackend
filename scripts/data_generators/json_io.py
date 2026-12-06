@@ -29,7 +29,9 @@ def read_json(file_path):
         with open(resolved, 'rb') as fh:
             data = fh.read()
     except OSError as error:
-        raise RuntimeError(f'Cannot read "{file_path}" (resolved to {resolved}): {error}')
+        raise RuntimeError(
+            f'Cannot read "{file_path}" (resolved to {resolved}): {error}'
+        ) from error
 
     is_utf16_le = len(data) >= 2 and data[0] == 0xFF and data[1] == 0xFE
     if is_utf16_le:
@@ -42,7 +44,7 @@ def read_json(file_path):
     try:
         return parse_json(text)
     except ValueError as error:
-        raise RuntimeError(f'"{file_path}" is not valid JSON: {error}')
+        raise RuntimeError(f'"{file_path}" is not valid JSON: {error}') from error
 
 
 def read_collection(file_path):

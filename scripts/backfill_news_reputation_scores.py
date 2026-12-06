@@ -46,12 +46,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.core.config import get_settings  # noqa: E402
 from app.services.news_reputation import (
-    resolve_news_reputation_status_safe,
-    SCORE_MIN,
-    SCORE_MAX,
-    FALSE_MAX,
-    DISPUTED_MAX,
     CAUTION_MARGIN,
+    DISPUTED_MAX,
+    FALSE_MAX,
+    SCORE_MAX,
+    SCORE_MIN,
+    resolve_news_reputation_status_safe,
 )
 
 CATEGORIES = [
@@ -101,9 +101,7 @@ def build_reputation(now: datetime) -> tuple[dict, str]:
     else:
         raise ValueError(f"Unknown category: {category!r}")
 
-    status = resolve_news_reputation_status_safe(
-        score, is_disguised_as_opinion=False, is_prospective=is_prospective
-    )
+    status = resolve_news_reputation_status_safe(score, is_disguised_as_opinion=False, is_prospective=is_prospective)
 
     payload = {
         "score": score,
@@ -149,14 +147,19 @@ def run_mongo(args: argparse.Namespace) -> None:
     cutoff = int(len(news_docs) * args.coverage)
     docs_to_touch = news_docs[:cutoff]
 
-    print(f"[mongo] Found {len(news_docs)} news documents. Touching {len(docs_to_touch)} "
-          f"({args.coverage:.0%}); leaving {len(news_docs) - len(docs_to_touch)} without a score.")
+    print(
+        f"[mongo] Found {len(news_docs)} news documents. Touching {len(docs_to_touch)} "
+        f"({args.coverage:.0%}); leaving {len(news_docs) - len(docs_to_touch)} without a score."
+    )
 
     now = datetime.now(UTC)
 
     for doc in docs_to_touch:
         payload, preview_status = build_reputation(now)
-        print(f"  {doc['_id']}: score={format_score(payload['score'])} -> status={preview_status!r}{describe_flags(payload)}")
+        print(
+            f"  {doc['_id']}: score={format_score(payload['score'])} "
+            f"-> status={preview_status!r}{describe_flags(payload)}"
+        )
 
         if not args.dry_run:
             posts.update_one({"_id": doc["_id"]}, {"$set": {"reputation": payload}})
@@ -181,9 +184,7 @@ def run_json(args: argparse.Namespace) -> None:
     documents = raw[args.json_key] if args.json_key else raw
 
     if not isinstance(documents, list):
-        raise SystemExit(
-            f"Expected a JSON array at the top level (or under --json-key), got {type(documents)}"
-        )
+        raise SystemExit(f"Expected a JSON array at the top level (or under --json-key), got {type(documents)}")
 
     news_indices = [i for i, doc in enumerate(documents) if doc.get("type") == "news"]
     # Shuffle before slicing so partial coverage is not biased by source-file order.
@@ -191,9 +192,11 @@ def run_json(args: argparse.Namespace) -> None:
     cutoff = int(len(news_indices) * args.coverage)
     indices_to_touch = set(news_indices[:cutoff])
 
-    print(f"[json] Found {len(news_indices)} news documents in {json_path.name}. "
-          f"Touching {len(indices_to_touch)} ({args.coverage:.0%}); "
-          f"leaving {len(news_indices) - len(indices_to_touch)} without a score.")
+    print(
+        f"[json] Found {len(news_indices)} news documents in {json_path.name}. "
+        f"Touching {len(indices_to_touch)} ({args.coverage:.0%}); "
+        f"leaving {len(news_indices) - len(indices_to_touch)} without a score."
+    )
 
     now = datetime.now(UTC)
 
@@ -202,7 +205,9 @@ def run_json(args: argparse.Namespace) -> None:
         doc = documents[index]
         payload, preview_status = build_reputation(now)
         doc_id = doc.get("_id", f"index {index}")
-        print(f"  {doc_id}: score={format_score(payload['score'])} -> status={preview_status!r}{describe_flags(payload)}")
+        print(
+            f"  {doc_id}: score={format_score(payload['score'])} -> status={preview_status!r}{describe_flags(payload)}"
+        )
         payload["status"] = preview_status
         doc["reputation"] = payload
 
@@ -215,17 +220,26 @@ def run_json(args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--target", choices=["mongo", "json"], default="mongo",
-                         help="Where to write the generated reputation data.")
-    parser.add_argument("--json-path", default=None,
-                         help="Path to a posts.json-shaped file (required when --target json).")
-    parser.add_argument("--json-key", default=None,
-                         help="If the JSON file is an object rather than a top-level array, "
-                              "the key holding the array of post documents.")
+    parser.add_argument(
+        "--target", choices=["mongo", "json"], default="mongo", help="Where to write the generated reputation data."
+    )
+    parser.add_argument(
+        "--json-path", default=None, help="Path to a posts.json-shaped file (required when --target json)."
+    )
+    parser.add_argument(
+        "--json-key",
+        default=None,
+        help="If the JSON file is an object rather than a top-level array, "
+        "the key holding the array of post documents.",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Print planned changes without writing anything.")
     parser.add_argument("--seed", type=int, default=None, help="Random seed for reproducible output.")
-    parser.add_argument("--coverage", type=float, default=1.0,
-                         help="Fraction of news documents to touch (0-1). The rest are left without a score.")
+    parser.add_argument(
+        "--coverage",
+        type=float,
+        default=1.0,
+        help="Fraction of news documents to touch (0-1). The rest are left without a score.",
+    )
     args = parser.parse_args()
 
     if args.seed is not None:

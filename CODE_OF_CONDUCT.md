@@ -37,7 +37,23 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at [INSERT CONTACT METHOD]. All complaints will be reviewed and investigated promptly and fairly.
+Use this repository's [issue forms](https://github.com/marrin27/backend/issues/new/choose)
+for non-sensitive project questions, bug reports, feature requests, and
+documentation feedback. Use the relevant issue or pull request conversation for
+follow-up and code review. These conversations are public; do not post private
+or sensitive information there.
+
+To report conduct that violates this Code of Conduct on a specific GitHub issue,
+pull request, comment, or account, use GitHub's
+[report abuse process](https://github.com/contact/report-abuse) on that item or
+account. Do not create a public issue to disclose a private incident. This
+repository does not currently have a private reporting channel for conduct
+concerns that are not tied to a specific item. For those concerns, use
+[GitHub Support](https://support.github.com/contact). No personal or
+project-specific email address is used for conduct reports.
+
+The maintainers will review reports available to them and take appropriate
+action.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

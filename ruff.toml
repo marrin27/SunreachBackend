@@ -25,3 +25,5 @@ ignore = []
 [lint.per-file-ignores]
 "app/dependencies/*.py" = ["B008"]
 "app/api/*.py" = ["B008"]
+# Keep long sample post text intact; it is fixture content, not executable logic.
+"scripts/data_generators/generate_posts.py" = ["E501"]

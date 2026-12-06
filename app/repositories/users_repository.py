@@ -31,7 +31,7 @@ class UsersRepository:
     async def find_by_identifier(self, identifier: str) -> dict[str, Any] | None:
         """Find a user document by normalized email or handle."""
         email_normalized = normalize_email(identifier)
-        handle_normalized = normalize_handle(identifier)
+        handle_normalized = normalize_handle(identifier).lstrip("@")
 
         return await self.users_collection.find_one(
             {

@@ -10,7 +10,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from jsfaker import F
 from json_io import dumps, read_json
-from jsutil import arg, console_error, js_parse_int, js_to_length, js_truthy, random_hex_id, setup_io, to_iso, write_stdout
+from jsutil import (
+    arg,
+    console_error,
+    js_parse_int,
+    js_to_length,
+    js_truthy,
+    random_hex_id,
+    setup_io,
+    to_iso,
+    write_stdout,
+)
 
 setup_io()
 

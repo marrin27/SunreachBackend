@@ -11,12 +11,20 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import functools
 
 from jsfaker import F
 from json_io import dumps, read_json
-from jsutil import (arg, console_error, date_parse, js_parse_int, js_truthy, random_hex_id,
-                    setup_io, to_iso, write_stdout)
+from jsutil import (
+    arg,
+    console_error,
+    date_parse,
+    js_parse_int,
+    js_truthy,
+    random_hex_id,
+    setup_io,
+    to_iso,
+    write_stdout,
+)
 
 setup_io()
 

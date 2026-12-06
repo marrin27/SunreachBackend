@@ -26,7 +26,6 @@ import hashlib
 import os
 import random
 import struct
-import sys
 import zlib
 from urllib.parse import quote
 
@@ -91,7 +90,7 @@ def solid_png(width, height, color):
 # ---- pool -------------------------------------------------------------------
 def seed_id(name):
     """Deterministic 32-hex id (same shape as uuid4().hex), stable across runs."""
-    return hashlib.sha256(f'sunreach-seed:{name}'.encode('utf-8')).hexdigest()[:32]
+    return hashlib.sha256(f'sunreach-seed:{name}'.encode()).hexdigest()[:32]
 
 
 def dest_of(object_key):

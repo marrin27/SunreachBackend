@@ -10,6 +10,7 @@ Set the SEED environment variable to make the random generators reproducible.
 Dates are represented as integer epoch milliseconds (what Date#getTime()
 returns); `to_iso()` is Date#toISOString().
 """
+
 import functools
 import hashlib
 import math
@@ -18,17 +19,20 @@ import random
 import re
 import sys
 import unicodedata
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 # Reproducible runs: SEED=42 python generate_posts.py ...
-_SEED = os.environ.get('SEED')
+_SEED = os.environ.get("SEED")
 if _SEED:
     random.seed(_SEED)
 
-NAN = float('nan')
-INF = float('inf')
-_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
-JS_WS = ' \t\n\r\v\f\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
+NAN = float("nan")
+INF = float("inf")
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+JS_WS = (
+    " \t\n\r\v\f\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+    "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+)
 
 
 # ---- process / io -----------------------------------------------------------
@@ -36,7 +40,7 @@ def setup_io():
     """Node writes '\\n' verbatim and UTF-8; make Python do the same on Windows."""
     for stream in (sys.stdout, sys.stderr):
         try:
-            stream.reconfigure(encoding='utf-8', newline='\n')
+            stream.reconfigure(encoding="utf-8", newline="\n")
         except Exception:
             pass
 
@@ -60,11 +64,11 @@ def write_stderr(text):
 
 
 def console_error(text):
-    write_stderr(text + '\n')
+    write_stderr(text + "\n")
 
 
-def console_log(text=''):
-    write_stdout(str(text) + '\n')
+def console_log(text=""):
+    write_stdout(str(text) + "\n")
 
 
 # ---- numbers / truthiness ---------------------------------------------------
@@ -80,7 +84,7 @@ def js_truthy(v):
     if isinstance(v, (int, float)):
         return not (v == 0 or is_nan(v))
     if isinstance(v, str):
-        return v != ''
+        return v != ""
     return True  # lists and dicts are truthy in JS, even when empty
 
 
@@ -88,12 +92,12 @@ def js_parse_int(value, radix=10):
     """parseInt(value, radix): leading-integer parse, NaN when there is none."""
     s = str(value).strip(JS_WS)
     sign = 1
-    if s[:1] in ('+', '-'):
-        sign = -1 if s[0] == '-' else 1
+    if s[:1] in ("+", "-"):
+        sign = -1 if s[0] == "-" else 1
         s = s[1:]
-    if radix == 16 and s[:2].lower() == '0x':
+    if radix == 16 and s[:2].lower() == "0x":
         s = s[2:]
-    alphabet = '0123456789abcdefghijklmnopqrstuvwxyz'[:radix]
+    alphabet = "0123456789abcdefghijklmnopqrstuvwxyz"[:radix]
     end = 0
     while end < len(s) and s[end].lower() in alphabet:
         end += 1
@@ -134,22 +138,22 @@ def js_to_length(n):
 def js_slice(seq, start, end):
     """Array#slice(start, end) for non-negative start and a possibly-NaN end."""
     end = 0 if is_nan(end) else end
-    return list(seq)[start:int(end) if end not in (INF, -INF) else None]
+    return list(seq)[start : int(end) if end not in (INF, -INF) else None]
 
 
 def js_str(v):
     """String(v)."""
     if v is None:
-        return 'null'
+        return "null"
     if v is True:
-        return 'true'
+        return "true"
     if v is False:
-        return 'false'
+        return "false"
     if isinstance(v, float):
         if is_nan(v):
-            return 'NaN'
+            return "NaN"
         if v in (INF, -INF):
-            return 'Infinity' if v > 0 else '-Infinity'
+            return "Infinity" if v > 0 else "-Infinity"
         if v.is_integer() and abs(v) < 1e21:
             return str(int(v))
         return repr(v)
@@ -159,16 +163,16 @@ def js_str(v):
 # ---- strings / sorting ------------------------------------------------------
 def js_sorted(seq):
     """Array#sort() with no comparator: UTF-16 code-unit order of String(x)."""
-    return sorted(seq, key=lambda x: js_str(x).encode('utf-16-be', 'surrogatepass'))
+    return sorted(seq, key=lambda x: js_str(x).encode("utf-16-be", "surrogatepass"))
 
 
 _PUNCT_ORDER = "_-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$"
-_FAST = re.compile(r'^[0-9a-z]*$')
+_FAST = re.compile(r"^[0-9a-z]*$")
 
 
 def _collation_key(s):
     primary, secondary, tertiary = [], [], []
-    for ch in unicodedata.normalize('NFD', s):
+    for ch in unicodedata.normalize("NFD", s):
         if unicodedata.combining(ch):
             if secondary:
                 secondary[-1] = ord(ch)
@@ -205,7 +209,7 @@ locale_key = functools.cmp_to_key(locale_compare)
 
 # ---- hashing ----------------------------------------------------------------
 def hash_hex(value):
-    return hashlib.sha256(js_str(value).encode('utf-8')).hexdigest()
+    return hashlib.sha256(js_str(value).encode("utf-8")).hexdigest()
 
 
 def unit_from_key(key):
@@ -216,16 +220,16 @@ def unit_from_key(key):
 def to_iso(ms):
     """new Date(ms).toISOString() (throws RangeError on NaN, like JS)."""
     if is_nan(ms) or ms in (INF, -INF):
-        raise ValueError('Invalid time value')
+        raise ValueError("Invalid time value")
     ms = int(ms)
     dt = _EPOCH + timedelta(milliseconds=ms)
-    return '%04d-%02d-%02dT%02d:%02d:%02d.%03dZ' % (
-        dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second, ms % 1000)
+    return f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d}T{dt.hour:02d}:{dt.minute:02d}:{dt.second:02d}.{ms % 1000:03d}Z"
 
 
 _ISO_RE = re.compile(
-    r'^([+-]\d{6}|\d{4})(?:-(\d{2})(?:-(\d{2}))?)?'
-    r'(?:T(\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d+))?)?(Z|[+-]\d{2}:\d{2})?)?$')
+    r"^([+-]\d{6}|\d{4})(?:-(\d{2})(?:-(\d{2}))?)?"
+    r"(?:T(\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d+))?)?(Z|[+-]\d{2}:\d{2})?)?$"
+)
 
 
 def date_parse(value):
@@ -243,7 +247,7 @@ def date_parse(value):
             return NAN
     except ValueError:
         return NAN
-    millis = int((frac or '0')[:3].ljust(3, '0'))
+    millis = int((frac or "0")[:3].ljust(3, "0"))
     base = (naive - datetime(1970, 1, 1)) // timedelta(milliseconds=1)
     base += ((h * 60 + mi) * 60 + s) * 1000 + millis
     if tz is None:
@@ -252,19 +256,19 @@ def date_parse(value):
         # date-time without offset: local time
         local = datetime(naive.year, naive.month, naive.day, min(h, 23), mi, s).astimezone()
         return base - int(local.utcoffset().total_seconds() * 1000)
-    if tz == 'Z':
+    if tz == "Z":
         return base
-    sign = 1 if tz[0] == '+' else -1
+    sign = 1 if tz[0] == "+" else -1
     return base - sign * (int(tz[1:3]) * 60 + int(tz[4:6])) * 60000
 
 
 # ---- random ids -------------------------------------------------------------
 def random_hex_id(length):
-    return ''.join(random.choice('0123456789abcdef') for _ in range(length))
+    return "".join(random.choice("0123456789abcdef") for _ in range(length))
 
 
-_PUBLIC_ID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+_PUBLIC_ID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 
 
 def random_public_id(length=8):
-    return ''.join(random.choice(_PUBLIC_ID_CHARS) for _ in range(length))
+    return "".join(random.choice(_PUBLIC_ID_CHARS) for _ in range(length))
