@@ -90,16 +90,12 @@ authenticated id. `createdBy` is `null` when the creator document cannot be
 resolved.
 
 Lists created through the API keep `preview` and `newsCount` up to date when a
-post is added, removed or reordered. Lists written directly to MongoDB (seed or
-import data, or lists that predate this metadata) do not have them, so backfill
-those documents once after importing or deploying so their stored `preview` and
-`newsCount` match the current contents:
-
-```powershell
-python scripts\backfill_list_previews.py
-```
-
-Run it against the database you want to repair. Because `preview` is stored, the stats inside it are a snapshot taken when the list last changed.
+post is added, removed or reordered. The database seeding script refreshes
+`preview` and `newsCount` after loading collections unless run with
+`--no-backfill`. Lists written directly to MongoDB do not get this refresh;
+use the API for list changes so the stored metadata stays current. Because
+`preview` is stored, the stats inside it are a snapshot taken when the list
+last changed.
 
 ### Login
 

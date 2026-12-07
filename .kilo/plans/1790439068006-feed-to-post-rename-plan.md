@@ -325,12 +325,6 @@ All test files must be updated to:
 
 ---
 
-## 14. Script Updates
-
-In `scripts/backfill_news_reputation_scores.py`:
-- Update collection references
-- Update help text mentioning "feeds.json" → "posts.json"
-
 ---
 
 ## Execution Strategy (Step-by-Step)
@@ -373,13 +367,10 @@ In `scripts/backfill_news_reputation_scores.py`:
 ### Phase 7: Tests
 24. Update all test files per Section 13
 
-### Phase 8: Scripts & Misc
-25. Update `scripts/backfill_news_reputation_scores.py`
-
-### Phase 9: Validation
-26. Run lint/typecheck (`ruff check`, `mypy` if configured)
-27. Run test suite (`pytest`)
-28. Verify no remaining "feed" references (excluding "feedback", "feeder", etc.)
+### Phase 8: Validation
+25. Run lint/typecheck (`ruff check`, `mypy` if configured)
+26. Run test suite (`pytest`)
+27. Verify no remaining "feed" references (excluding "feedback", "feeder", etc.)
 
 ---
 

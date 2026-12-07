@@ -1,6 +1,8 @@
 # Architecture
 
-The backend and the [frontend](https://github.com/marrin27/Sunreach) live in separate repositories; the frontend reads all of its data from this API.
+The [SunreachBackend](https://github.com/marrin27/SunreachBackend) backend and
+the [Sunreach](https://github.com/marrin27/Sunreach) frontend live in separate
+repositories; the frontend reads all of its data from this API.
 
 Below is a directory-focused architecture overview showing how parts of the backend interact at runtime.
 
@@ -112,8 +114,6 @@ app/
     `-- temporal/
         `-- generate_password_hash.py
 scripts/
-|-- backfill_list_previews.py
-|-- backfill_news_reputation_scores.py
 |-- check_collections_integrity.py
 |-- seed_database.py
 |-- data_generators/

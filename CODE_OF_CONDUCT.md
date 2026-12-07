@@ -37,7 +37,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Use this repository's [issue forms](https://github.com/marrin27/backend/issues/new/choose)
+Use this repository's [issue forms](https://github.com/marrin27/SunreachBackend/issues/new/choose)
 for non-sensitive project questions, bug reports, feature requests, and
 documentation feedback. Use the relevant issue or pull request conversation for
 follow-up and code review. These conversations are public; do not post private

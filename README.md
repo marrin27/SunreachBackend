@@ -1,10 +1,10 @@
-# 📰 Sunreach (Backend)
+# SunreachBackend
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 ![Status](https://img.shields.io/badge/status-early%20alpha-orange)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**Sunreach Backend** is the backend API powering the **Sunreach** social news platform.
+**SunreachBackend** is the backend API powering the **Sunreach** social news platform.
 
 Built with **FastAPI**, **MongoDB**, and modern Python technologies, it provides authentication, business logic, media management, persistence, and the REST API consumed by the frontend application.
 
@@ -32,7 +32,7 @@ Built with **FastAPI**, **MongoDB**, and modern Python technologies, it provides
 
 The project is split in two repositories:
 
-1. **Backend (this repo):** database orchestration, persistent authentication, media handling and core business logic.
+1. **Backend:** [SunreachBackend](https://github.com/marrin27/SunreachBackend), database orchestration, persistent authentication, media handling and core business logic.
 2. **Frontend:** [Sunreach](https://github.com/marrin27/Sunreach), the user interface; it reads all of its data from this API.
 
 Requests hit `api/`, dependency providers wire `services/`, which call `repositories/` to persist data. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram and the project structure.

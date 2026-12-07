@@ -169,8 +169,6 @@ the directory are skipped with a message.
 | Script | Purpose |
 | -------- | --------- |
 | `scripts\check_collections_integrity.py` | Checks referential integrity over `collections/*.json` (exit code 1 on unresolved references). |
-| `scripts\backfill_list_previews.py` | Rebuilds `preview` and `newsCount` on lists written directly to MongoDB. |
-| `scripts\backfill_news_reputation_scores.py` | Recomputes news reputation scores. |
 
 The repository no longer includes migration scripts for legacy follow fields
 or user-stat fields. Re-seed those collections from current data, or use a

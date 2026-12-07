@@ -105,11 +105,9 @@ def _resolve_news_reputation(document: dict[str, Any]) -> dict[str, Any]:
     """Ensure every news item has a `reputation` object, WITHOUT
     recomputing status here.
 
-    Status is written exactly once, at verdict time, by the classification
-    job (see app/services/news_reputation.py's
-    resolve_news_reputation_status — currently invoked by
-    scripts/backfill_news_reputation_scores.py as a stand-in for that job).
-    It is intentionally NOT recomputed on every read: a verdict reflects
+    Status is resolved at verdict time by
+    app/services/news_reputation.py's resolve_news_reputation_status. It is
+    intentionally NOT recomputed on every read: a verdict reflects
     the score, signals, and threshold rules in effect at the moment it was
     produced, and must stay stable even if those rules are tuned later —
     otherwise old, already-judged content would silently reclassify itself

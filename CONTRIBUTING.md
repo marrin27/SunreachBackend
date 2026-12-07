@@ -1,9 +1,9 @@
-# Contributing to Sunreach Backend
+# Contributing to SunreachBackend
 
-Sunreach Backend is an early-alpha FastAPI service. Contributions should fit
+SunreachBackend is an early-alpha FastAPI service. Contributions should fit
 the existing API, MongoDB data model, and Python conventions in this
 repository. Breaking changes may still occur; check the current issues before
-opening a new one. Use the repository's [issue forms](https://github.com/marrin27/backend/issues/new/choose)
+opening a new one. Use the repository's [issue forms](https://github.com/marrin27/SunreachBackend/issues/new/choose)
 for questions, bug reports, feature requests, and documentation feedback, and
 continue code-specific discussions in the relevant issue or pull request.
 GitHub Discussions are not currently enabled for this repository.
@@ -49,8 +49,8 @@ in sync when a change affects request/response shapes, persistence, settings,
 or seed data. Keep changes focused and avoid unrelated formatting or generated
 data changes.
 
-Open or comment on a [GitHub issue](https://github.com/marrin27/backend/issues/new/choose)
-before substantial changes, then submit a [pull request](https://github.com/marrin27/backend/pulls)
+Open or comment on a [GitHub issue](https://github.com/marrin27/SunreachBackend/issues/new/choose)
+before substantial changes, then submit a [pull request](https://github.com/marrin27/SunreachBackend/pulls)
 using the repository template. Explain the behavior changed and include the
 exact checks you ran.
 

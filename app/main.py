@@ -1,4 +1,4 @@
-"""Application entrypoint for the Sunreach backend."""
+"""Application entrypoint for SunreachBackend."""
 
 from __future__ import annotations
 

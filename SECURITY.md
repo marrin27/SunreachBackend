@@ -1,12 +1,12 @@
 # Security Policy
 
-The security of Sunreach Backend and its users is a priority.
+The security of SunreachBackend and its users is a priority.
 
 If you discover a potential security vulnerability, please report it responsibly by following the guidelines below. We appreciate responsible disclosure and will make every reasonable effort to investigate and address valid security reports in a timely manner.
 
 ## Supported Versions
 
-Sunreach Backend is currently under active development.
+SunreachBackend is currently under active development.
 
 Only the latest version available on the `main` branch is supported.
 
@@ -54,7 +54,7 @@ After receiving your report, the maintainers will:
 
 ## Security Best Practices
 
-When contributing to Sunreach Backend:
+When contributing to SunreachBackend:
 
 - Never commit secrets, passwords, API keys, private keys, or authentication tokens.
 - Never commit real personal or sensitive user data.
@@ -70,7 +70,7 @@ When contributing to Sunreach Backend:
   
 ## Scope
 
-This policy applies to the Sunreach Backend repository and its source code, documentation, configuration files, and development resources.
+This policy applies to the SunreachBackend repository and its source code, documentation, configuration files, and development resources.
 
 Third-party services, dependencies, and external infrastructure are subject to their own security policies.
   

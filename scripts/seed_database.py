@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Idempotent seed script for the Sunreach backend database.
+"""Idempotent seed script for the SunreachBackend database.
 
 Loads supported collection files from JSON under `collections/` in the
 dependency order below. Each supported collection is cleared and re-seeded;
