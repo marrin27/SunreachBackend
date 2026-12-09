@@ -3,7 +3,7 @@
 Usage:
   python generate_users.py [count] [password] > output.json
   python generate_users.py 60 "DevPassword123!" > users.json
-  python generate_users.py 60 --per-user > users.json 2> credentials.json
+  python generate_users.py 60 --per-user > users.json   (credentials are printed on stderr)
 
 passwordHash is a REAL Argon2id hash (see password_hash.py). Every generated
 user shares the same dev password by default; pass --per-user for a random one
@@ -116,6 +116,25 @@ def make_handle():
     return re.sub(r'[^a-zA-Z0-9]', '', base)
 
 
+# Handles must be unique (case-insensitively): login, profile routes and the
+# unique index on handleNormalized all depend on it.
+USED_HANDLES = set()
+
+
+def make_unique_handle():
+    handle = make_handle()
+    attempt = 0
+    while handle.lower() in USED_HANDLES and attempt < 50:
+        handle = make_handle()
+        attempt += 1
+    suffix = 2
+    while handle.lower() in USED_HANDLES:
+        handle = f'{make_handle()}{suffix}'
+        suffix += 1
+    USED_HANDLES.add(handle.lower())
+    return handle
+
+
 def make_display_name(handle, rich):
     if not rich:
         return handle
@@ -130,7 +149,7 @@ def make_display_name(handle, rich):
 
 def make_user():
     user_id = random_hex_id(24)
-    handle = make_handle()
+    handle = make_unique_handle()
     handle_normalized = handle.lower()
 
     # 85% of accounts are "rich" profiles; 15% stay minimal.

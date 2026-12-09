@@ -86,7 +86,7 @@ Project policies: CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, AUTHORS.md, 
 - Store only password hashes and refresh-token hashes, never plain-text values.
 - Never expose `passwordHash`, `emailNormalized`, `handleNormalized`, refresh-token documents, or `isActive` in public API responses.
 - Keep access-token lifetimes short and rely on refresh-token rotation for longer sessions.
-- The passwords, emails (`@news-social.local`) and hashes in the example collections are fictional development data.
+- The passwords, emails (`@news-social.local`) and hashes in the example collections are fictional development data. The hashes do not depend on `JWT_SECRET_KEY`, so anyone can log in with the example password using their own `.env`.
 
 ## 🤝 Code Quality & Contribution Policies
 

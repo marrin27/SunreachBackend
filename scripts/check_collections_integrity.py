@@ -63,7 +63,6 @@ def main():
         "reports",
         "trends",
         "user_settings",
-        "credentials",
     ]
     data = {}
     for n in names:
@@ -236,13 +235,88 @@ def main():
         lambda item, _i: target_ok(item),
     )
     add("user_settings.userId -> users._id", data["user_settings"], g("userId"), lambda v, i: sid(v) in user_ids)
-    add(
-        "credentials.userId -> users._id (if present)",
-        data["credentials"],
-        g("userId"),
-        lambda v, item: sid(v) in user_ids if "userId" in item else True,
-    )
     add("trends._id present", data["trends"], g("_id"), lambda v, i: sid(v) is not None)
+
+    # notifications must reference REAL documents that are consistent with each other
+    posts_by_id = {sid(post.get("_id")): post for post in data["posts"]}
+    comments_by_id = {sid(comment.get("_id")): comment for comment in data["post_comments"]}
+    active_members = {
+        (sid(membership.get("forumId")), sid(membership.get("userId")))
+        for membership in data["forum_memberships"]
+        if membership.get("status") == "active"
+    }
+
+    def source_post(notification):
+        return posts_by_id.get(sid(_and_path(notification.get("source"), "postId")))
+
+    def post_ok(notification):
+        post = source_post(notification)
+        return post is not None and (not post.get("status") or post.get("status") == "published")
+
+    def actor_ok(notification):
+        actor_id = sid(notification.get("actorId"))
+        if actor_id is None or actor_id == sid(notification.get("recipientId")):
+            return False
+        post = source_post(notification)
+        if post is None:
+            return False
+        if notification.get("type") == "replies":
+            reply = comments_by_id.get(sid(_and_path(notification.get("source"), "replyId")))
+            return reply is not None and sid(reply.get("authorId")) == actor_id
+        return sid(post.get("authorId")) == actor_id
+
+    def reply_ok(notification):
+        if notification.get("type") != "replies":
+            return True
+        source = notification.get("source") or {}
+        parent = comments_by_id.get(sid(source.get("commentId")))
+        reply = comments_by_id.get(sid(source.get("replyId")))
+        post = source_post(notification)
+        return (
+            parent is not None
+            and reply is not None
+            and post is not None
+            and sid(reply.get("parentComment")) == sid(parent.get("_id"))
+            and sid(parent.get("postId")) == sid(post.get("_id")) == sid(reply.get("postId"))
+            and sid(parent.get("authorId")) == sid(notification.get("recipientId"))
+        )
+
+    def forum_ok(notification):
+        if notification.get("type") != "forums":
+            return True
+        post = source_post(notification)
+        container = (post or {}).get("container") or {}
+        forum_id = sid(container.get("id"))
+        return (
+            container.get("type") == "forum"
+            and (forum_id, sid(notification.get("recipientId"))) in active_members
+            and (forum_id, sid(notification.get("actorId"))) in active_members
+        )
+
+    add(
+        "notifications.source.postId -> a published post",
+        data["notifications"],
+        lambda item: item,
+        lambda notification, _item: post_ok(notification),
+    )
+    add(
+        "notifications.actorId -> the post author (the reply author for replies)",
+        data["notifications"],
+        lambda item: item,
+        lambda notification, _item: actor_ok(notification),
+    )
+    add(
+        "notifications replies -> comment and reply of the SAME post, recipient = comment author",
+        data["notifications"],
+        lambda item: item,
+        lambda notification, _item: reply_ok(notification),
+    )
+    add(
+        "notifications forums -> forum post, recipient and actor are active members",
+        data["notifications"],
+        lambda item: item,
+        lambda notification, _item: forum_ok(notification),
+    )
 
     has_unresolved = False
     for c in checks:

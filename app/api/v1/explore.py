@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
+from app.core.tuning import MAX_PAGE_LIMIT
 from app.dependencies.auth import get_current_user_document
 from app.dependencies.services import get_explore_service
 from app.models.explore import TrendListResponse
@@ -27,7 +28,7 @@ async def list_timelines(
     ] = None,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 50,
     _: dict = Depends(get_current_user_document),
     explore_service: ExploreService = Depends(get_explore_service),
@@ -44,7 +45,7 @@ async def list_timelines(
 async def list_top_trends(
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 3,
     _: dict = Depends(get_current_user_document),
     explore_service: ExploreService = Depends(get_explore_service),
@@ -62,7 +63,7 @@ async def list_trend_posts(
     trendId: str,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 20,
     current_user: dict = Depends(get_current_user_document),
     explore_service: ExploreService = Depends(get_explore_service),

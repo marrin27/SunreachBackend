@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
+from app.core.tuning import MAX_PAGE_LIMIT
 from app.dependencies.auth import get_current_user_document
 from app.dependencies.services import (
     get_forum_service,
@@ -33,7 +34,7 @@ async def search_people(
     ],
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 20,
     cursor: Annotated[
         str | None,
@@ -58,7 +59,7 @@ async def search_news(
     ],
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 20,
     cursor: Annotated[
         str | None,
@@ -88,7 +89,7 @@ async def search_forums(
     ],
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 20,
     current_user: dict = Depends(get_current_user_document),
     forum_service: ForumService = Depends(get_forum_service),

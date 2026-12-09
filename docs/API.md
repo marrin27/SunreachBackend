@@ -384,11 +384,28 @@ Both endpoints are public and accept an optional Bearer token. When supplied,
 the requester's visibility is checked before returning post and reply content.
 They use cursor-based pagination (`limit` `1`–`50`, default `10`).
 
-Each parent comment in the first list embeds a preview of its replies:
-`replies` (up to 3, oldest first), `repliesLimit`, `repliesNextCursor` and
-`hasMoreReplies`. Use the `/replies` endpoint with `repliesNextCursor` to load
-the rest. Replies are single-level: a reply's `parentComment` is its parent
+Both lists are ordered newest first (`createdAt` descending, then `_id`
+descending). Each parent comment in the first list embeds a preview of its
+replies: `replies` (up to 3, newest first), `repliesLimit`, `repliesNextCursor`
+and `hasMoreReplies`. Use the `/replies` endpoint with `repliesNextCursor` to
+load the rest. Replies are single-level: a reply's `parentComment` is its parent
 comment id.
+
+Open one comment thread directly, without paging through the lists, for example
+to follow a notification:
+
+```http
+GET /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/comments/{commentId}?replyId=...
+```
+
+Public, with an optional Bearer token like the other comment endpoints. It
+returns the parent comment in the same shape as an item of the comments list.
+`replyId` is optional: when it is among the first 50 replies, `replies` holds
+every reply from the newest down to it, and `repliesNextCursor` /
+`hasMoreReplies` continue after the last one returned. Without `replyId`, or when
+the reply is further down, `replies` is the regular 3-reply preview. `commentId`
+may also be a reply id: the API then returns its parent thread focused on that
+reply. `404` (`Comment not found.`) when the comment does not belong to the post.
 
 > There is no endpoint yet to create comments or replies (`POST .../comments`).
 > The frontend keeps the composers visible and shows a "pending endpoint"

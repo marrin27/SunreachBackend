@@ -4,6 +4,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
+from app.core.tuning import MAX_PAGE_LIMIT
 from app.dependencies.auth import get_current_user_document
 from app.dependencies.services import get_list_service
 from app.models.list import (
@@ -102,7 +103,7 @@ async def get_list_posts(
     ] = None,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of post relationships to return."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of post relationships to return."),
     ] = 20,
     skip: Annotated[
         int,

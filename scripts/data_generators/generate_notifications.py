@@ -1,24 +1,39 @@
-"""generate_notifications.py - plausible notification records for Sunreach.
+"""generate_notifications.py - notification records for Sunreach.
 
-Each notification type is built from real relationships:
-- "replies": recipient is the actual author of the parent comment replied to;
-- "subscriptions" / "mentions": random published post + random recipient, no actor;
-- "forums": only for posts whose container.type is "forum"; actor is another
-  active member of that forum.
+Notifications are built ONLY from real relationships between documents that
+already exist. Nothing is invented: every post, comment and user referenced by
+a notification is a real document, and they are consistent with each other.
+
+Rules per type (a candidate that breaks one is never generated):
+- "replies": a threaded reply whose parent comment belongs to the SAME post.
+  Recipient = author of the parent comment, actor = author of the reply (never
+  the same user). occurredAt = reply creation time.
+- "subscriptions": a published post by a user the recipient follows (visible
+  to them: global scope, or followers scope because they follow the author),
+  or a published post inside a list the recipient owns or saved
+  ("New post in your list"). actor = the post's author.
+- "mentions": a post whose text really contains "@handle" of the recipient
+  (who can see it). actor = the post's author. When no post text mentions
+  anybody, no mention notification is generated.
+- "forums": a published post inside a forum; recipient = another ACTIVE member
+  of that forum, actor = the post's author (also an active member).
+
+Only active users take part, and only published posts are referenced.
 
 Usage:
-  python generate_notifications.py [count] [postsJsonPath] [usersJsonPath]
-    [commentsJsonPath] [membershipsJsonPath] > notifications.json
+  python generate_notifications.py [count] [posts] [users] [comments]
+    [memberships] [follows] [userLists] [listPosts] [savedLists] > notifications.json
 """
 
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from jsfaker import F
 from json_io import dumps, read_json
-from jsutil import arg, js_parse_int, js_truthy, random_hex_id, setup_io, write_stdout
+from jsutil import arg, js_parse_int, random_hex_id, setup_io, write_stderr, write_stdout
 
 setup_io()
 
@@ -27,133 +42,228 @@ POSTS_PATH = arg(1, "posts.json")
 USERS_PATH = arg(2, "users.json")
 COMMENTS_PATH = arg(3, "post_comments.json")
 MEMBERSHIPS_PATH = arg(4, "forum_memberships.json")
+FOLLOWS_PATH = arg(5, "follows.json")
+USER_LISTS_PATH = arg(6, "user_lists.json")
+LIST_POSTS_PATH = arg(7, "list_posts.json")
+SAVED_LISTS_PATH = arg(8, "saved_lists.json")
 
 posts = read_json(POSTS_PATH) or []
 users = read_json(USERS_PATH) or []
 comments = read_json(COMMENTS_PATH) or []
 memberships = read_json(MEMBERSHIPS_PATH) or []
+follows = read_json(FOLLOWS_PATH) or []
+user_lists = read_json(USER_LISTS_PATH) or []
+list_posts = read_json(LIST_POSTS_PATH) or []
+saved_lists = read_json(SAVED_LISTS_PATH) or []
 
 
-def _published(p):
-    # Older seed posts may omit status; preserve their historical published default.
-    return not js_truthy(p.get("status")) or p.get("status") == "published"
+def is_published(post):
+    # Older seed posts may omit status; they count as published.
+    return not post.get("status") or post.get("status") == "published"
 
 
-PUBLISHED_POST_IDS = [f.get("_id") for f in posts if _published(f)]
-USER_IDS = [u.get("_id") for u in users if u.get("isActive") is not False and js_truthy(u.get("_id"))]
-FORUM_POSTS = [
-    f for f in posts if js_truthy(f.get("container")) and f["container"].get("type") == "forum" and _published(f)
-]
+ACTIVE_USERS = {user["_id"]: user for user in users if user.get("isActive") is not False and user.get("_id")}
 
-comments_by_id = {c.get("_id"): c for c in comments}
-REPLY_COMMENTS = [c for c in comments if js_truthy(c.get("parentComment")) and c["parentComment"] in comments_by_id]
 
-memberships_by_forum = {}
-for m in memberships:
-    if m.get("status") != "active":
-        continue  # only active members receive/trigger forum notifications
-    memberships_by_forum.setdefault(m.get("forumId"), []).append(m.get("userId"))
+def is_active_user(user_id):
+    return user_id in ACTIVE_USERS
+
+
+posts_by_id = {post["_id"]: post for post in posts}
+comments_by_id = {comment["_id"]: comment for comment in comments}
+
+# forumId -> active member ids; followerId -> followed ids
+members_by_forum = {}
+for membership in memberships:
+    if membership.get("status") == "active":
+        members_by_forum.setdefault(membership.get("forumId"), set()).add(membership.get("userId"))
+
+following_of = {}
+for follow in follows:
+    following_of.setdefault(follow.get("followerId"), set()).add(follow.get("followedId"))
+
+
+def can_see(user_id, post):
+    """True when the user can actually open the post from their timeline or lists."""
+    if not is_published(post) or not is_active_user(post.get("authorId")):
+        return False
+    container = post.get("container") or {}
+    scope = (post.get("visibility") or {}).get("scope")
+    if container.get("type") == "forum":
+        return user_id in members_by_forum.get(container.get("id"), ())
+    if scope == "global":
+        return True
+    if scope == "followers":
+        return post.get("authorId") in following_of.get(user_id, ())
+    return False
+
 
 EVENT_TEXT = {
-    "subscriptions": ["New post", "New post in your list"],
-    "replies": ["Replied to your comment"],
-    "mentions": ["Mentioned you in a post"],
+    "follow": "New post",
+    "list": "New post in your list",
+    "reply": "Replied to your comment",
+    "mention": "Mentioned you in a post",
     "forums": ["New update in your forum", "New notice in your forum", "New thread in your forum"],
 }
 
-posts_by_id = {p.get("_id"): p for p in posts}
 
-
-def post_occurred_at(id_):
-    if js_truthy(id_) and id_ in posts_by_id:
-        value = posts_by_id[id_].get("publishedAt")
-        return value  # publishedAt ?? null
-    return None
-
-
-def make_reply_notification():
-    reply = F.helpers.array_element(REPLY_COMMENTS)
-    parent = comments_by_id.get(reply["parentComment"])
-    if not parent or parent.get("authorId") == reply.get("authorId"):
-        return None  # skip self-replies
-    occurred_at = post_occurred_at(reply.get("postId"))
+def base(type_, source, event_text, recipient_id, actor_id, occurred_at):
     return {
         "_id": random_hex_id(24),
-        "source": {
-            "kind": "reply",
-            "postId": reply.get("postId"),
-            "commentId": parent["_id"],
-            "replyId": reply["_id"],
-        },
-        "type": "replies",
-        "eventText": F.helpers.array_element(EVENT_TEXT["replies"]),
-        "recipientId": parent.get("authorId"),
-        "actorId": None,
-        "occurredAt": occurred_at,
-    }
-
-
-def make_post_notification(type_):
-    post_id = F.helpers.array_element(PUBLISHED_POST_IDS)
-    occurred_at = post_occurred_at(post_id)
-    return {
-        "_id": random_hex_id(24),
-        "source": {"kind": "post", "postId": post_id},
+        "source": source,
         "type": type_,
-        "eventText": F.helpers.array_element(EVENT_TEXT[type_]),
-        "recipientId": F.helpers.array_element(USER_IDS),
-        "actorId": None,
-        "occurredAt": occurred_at,
-    }
-
-
-def make_forum_notification():
-    if not FORUM_POSTS:
-        return None
-    post = F.helpers.array_element(FORUM_POSTS)
-    forum_id = post["container"].get("id")
-    forum_members = memberships_by_forum.get(forum_id)
-    recipient_id = (
-        F.helpers.array_element(forum_members)
-        if forum_members and len(forum_members) > 0
-        else F.helpers.array_element(USER_IDS)
-    )
-    if forum_members and len(forum_members) > 1:
-        actor_id = F.helpers.array_element([i for i in forum_members if i != recipient_id])
-    else:
-        actor_id = F.helpers.array_element([i for i in USER_IDS if i != recipient_id])
-    if not js_truthy(actor_id):
-        actor_id = F.helpers.array_element(USER_IDS)
-    occurred_at = post_occurred_at(post.get("_id"))
-
-    return {
-        "_id": random_hex_id(24),
-        "source": {"kind": "post", "postId": post.get("_id")},
-        "type": "forums",
-        "eventText": F.helpers.array_element(EVENT_TEXT["forums"]),
+        "eventText": event_text,
         "recipientId": recipient_id,
         "actorId": actor_id,
         "occurredAt": occurred_at,
     }
 
 
+# Candidate pools hold zero-argument builders, so every pick is built lazily.
+pools = {"subscriptions": [], "replies": [], "mentions": [], "forums": []}
+
+
+def add(pool, type_, source, event_text, recipient_id, actor_id, occurred_at):
+    pools[pool].append(lambda: base(type_, source, event_text, recipient_id, actor_id, occurred_at))
+
+
+# replies
+for reply in comments:
+    parent = comments_by_id.get(reply.get("parentComment")) if reply.get("parentComment") else None
+    post = posts_by_id.get(reply.get("postId"))
+    if not parent or not post or parent.get("postId") != reply.get("postId"):
+        continue
+    if (
+        not is_published(post)
+        or not is_active_user(parent.get("authorId"))
+        or not is_active_user(reply.get("authorId"))
+    ):
+        continue
+    if parent.get("authorId") == reply.get("authorId"):
+        continue
+    add(
+        "replies",
+        "replies",
+        {"kind": "reply", "postId": post["_id"], "commentId": parent["_id"], "replyId": reply["_id"]},
+        EVENT_TEXT["reply"],
+        parent["authorId"],
+        reply["authorId"],
+        reply.get("createdAt") or post.get("publishedAt"),
+    )
+
+# subscriptions: followed authors
+for follower_id, followed in following_of.items():
+    if not is_active_user(follower_id):
+        continue
+    for post in posts:
+        if post.get("authorId") not in followed or post.get("authorId") == follower_id:
+            continue
+        if (post.get("container") or {}).get("type") == "forum" or not can_see(follower_id, post):
+            continue
+        add(
+            "subscriptions",
+            "subscriptions",
+            {"kind": "post", "postId": post["_id"]},
+            EVENT_TEXT["follow"],
+            follower_id,
+            post["authorId"],
+            post.get("publishedAt"),
+        )
+
+# subscriptions: posts inside lists the user owns or saved
+lists_by_user = {}
+for user_list in user_lists:
+    if user_list.get("createdByUserId"):
+        lists_by_user.setdefault(user_list["createdByUserId"], set()).add(user_list["_id"])
+for saved in saved_lists:
+    lists_by_user.setdefault(saved.get("userId"), set()).add(saved.get("listId"))
+post_ids_by_list = {}
+for list_post in list_posts:
+    post_ids_by_list.setdefault(list_post.get("listId"), set()).add(list_post.get("postId"))
+for user_id, list_ids in lists_by_user.items():
+    if not is_active_user(user_id):
+        continue
+    seen = set()
+    for list_id in list_ids:
+        for post_id in post_ids_by_list.get(list_id, ()):
+            post = posts_by_id.get(post_id)
+            if not post or post_id in seen or post.get("authorId") == user_id or not can_see(user_id, post):
+                continue
+            seen.add(post_id)
+            add(
+                "subscriptions",
+                "subscriptions",
+                {"kind": "post", "postId": post_id},
+                EVENT_TEXT["list"],
+                user_id,
+                post["authorId"],
+                post.get("publishedAt"),
+            )
+
+# mentions: real "@handle" occurrences in post text
+user_by_handle = {
+    str(user["handle"]).lstrip("@").lower(): user["_id"]
+    for user in ACTIVE_USERS.values()
+    if user.get("handle")
+}
+for post in posts:
+    if not is_published(post) or not is_active_user(post.get("authorId")):
+        continue
+    mentioned = {
+        user_by_handle.get(handle.lower())
+        for handle in re.findall(r"@([A-Za-z0-9_]+)", str(post.get("text") or ""))
+    }
+    for recipient_id in sorted(recipient for recipient in mentioned if recipient):
+        if recipient_id == post["authorId"] or not can_see(recipient_id, post):
+            continue
+        add(
+            "mentions",
+            "mentions",
+            {"kind": "post", "postId": post["_id"]},
+            EVENT_TEXT["mention"],
+            recipient_id,
+            post["authorId"],
+            post.get("publishedAt"),
+        )
+
+# forums: new post in a forum, sent to another active member
+for post in posts:
+    container = post.get("container") or {}
+    if container.get("type") != "forum" or not is_published(post) or not is_active_user(post.get("authorId")):
+        continue
+    members = members_by_forum.get(container.get("id"))
+    if not members or post["authorId"] not in members:
+        continue
+    for recipient_id in members:
+        if recipient_id == post["authorId"] or not is_active_user(recipient_id):
+            continue
+        add(
+            "forums",
+            "forums",
+            {"kind": "post", "postId": post["_id"]},
+            F.helpers.array_element(EVENT_TEXT["forums"]),
+            recipient_id,
+            post["authorId"],
+            post.get("publishedAt"),
+        )
+
+# weighted draw without replacement
 TYPE_WEIGHTS = ["subscriptions", "subscriptions", "subscriptions", "replies", "replies", "mentions", "forums"]
-
 results = []
-attempts = 0
-MAX_ATTEMPTS = N * 20
+while len(results) < N:
+    available = [type_ for type_ in TYPE_WEIGHTS if pools[type_]]
+    if not available:
+        break
+    type_ = F.helpers.array_element(available)
+    index = F.number.int(min=0, max=len(pools[type_]) - 1)
+    build = pools[type_].pop(index)
+    results.append(build())
 
-while len(results) < N and attempts < MAX_ATTEMPTS:
-    attempts += 1
-    type_ = F.helpers.array_element(TYPE_WEIGHTS)
-    if type_ == "replies":
-        record = make_reply_notification()
-    elif type_ == "forums":
-        record = make_forum_notification()
-    else:
-        record = make_post_notification(type_)
-
-    if record:
-        results.append(record)
+if len(results) < N:
+    write_stderr(f"Only {len(results)} of {N} notifications could be built from the existing relationships.\n")
+counts = {}
+for notification in results:
+    counts[notification["type"]] = counts.get(notification["type"], 0) + 1
+write_stderr(f"Notification types: {counts}\n")
 
 write_stdout(dumps(results))

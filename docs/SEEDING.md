@@ -73,7 +73,7 @@ python scripts\data_generators\generate_follows.py collections\users.json > coll
 python scripts\data_generators\generate_user_settings.py collections\users.json > collections\user_settings.json
 python scripts\data_generators\generate_reports.py 10 collections\posts.json collections\users.json > collections\reports.json
 python scripts\data_generators\generate_trends.py collections\users.json > collections\trends.json
-python scripts\data_generators\generate_notifications.py 30 collections\posts.json collections\users.json collections\post_comments.json collections\forum_memberships.json > collections\notifications.json
+python scripts\data_generators\generate_notifications.py 30 collections\posts.json collections\users.json collections\post_comments.json collections\forum_memberships.json collections\follows.json collections\user_lists.json collections\list_posts.json collections\saved_lists.json > collections\notifications.json
 ```
 
 Every script documents its arguments in its module docstring.
@@ -90,7 +90,11 @@ Notes:
   (`DevPassword123!`) with Argon2id, so any generated user can log in. Pass a
   different password as the second argument, or `--per-user` to get one random
   password per account (credentials are printed on stderr). These are example
-  data only; never reuse them outside local development.
+  data only; never reuse them outside local development. The hashes are
+  self-contained (algorithm, parameters and salt are stored in the hash) and do
+  not depend on `JWT_SECRET_KEY` or any other `.env` value, so the seeded users
+  can log in on any machine with the example password. No `credentials.json`
+  is generated: the only password is the one above.
 - **Media.** Images and videos come from a fixed pool of 10 assets recorded in
   `media.json`. The placeholder PNGs are written under `MEDIA_FILES_DIR`
   (default `.dev-media/`); the three videos
@@ -142,7 +146,7 @@ or an object with an array value (e.g. `{"users": [...]}`).
 The filename determines the collection name (e.g. `users.json` → `users`
 collection). Only names in the script's `SEED_ORDER` are processed. Missing
 supported files are reported and skipped; extra JSON files (including
-`credentials.json`, `reports.json`, and `user_settings.json`) are not imported.
+`reports.json` and `user_settings.json`) are not imported.
 
 Insertion order (dependency-respecting):
 
@@ -185,4 +189,4 @@ python scripts\hash_generator\generate_password_hash.py "DevPassword123!"
 python scripts\hash_generator\generate_password_hash.py "DevPassword123!" --verify '$argon2id$...'
 ```
 
-It also has a batch mode (`--batch`) and a mode that patches the `passwordHash` of every record in a users file (`--patch-seed`); the options are documented in the script's module docstring. Do not store plain-text passwords in MongoDB or seed files.
+It also has a batch mode (`--batch`) and a mode that patches the `passwordHash` of every record in a users file (`--patch-seed`); the options are documented in the script's module docstring. A credentials file is written only when `--credentials-output` is given. Do not store plain-text passwords in MongoDB or seed files.

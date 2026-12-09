@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
+from app.core.tuning import MAX_PAGE_LIMIT
 from app.dependencies.auth import get_current_user_document
 from app.dependencies.services import get_history_service
 from app.models.history import (
@@ -43,7 +44,7 @@ async def record_view(
 async def list_history(
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 20,
     cursor: Annotated[
         str | None,

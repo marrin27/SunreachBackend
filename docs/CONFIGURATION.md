@@ -85,4 +85,10 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 Do not use the default or example secret outside local development.
 
+`JWT_SECRET_KEY` signs access and refresh tokens and keys the HMAC that hashes
+stored refresh tokens. It is **not** used for passwords: password hashes are
+Argon2id with their own random salt, so the seeded users keep working for
+anyone, whatever secret they configure. Changing the secret only invalidates
+existing sessions (everyone has to log in again).
+
 See [MEDIA_STORAGE.md](MEDIA_STORAGE.md) for the media variables and [SEEDING.md](SEEDING.md) for the variables read by the data generators.

@@ -35,17 +35,24 @@ from __future__ import annotations
 
 import logging
 
+from app.core.tuning import (
+    REPUTATION_DISPUTED_MAX,
+    REPUTATION_FALSE_MAX,
+    REPUTATION_SCORE_MAX,
+    REPUTATION_SCORE_MIN,
+)
+
 logger = logging.getLogger(__name__)
 
-SCORE_MIN = 0
-SCORE_MAX = 120
+SCORE_MIN = REPUTATION_SCORE_MIN
+SCORE_MAX = REPUTATION_SCORE_MAX
 
 # Hard category boundaries.
 # PLACEHOLDER values — see module docstring. Not derived from any real data
 # or algorithm; product/data-science should revisit both the cutoffs and
 # whether they should even be static constants once real scoring exists.
-FALSE_MAX = 30
-DISPUTED_MAX = 75
+FALSE_MAX = REPUTATION_FALSE_MAX
+DISPUTED_MAX = REPUTATION_DISPUTED_MAX
 
 # Caution margin applied around each boundary. A machine-produced score is
 # not perfectly reliable near a cutoff, so scores within this margin of a

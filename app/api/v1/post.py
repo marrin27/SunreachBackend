@@ -6,9 +6,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
+from app.core.tuning import MAX_PAGE_LIMIT
 from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
 from app.dependencies.services import get_post_interaction_service, get_post_service
 from app.models.post import (
+    PostComment,
     PostCommentsPageResponse,
     PostCreateRequest,
     PostDetailResponse,
@@ -40,7 +42,7 @@ async def get_post(
     ] = None,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 20,
     cursor: Annotated[
         str | None,
@@ -111,7 +113,7 @@ async def list_post_parent_comments(
     postId: str,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of comments."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of comments."),
     ] = 10,
     cursor: Annotated[
         str | None,
@@ -145,7 +147,7 @@ async def list_post_comment_replies(
     commentId: str,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of replies."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of replies."),
     ] = 10,
     cursor: Annotated[
         str | None,
@@ -164,6 +166,39 @@ async def list_post_comment_replies(
         current_user=current_user,
         limit=limit,
         cursor=cursor,
+    )
+
+
+@router.get(
+    "/{scope}/{handleId}/{postType}/{postId}/comments/{commentId}",
+    response_model=PostComment,
+    status_code=status.HTTP_200_OK,
+)
+async def get_post_comment_thread(
+    scope: PostRouteScope,
+    handleId: str,
+    postType: PostEntityType,
+    postId: str,
+    commentId: str,
+    replyId: Annotated[
+        str | None,
+        Query(
+            max_length=64,
+            description="Reply to include in the returned reply list.",
+        ),
+    ] = None,
+    current_user: dict | None = Depends(get_optional_current_user_document),
+    post_service: PostService = Depends(get_post_service),
+) -> PostComment:
+    """Return one parent comment with its replies, optionally up to `replyId`."""
+    return await post_service.get_comment_thread(
+        scope=scope,
+        handle_id=handleId,
+        post_type=postType,
+        post_id=postId,
+        comment_id=commentId,
+        reply_id=replyId,
+        current_user=current_user,
     )
 
 

@@ -58,7 +58,7 @@ Both toolchains implement the same generators:
 
 | Toolchain | Location | Run as |
 | --- | --- | --- |
-| Node.js | `scripts/` in the frontend repository (`generate-*.js`) | `node generate-users.js ...` from the folder with the scripts |
+| Node.js | `scripts/data_generators/` in the frontend repository (`generate-*.js`) | `node scripts/data_generators/generate-users.js ...` from the repository root |
 | Python | `scripts/data_generators/` in the backend repository (`generate_*.py`) | `python scripts\data_generators\generate_users.py ...` from the backend root |
 
 The deterministic generators (`follows`, `user_lists`, `list_posts`, `saved_lists`) give byte-identical output in both toolchains for the same input. The random ones (users, forums, posts, ...) have the same fields, ids and rules, but different random values. The backend adds a `SEED` environment variable to repeat a run.
@@ -79,7 +79,7 @@ generate-follows           -> follows.json               (needs users)
 generate-user-settings     -> user_settings.json         (needs users)
 generate-reports           -> reports.json               (needs posts, users)
 generate-trends            -> trends.json                (needs users)
-generate-notifications     -> notifications.json         (needs posts, users, post_comments, forum_memberships)
+generate-notifications     -> notifications.json         (needs posts, users, post_comments, forum_memberships, follows, user_lists, list_posts, saved_lists)
 ```
 
 Every script documents its arguments in its header. The Python port also has `generate_opinions.py`, an optional extra that creates more opinion posts.
@@ -87,7 +87,7 @@ Every script documents its arguments in its header. The Python port also has `ge
 After regenerating, check the references between collections and fix every reported problem before importing:
 
 ```text
-node validate-collections.js <collections-dir>                        (frontend repository)
+node scripts/check-collections-integrity.js [collections-dir]         (frontend repository; defaults to ./collections)
 python scripts\check_collections_integrity.py                         (backend repository, reads ./collections)
 ```
 
@@ -98,6 +98,8 @@ Rules the generators guarantee:
 - A post whose `container.type` is `forum` belongs to that forum only: it is never listed on the author's public profile, the global feed or news search.
 - Posts inside a forum are authored by an active member of that forum. About 30% of posts are `opinion` posts (followers scope on a user timeline, forum scope inside a forum).
 - Trend `voices` are real user handles (the most-followed active users), never invented names.
+- Generated user handles are unique case-insensitively.
+- Notifications reference published posts and active users, and are generated only when the related follow, list, reply, mention or forum-membership relationship exists.
 - All images and videos (users, forums, posts, trends) are assets of the fixed media pool and use backend media URLs (`{PUBLIC_BASE_URL}/simulated-media/...`). Only link-preview targets are external `.example` URLs.
 - Every user shares the same example password (`DevPassword123!`), hashed with Argon2id. The password, the `@news-social.local` emails and the hashes are fictional development data.
 

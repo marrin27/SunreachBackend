@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import HTTPException, status
 
+from app.core.tuning import RECENT_NEWS_LIMIT
 from app.mappers.post_mapper import build_post_item
 from app.mappers.user_mapper import (
     build_followed_user_summary,
@@ -25,8 +26,6 @@ from app.utils.user_cursor import (
     decode_user_cursor,
     encode_user_cursor,
 )
-
-RECENT_NEWS_LIMIT = 10
 
 
 class UserService:

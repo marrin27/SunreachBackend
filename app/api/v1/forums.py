@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
+from app.core.tuning import MAX_PAGE_LIMIT
 from app.dependencies.auth import (
     get_current_user_document,
     get_optional_current_user_document,
@@ -66,7 +67,7 @@ async def list_joined_forums(
 async def discover_forums(
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 10,
     current_user: dict = Depends(get_current_user_document),
     forum_service: ForumService = Depends(get_forum_service),
@@ -111,7 +112,7 @@ async def list_forum_posts(
     ] = None,
     limit: Annotated[
         int,
-        Query(ge=1, le=50, description="Maximum number of elements."),
+        Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 20,
     cursor: Annotated[
         str | None,

@@ -14,6 +14,14 @@ from bson import ObjectId
 from fastapi import HTTPException, status
 from pymongo.errors import DuplicateKeyError
 
+from app.core.tuning import (
+    FOCUSED_REPLIES_LIMIT,
+    PARENT_COMMENTS_PREVIEW_LIMIT,
+    REPLIES_PREVIEW_LIMIT,
+    TOPIC_FILL_POOL_SIZE,
+    TOPIC_KEYWORD_MIN_LENGTH,
+    TOPIC_MAX_KEYWORDS,
+)
 from app.mappers.post_mapper import _build_author_summary, build_post_item
 from app.models.post import (
     PostComment,
@@ -42,11 +50,6 @@ from app.utils.post_cursor import (
 post_id_ALPHABET = string.ascii_letters + string.digits
 post_id_LENGTH = 8
 MAX_post_id_ATTEMPTS = 8
-PARENT_COMMENTS_PREVIEW_LIMIT = 10
-REPLIES_PREVIEW_LIMIT = 3
-TOPIC_KEYWORD_MIN_LENGTH = 4
-TOPIC_MAX_KEYWORDS = 6
-TOPIC_FILL_POOL_SIZE = 100
 
 
 class PostService:
@@ -283,6 +286,96 @@ class PostService:
             comments=replies,
             limit=limit,
             parent_comment=comment_id,
+        )
+
+    async def get_comment_thread(
+        self,
+        *,
+        scope: PostRouteScope,
+        handle_id: str,
+        post_type: PostEntityType,
+        post_id: str,
+        comment_id: str,
+        reply_id: str | None,
+        current_user: dict[str, Any] | None,
+    ) -> PostComment:
+        """Return one parent comment with its replies, optionally up to a reply.
+
+        Clients use this to open a comment that is not in a loaded page, for
+        example from a notification. `comment_id` may also be a reply id, in
+        which case its parent thread is returned focused on that reply. When the
+        focused reply is among the first `FOCUSED_REPLIES_LIMIT` replies, every
+        reply up to it is included, so `repliesNextCursor` keeps paginating the
+        rest. Otherwise the regular reply preview is returned.
+        """
+        document = await self._resolve_public_post_document(
+            scope=scope,
+            handle_id=handle_id,
+            post_type=post_type,
+            post_id=post_id,
+            current_user=current_user,
+        )
+        internal_post_id = str(document["_id"])
+        comment = await self.post_comments_repository.find_comment_by_id(
+            post_id=internal_post_id,
+            comment_id=comment_id,
+        )
+        focus_reply_id = reply_id
+
+        if comment is not None and comment.get("parentComment") is not None:
+            focus_reply_id = str(comment["_id"])
+            comment = await self.post_comments_repository.find_comment_by_id(
+                post_id=internal_post_id,
+                comment_id=str(comment["parentComment"]),
+            )
+
+        if comment is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Comment not found.",
+            )
+
+        replies = await self.post_comments_repository.find_replies(
+            post_id=internal_post_id,
+            parent_comment=str(comment["_id"]),
+            limit=FOCUSED_REPLIES_LIMIT + 1,
+        )
+        visible = replies[:REPLIES_PREVIEW_LIMIT]
+
+        if focus_reply_id is not None:
+            position = next(
+                (
+                    index
+                    for index, reply in enumerate(replies)
+                    if str(reply["_id"]) == str(focus_reply_id)
+                ),
+                None,
+            )
+
+            if position is not None and position >= REPLIES_PREVIEW_LIMIT:
+                visible = replies[: position + 1]
+
+        has_more = len(replies) > len(visible)
+        authors_by_id = await self._hydrate_comment_authors(
+            self.post_repository,
+            [comment, *visible],
+        )
+
+        def build(item: dict[str, Any], **extra: Any) -> PostComment:
+            return self._build_comment_response(
+                item,
+                author_doc=authors_by_id.get(str(item.get("authorId"))),
+                **extra,
+            )
+
+        return build(
+            comment,
+            replies=[build(reply) for reply in visible],
+            replies_limit=max(REPLIES_PREVIEW_LIMIT, len(visible)),
+            replies_next_cursor=(
+                self._build_comment_next_cursor(visible) if has_more else None
+            ),
+            has_more_replies=has_more,
         )
 
     async def list_user_posts(

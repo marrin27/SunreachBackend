@@ -16,15 +16,17 @@ Usage:
     python generate_password_hash.py --batch --file passwords.txt > hashes.json
 
   Patch-seed mode - hash a dev password once (shared by default) and patch every
-  record's passwordHash field in a JSON array file, plus write a credentials file:
+  record's passwordHash field in a JSON array file:
     python generate_password_hash.py "DevPassword123!" --patch-seed users.json \
-      --output users.json --credentials-output credentials.json
+      --output users.json
 
-  Use --per-user for a different random password per record.
+  Use --per-user for a different random password per record. The plain-text
+  passwords are then listed on stderr; add --credentials-output FILE to also
+  save them (never commit that file). With a shared password no credentials
+  file is written, since it would only repeat that one password.
 
 Do not commit real production passwords.
-Do not store plain text passwords in JSON seed files (the credentials file this
-script writes is for local/dev use only).
+Do not store plain text passwords in JSON seed files
 """
 
 import getpass
@@ -33,6 +35,8 @@ import os
 import re
 import secrets
 import sys
+
+from firebase_admin import credentials
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data_generators"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -91,12 +95,14 @@ def run_patch_seed(
         credentials.append({"email": email, "password": plain})
 
     write_text(output_path, dumps(records))
-    write_text(credentials_output_path, dumps(credentials))
 
     console_log(f"Patched {len(records)} record(s).")
     console_log(f"Updated data written to: {output_path}")
-    console_log(f"Credentials written to: {credentials_output_path}")
-
+    if credentials_output_path:
+        write_text(credentials_output_path, dumps(credentials))
+        console_log(f'Credentials written to: {credentials_output_path}')
+    elif per_user:
+        console_log(f'Credentials:\n{dumps(credentials)}')
 
 def parse_args(argv):
     args = {
@@ -170,7 +176,7 @@ def main():
             credentials_output_path = (
                 os.path.abspath(args["credentialsOutput"])
                 if args["credentialsOutput"]
-                else os.path.abspath("credentials.json")
+                else None
             )
 
             shared_password = None if args["perUser"] else args["password"]
