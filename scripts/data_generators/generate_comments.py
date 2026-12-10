@@ -1,4 +1,8 @@
-"""generate_comments.py - plausible comment records (threads up to 3 levels).
+"""generate_comments.py - plausible comment records (two levels: root + replies).
+
+A reply to a reply is stored as another direct reply of the root comment
+(`parentComment` is always the root) whose text starts with an "@handle"
+mention of the user being answered.
 
 Usage:
   python generate_comments.py [count] [postsJsonPath] [usersJsonPath] > output.json
@@ -34,6 +38,11 @@ if not isinstance(posts, list) or not isinstance(users, list):
 # Older seed posts may omit status; treat those as published for compatibility.
 POST_IDS = [p.get("_id") for p in posts if not js_truthy(p.get("status")) or p.get("status") == "published"]
 USER_IDS = [u.get("_id") for u in users if js_truthy(u.get("_id"))]
+MENTION_BY_USER_ID = {
+    u.get("_id"): "@" + str(u.get("handle")).lstrip("@")
+    for u in users
+    if js_truthy(u.get("_id")) and js_truthy(u.get("handle"))
+}
 
 if not POST_IDS or not USER_IDS:
     console_error("Need at least one published post and one user to generate comments.")
@@ -102,13 +111,21 @@ def likes_for_depth(depth):
     return F.number.int(min=lo, max=hi)
 
 
-def make_comment(post_id, parent_comment, depth, timestamp):
+def with_mention(text, user_id):
+    mention = MENTION_BY_USER_ID.get(user_id) if user_id else None
+    return f"{mention} {text}" if mention else text
+
+
+def make_comment(post_id, parent_comment, depth, timestamp, mention_user_id=None):
     likes = likes_for_depth(depth)
     dislikes = F.number.int(min=0, max=max(1, round_js(likes * 0.08)))
     record = {
         "_id": random_hex_id(24),
         "parentComment": parent_comment,
-        "text": F.helpers.array_element(ROOT_TEMPLATES if depth == 0 else REPLY_TEMPLATES),
+        "text": with_mention(
+            F.helpers.array_element(ROOT_TEMPLATES if depth == 0 else REPLY_TEMPLATES),
+            mention_user_id,
+        ),
         "likes": likes,
         "dislikes": dislikes,
         "createdAt": to_iso(timestamp),
@@ -139,10 +156,16 @@ def make_thread(post_id, post_base_date, max_depth):
         thread.append(reply)
         last_parent_for_nesting = reply
 
-        # Occasionally nest one more level (a reply to this reply), up to max_depth.
+        # Answer a reply as another reply of the root, mentioning the author answered.
         if max_depth > 1 and F.datatype.boolean(0.25):
             cursor = cursor + F.number.int(min=1, max=6) * 60000
-            nested = make_comment(post_id, last_parent_for_nesting["_id"], 2, cursor)
+            nested = make_comment(
+                post_id,
+                root["_id"],
+                2,
+                cursor,
+                last_parent_for_nesting["authorId"],
+            )
             thread.append(nested)
 
     return thread

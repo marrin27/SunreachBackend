@@ -240,6 +240,11 @@ def main():
     # notifications must reference REAL documents that are consistent with each other
     posts_by_id = {sid(post.get("_id")): post for post in data["posts"]}
     comments_by_id = {sid(comment.get("_id")): comment for comment in data["post_comments"]}
+    users_by_id = {sid(user.get("_id")): user for user in data["users"]}
+    thread_authors = {}
+    for comment in data["post_comments"]:
+        root_id = sid(comment.get("parentComment")) or sid(comment.get("_id"))
+        thread_authors.setdefault(root_id, set()).add(sid(comment.get("authorId")))
     active_members = {
         (sid(membership.get("forumId")), sid(membership.get("userId")))
         for membership in data["forum_memberships"]
@@ -265,20 +270,36 @@ def main():
             return reply is not None and sid(reply.get("authorId")) == actor_id
         return sid(post.get("authorId")) == actor_id
 
+    def recipient_ok(root, reply, notification):
+        recipient_id = sid(notification.get("recipientId"))
+        root_author_id = sid(root.get("authorId"))
+        if recipient_id == root_author_id:
+            return True
+
+        user = users_by_id.get(recipient_id) or {}
+        handle = str(user.get("handle") or "").lstrip("@").lower()
+        text_tokens = str(reply.get("text") or "").lstrip().split(maxsplit=1)
+        mentioned_handle = text_tokens[0].lower() if text_tokens else ""
+        return (
+            bool(handle)
+            and mentioned_handle == "@" + handle
+            and recipient_id in thread_authors.get(sid(root.get("_id")), ())
+        )
+
     def reply_ok(notification):
         if notification.get("type") != "replies":
             return True
         source = notification.get("source") or {}
-        parent = comments_by_id.get(sid(source.get("commentId")))
+        root = comments_by_id.get(sid(source.get("commentId")))
         reply = comments_by_id.get(sid(source.get("replyId")))
         post = source_post(notification)
         return (
-            parent is not None
+            root is not None
             and reply is not None
             and post is not None
-            and sid(reply.get("parentComment")) == sid(parent.get("_id"))
-            and sid(parent.get("postId")) == sid(post.get("_id")) == sid(reply.get("postId"))
-            and sid(parent.get("authorId")) == sid(notification.get("recipientId"))
+            and sid(reply.get("parentComment")) == sid(root.get("_id"))
+            and sid(root.get("postId")) == sid(post.get("_id")) == sid(reply.get("postId"))
+            and recipient_ok(root, reply, notification)
         )
 
     def forum_ok(notification):
@@ -306,7 +327,7 @@ def main():
         lambda notification, _item: actor_ok(notification),
     )
     add(
-        "notifications replies -> comment and reply of the SAME post, recipient = comment author",
+        "notifications replies -> root comment and reply of the SAME post, recipient = user answered",
         data["notifications"],
         lambda item: item,
         lambda notification, _item: reply_ok(notification),

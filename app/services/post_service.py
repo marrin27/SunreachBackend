@@ -16,6 +16,7 @@ from pymongo.errors import DuplicateKeyError
 
 from app.core.tuning import (
     FOCUSED_REPLIES_LIMIT,
+    MAX_THREAD_DEPTH,
     PARENT_COMMENTS_PREVIEW_LIMIT,
     REPLIES_PREVIEW_LIMIT,
     TOPIC_FILL_POOL_SIZE,
@@ -322,7 +323,11 @@ class PostService:
         )
         focus_reply_id = reply_id
 
-        if comment is not None and comment.get("parentComment") is not None:
+        # Climb to the thread root: a target may be a reply, or a reply to a
+        # reply. The nesting is shallow, so the loop is bounded defensively.
+        for _ in range(MAX_THREAD_DEPTH):
+            if comment is None or comment.get("parentComment") is None:
+                break
             focus_reply_id = str(comment["_id"])
             comment = await self.post_comments_repository.find_comment_by_id(
                 post_id=internal_post_id,

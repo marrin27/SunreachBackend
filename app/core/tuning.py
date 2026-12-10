@@ -21,6 +21,12 @@ REPLIES_PREVIEW_LIMIT = 3
 # (`GET .../comments/{commentId}?replyId=...`, used by notification links).
 FOCUSED_REPLIES_LIMIT = 50
 
+# Most direct replies of one comment whose own replies are included in the
+# thread. Replies to replies beyond this many branches are not listed.
+MAX_THREAD_BRANCHES = 200
+# Most nesting levels followed when climbing from a comment to its thread root.
+MAX_THREAD_DEPTH = 10
+
 # --- Topics ---------------------------------------------------------------
 
 # Shortest word that can become a topic keyword.

@@ -7,6 +7,8 @@ from typing import Any
 
 from bson import ObjectId
 
+from app.core.tuning import MAX_THREAD_BRANCHES
+
 COMMENT_SORT = [
     ("createdAt", -1),
     ("_id", -1),
@@ -42,13 +44,32 @@ class PostCommentsRepository:
         limit: int,
         cursor_payload: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        """Return replies for a parent comment ordered by creation time."""
-        return await self.find_comments(
+        """Return every reply of a thread, newest first.
+
+        Comments can be nested one level deeper than the thread root (a reply
+        to a reply). The API models a thread as the root comment plus a flat
+        list of replies, so replies to replies are returned here too, each
+        keeping its direct `parentComment`.
+        """
+        direct = await self.find_comments(
             post_id=post_id,
             parent_comment=parent_comment,
-            limit=limit,
-            cursor_payload=cursor_payload,
+            limit=MAX_THREAD_BRANCHES,
         )
+        parents = [parent_comment, *(str(item["_id"]) for item in direct)]
+        variants: list[Any] = []
+        for parent_id in parents:
+            variants.extend(self._id_variants(parent_id))
+
+        query: dict[str, Any] = {
+            "postId": post_id,
+            "parentComment": {"$in": variants},
+        }
+        self._apply_cursor_filter(query=query, cursor_payload=cursor_payload)
+
+        cursor = self.post_comments_collection.find(query).sort(COMMENT_SORT).limit(limit)
+
+        return [document async for document in cursor]
 
     async def find_comments(
         self,

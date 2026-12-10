@@ -5,9 +5,10 @@ already exist. Nothing is invented: every post, comment and user referenced by
 a notification is a real document, and they are consistent with each other.
 
 Rules per type (a candidate that breaks one is never generated):
-- "replies": a threaded reply whose parent comment belongs to the SAME post.
-  Recipient = author of the parent comment, actor = author of the reply (never
-  the same user). occurredAt = reply creation time.
+- "replies": a reply whose root comment belongs to the SAME post. Recipient =
+  the mentioned thread author when a valid leading mention identifies one,
+  otherwise the root author. Actor = author of the reply (never the same user).
+  occurredAt = reply creation time.
 - "subscriptions": a published post by a user the recipient follows (visible
   to them: global scope, or followers scope because they follow the author),
   or a published post inside a list the recipient owns or saved
@@ -127,26 +128,43 @@ def add(pool, type_, source, event_text, recipient_id, actor_id, occurred_at):
     pools[pool].append(lambda: base(type_, source, event_text, recipient_id, actor_id, occurred_at))
 
 
-# replies
+# Replies point to the thread root; a leading mention can identify the author
+# of a reply being answered.
+user_id_by_handle = {
+    str(user["handle"]).lstrip("@").lower(): user["_id"]
+    for user in users
+    if user.get("handle") and user.get("_id")
+}
+thread_authors = {}
+for item in comments:
+    root_id = item.get("parentComment") or item["_id"]
+    thread_authors.setdefault(root_id, set()).add(item.get("authorId"))
+
+
+def answered_author(reply, root):
+    match = re.match(r"\s*@([A-Za-z0-9_]+)", str(reply.get("text") or ""))
+    mentioned = user_id_by_handle.get(match.group(1).lower()) if match else None
+    if mentioned and mentioned in thread_authors.get(root["_id"], ()):
+        return mentioned
+    return root.get("authorId")
+
+
 for reply in comments:
-    parent = comments_by_id.get(reply.get("parentComment")) if reply.get("parentComment") else None
+    root = comments_by_id.get(reply.get("parentComment")) if reply.get("parentComment") else None
     post = posts_by_id.get(reply.get("postId"))
-    if not parent or not post or parent.get("postId") != reply.get("postId"):
+    if not root or not post or root.get("postId") != reply.get("postId"):
         continue
-    if (
-        not is_published(post)
-        or not is_active_user(parent.get("authorId"))
-        or not is_active_user(reply.get("authorId"))
-    ):
+    recipient_id = answered_author(reply, root)
+    if not is_published(post) or not is_active_user(recipient_id) or not is_active_user(reply.get("authorId")):
         continue
-    if parent.get("authorId") == reply.get("authorId"):
+    if recipient_id == reply.get("authorId"):
         continue
     add(
         "replies",
         "replies",
-        {"kind": "reply", "postId": post["_id"], "commentId": parent["_id"], "replyId": reply["_id"]},
+        {"kind": "reply", "postId": post["_id"], "commentId": root["_id"], "replyId": reply["_id"]},
         EVENT_TEXT["reply"],
-        parent["authorId"],
+        recipient_id,
         reply["authorId"],
         reply.get("createdAt") or post.get("publishedAt"),
     )

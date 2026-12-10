@@ -38,7 +38,11 @@ class FakeCommentsRepository:
         return self.comments.get(comment_id)
 
     async def find_replies(self, *, post_id: str, parent_comment: str, limit: int, cursor_payload=None):
-        replies = [c for c in self.comments.values() if c["parentComment"] == parent_comment]
+        # Mirrors the real repository: replies to replies belong to the thread.
+        direct = {c["_id"] for c in self.comments.values() if c["parentComment"] == parent_comment}
+        replies = [
+            c for c in self.comments.values() if c["parentComment"] == parent_comment or c["parentComment"] in direct
+        ]
         replies.sort(key=lambda c: (c["createdAt"], c["_id"]), reverse=True)
         return replies[:limit]
 
@@ -128,3 +132,13 @@ def test_unknown_comment_answers_404() -> None:
         get_thread(build_service(1), "missing")
 
     assert error.value.status_code == 404
+
+
+def test_resolves_a_reply_to_a_reply_to_the_thread_root() -> None:
+    service = build_service(3)
+    service.post_comments_repository.comments["deep"] = make_comment("deep", parent="r001", minutes=50)
+
+    thread = get_thread(service, "deep")
+
+    assert thread.id == "parent"
+    assert "deep" in [reply.id for reply in thread.replies]
