@@ -32,12 +32,41 @@ class PostForumSummary(BaseModel):
     bannerAlt: str | None = None
 
 
+class ForumUserSummary(BaseModel):
+    """Minimal public profile of a forum creator or member."""
+
+    id: str
+    handle: str
+    displayName: str
+    avatarUrl: str | None = None
+
+
+class ForumMemberResponse(ForumUserSummary):
+    """One active forum member with their role."""
+
+    role: Literal["admin", "moderator", "member"] = "member"
+    memberSince: datetime | None = None
+
+
 class ForumResponse(PostForumSummary):
-    """Public forum summary plus the requester's membership state."""
+    """Public forum data plus the requester's membership state.
+
+    `members` is a preview in list, discovery and search responses and the
+    fuller roster in the single-forum response. `memberCount` stays the
+    forum's stored counter, which can exceed the members returned.
+    """
 
     description: str = ""
     memberCount: int | None = None
     isMember: bool = False
+    myRole: Literal["admin", "moderator", "member"] | None = None
+    createdAt: datetime | None = None
+    createdBy: ForumUserSummary | None = None
+    discussionCount: int | None = None
+    tabs: list[str] = Field(default_factory=list)
+    rules: list[str] = Field(default_factory=list)
+    bannedHandles: list[str] = Field(default_factory=list)
+    members: list[ForumMemberResponse] = Field(default_factory=list)
 
 
 class PostContainer(BaseModel):

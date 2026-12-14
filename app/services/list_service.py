@@ -15,6 +15,7 @@ from app.models.list import (
 from app.repositories.lists_repository import ListsRepository
 from app.repositories.post_repository import PostRepository
 from app.repositories.users_repository import UsersRepository
+from app.utils.normalization import normalize_handle
 
 ALLOWED_SORTS = {
     "recent",
@@ -80,10 +81,63 @@ class ListService:
         for list_document in own_lists + saved_lists:
             unique_lists[list_document["_id"]] = list_document
 
-        items = list(unique_lists.values())
-        items = [await 
-                 self._ensure_preview_metadata(document) for document in items]
-        
+        return await self._assemble_list_page(list(unique_lists.values()))
+
+    async def get_list(
+        self,
+        *,
+        current_user: dict[str, Any],
+        list_id: str,
+    ) -> dict[str, Any]:
+        """Return one list's metadata when the requester may read it.
+
+        Public lists are readable by anyone, so a profile can open another
+        user's list; private lists are only readable by their owner.
+        """
+        list_document = await self._get_list_or_404(list_id)
+        self._assert_read_permission(list_document, current_user)
+
+        page = await self._assemble_list_page([list_document])
+
+        return page["items"][0]
+
+    async def list_public_lists_by_user(
+        self,
+        identifier: str,
+    ) -> dict[str, Any]:
+        """Return the public lists created by a user, by user id or handle.
+
+        Private lists never appear here, whoever asks: this feeds the Lists tab
+        of someone else's profile.
+        """
+        user = await self.post_repository.find_user_by_id(identifier)
+
+        if user is None:
+            user = await self.post_repository.find_user_by_handle(
+                normalize_handle(identifier)
+            )
+
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found.",
+            )
+
+        documents = await self.lists_repository.find_public_lists_by_owner(
+            str(user["_id"])
+        )
+
+        return await self._assemble_list_page(documents)
+
+    async def _assemble_list_page(
+        self,
+        documents: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Attach previews and creators to list documents for a list response."""
+        items = [
+            await self._ensure_preview_metadata(document) for document in documents
+        ]
+
         creators_by_id = await self._load_list_creators(items)
         previews_by_list_id = await self._build_preview_envelopes(items)
         items = [

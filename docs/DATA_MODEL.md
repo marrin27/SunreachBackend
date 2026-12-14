@@ -106,9 +106,12 @@ createdAt
 
 The `follows` collection uses `followerId`/`followedId` field names consistently
 across backend, seed, and frontend. There is no `status` field: every stored
-relationship counts as active. The repository no longer includes a migration
-script for legacy documents carrying `status`; normalize or re-seed those
-documents through a separately reviewed data migration if needed.
+relationship edge is active. User-facing followed-user lists resolve each
+`followedId` against `users` and omit missing or `isActive: false` profiles, so
+the number of returned users can be lower than the number of follow documents.
+The repository no longer includes a migration script for legacy documents
+carrying `status`; normalize or re-seed those documents through a separately
+reviewed data migration if needed.
 
 ## Forum Memberships
 

@@ -7,20 +7,37 @@ from typing import Any
 from app.models.post import ForumResponse
 
 
+def _safe_count(value: Any) -> int | None:
+    """Return a non-negative int counter, or None when it is not meaningful."""
+    # bool is an int subclass, but it is not a meaningful count.
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return None
+
+    return value
+
+
+def _safe_string_list(value: Any) -> list[str]:
+    """Return the non-empty strings of a stored list, in order."""
+    if not isinstance(value, list):
+        return []
+
+    return [item.strip() for item in value if isinstance(item, str) and item.strip()]
+
+
 def build_forum_response(
     document: dict[str, Any],
     *,
     is_member: bool,
+    created_by: dict[str, Any] | None = None,
+    members: list[dict[str, Any]] | None = None,
+    my_role: str | None = None,
 ) -> ForumResponse:
-    """Build the public forum summary for one forum document."""
-    forum_id = str(document.get("_id"))
-    member_count = document.get("memberCount")
+    """Build the public forum response for one forum document.
 
-    # bool is an int subclass, but it is not a meaningful member count.
-    if isinstance(member_count, bool) or not isinstance(member_count, int):
-        member_count = None
-    elif member_count < 0:
-        member_count = None
+    `created_by` and `members` are already-resolved user summaries: the forum
+    document only stores ids, so the caller loads the users once for a batch.
+    """
+    forum_id = str(document.get("_id"))
 
     return ForumResponse.model_validate(
         {
@@ -30,7 +47,15 @@ def build_forum_response(
             "bannerUrl": document.get("bannerUrl"),
             "bannerAlt": document.get("bannerAlt"),
             "description": str(document.get("description") or ""),
-            "memberCount": member_count,
+            "memberCount": _safe_count(document.get("memberCount")),
             "isMember": is_member,
+            "myRole": my_role,
+            "createdAt": document.get("createdAt"),
+            "createdBy": created_by,
+            "discussionCount": _safe_count(document.get("discussionCount")),
+            "tabs": _safe_string_list(document.get("tabs")),
+            "rules": _safe_string_list(document.get("rules")),
+            "bannedHandles": _safe_string_list(document.get("bannedProfiles")),
+            "members": members or [],
         }
     )

@@ -7,8 +7,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from app.core.tuning import MAX_PAGE_LIMIT
-from app.dependencies.auth import get_current_user_document, get_optional_current_user_document
-from app.dependencies.services import get_post_service, get_user_service
+from app.dependencies.auth import (
+    get_current_user_document,
+    get_optional_current_user_document,
+)
+from app.dependencies.services import (
+    get_list_service,
+    get_post_service,
+    get_user_service,
+)
+from app.models.list import ListPageResponse
 from app.models.post import PostEntityType, PostResponse
 from app.models.user import (
     FeaturedSourcePage,
@@ -16,6 +24,7 @@ from app.models.user import (
     UserDetailResponse,
     UserListResponse,
 )
+from app.services.list_service import ListService
 from app.services.post_service import PostService
 from app.services.user_service import UserService
 
@@ -126,3 +135,20 @@ async def get_user(
     Accepts either a backend user id (Mongo ObjectId) or a public handle.
     """
     return await user_service.get_user(identifier=identifier)
+
+
+@router.get(
+    "/{userId}/lists",
+    response_model=ListPageResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def list_user_public_lists(
+    userId: str,
+    current_user: dict = Depends(get_current_user_document),
+    list_service: ListService = Depends(get_list_service),
+) -> dict:
+    """Return the public lists created by a user.
+
+    Accepts either a backend user id (Mongo ObjectId) or a public handle.
+    """
+    return await list_service.list_public_lists_by_user(userId)

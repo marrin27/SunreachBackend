@@ -73,6 +73,35 @@ class SubscriptionsRepository:
 
         return forum_ids
 
+    async def find_forum_memberships(
+        self,
+        forum_ids: list[str],
+    ) -> list[dict[str, Any]]:
+        """Return the active memberships of the given forums."""
+        if not forum_ids:
+            return []
+
+        filters: list[Any] = []
+
+        for forum_id in forum_ids:
+            filters.extend(self._id_variants(forum_id))
+
+        cursor = self.forum_memberships_collection.find(
+            {
+                "forumId": {"$in": filters},
+                "status": {"$in": ACTIVE_MEMBERSHIP_STATUSES},
+            },
+            {
+                "_id": 0,
+                "forumId": 1,
+                "userId": 1,
+                "role": 1,
+                "memberSince": 1,
+            },
+        )
+
+        return [document async for document in cursor]
+
     async def is_following(
         self,
         *,

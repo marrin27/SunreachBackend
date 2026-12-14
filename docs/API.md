@@ -48,6 +48,7 @@ POST   /api/v1/posts/{scope}/{handleId}/{postType}/{postId}/repost
 GET    /api/v1/users
 GET    /api/v1/users/following
 GET    /api/v1/users/{user_id}
+GET    /api/v1/users/{userId}/lists
 ```
 
 ### Lists
@@ -55,6 +56,7 @@ GET    /api/v1/users/{user_id}
 ```txt
 POST   /api/v1/lists
 GET    /api/v1/lists
+GET    /api/v1/lists/{listId}
 POST   /api/v1/lists/{listId}
 DELETE /api/v1/lists/{listId}
 GET    /api/v1/lists/{listId}/posts
@@ -67,6 +69,7 @@ All list endpoints require Bearer authentication.
 
 - `POST /lists` creates a list. The body has `name`, `description` (a string, empty by default), `visibility` (`public` or `private`, default `private`) and `defaultSort` (default `manual`).
 - `GET /lists` returns `{ items, count }` with the authenticated user's own lists plus the public lists they saved.
+- `GET /lists/{listId}` returns one readable list. Public lists are readable by any authenticated user; private lists are readable only by their owner.
 - `POST /lists/{listId}` saves a public list created by another user; `DELETE /lists/{listId}` deletes an owned list or removes a saved one.
 - `GET /lists/{listId}/posts` accepts `sort`, `limit` (1-50, default 20) and `skip`, and returns `{ items, count, limit, skip }`.
 - `PATCH .../position` sets a post's `position`, which is numeric and may be fractional.
@@ -238,6 +241,10 @@ Authorization: Bearer ACCESS_JWT
 The response has `items` with public user profiles and `count` with the number
 of returned users.
 
+Follow relationships are resolved against the users collection. Targets that
+are missing or have `isActive: false` are omitted, so `count` is the number of
+returned user profiles, not necessarily the number of documents in `follows`.
+
 For avatar bars and filters that only need identity, use the compact variant:
 
 ```http
@@ -248,6 +255,10 @@ Authorization: Bearer ACCESS_JWT
 It returns `{ "items": [{ "id", "handle", "displayName", "avatarUrl" }], "count": N }`
 for the same users, without stats, bio, cover or tags. `handle` is returned
 without a leading `@`.
+
+`GET /api/v1/users/{userId}/lists` accepts a backend user id or handle and
+returns `{ items, count }` for that user's public lists only. Private lists are
+never included in this profile list.
 
 `GET /api/v1/users/{userId}` returns `stats.forumMemberships` as stored in the
 user document. Like the other `stats` values (`followers`, `following`, `posts`)
@@ -424,6 +435,20 @@ GET /api/v1/forums/{forumId}/posts?types=news&limit=20&cursor=...
 Authorization: Bearer ACCESS_JWT
 ```
 
+Joined, discover, and forum-search endpoints return `{ items, count }` with
+forum responses. A forum response includes its public details (`description`,
+`memberCount`, `discussionCount`, `tabs`, `rules`, and `bannedHandles`), the
+requester's `isMember` and `myRole`, `createdAt`, and `createdBy`
+(`{id, handle, displayName, avatarUrl}` or `null`).
+
+`members` contains `{id, handle, displayName, avatarUrl, role, memberSince}`
+entries from active forum memberships. It is capped at five entries in joined,
+discover, and search results, and at 100 for `GET /forums/{idOrSlug}`. Entries
+are ordered by role (admin, moderator, member), then membership date.
+`memberCount` is the stored forum counter and may exceed the returned preview;
+`myRole` is resolved from the full membership list, even if the requester is
+outside the preview.
+
 `GET /forums/{forumId}/posts` lists the visible posts published in a forum.
 News are visible to anyone entering the forum; forum-only opinions require
 membership.
@@ -478,7 +503,7 @@ Authorization: Bearer ACCESS_JWT
 |Field|Value|
 |---|---|
 |**Query**|`q` (1–200 chars, required); `limit` 1–50|
-|**Response**|`{"items": [Forum], "count": int}`; each forum carries `isMember`|
+|**Response**|`{"items": [Forum], "count": int}`; each forum uses the response shape described in the Forums section|
 |**Errors**|`401`, `422` missing `q` or out-of-range `limit`|
 
 ## 🔥 Explore and Trends

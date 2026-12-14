@@ -16,6 +16,11 @@ generators  ->  collections/*.json  ->  seed_database.py  ->  MongoDB  ->  backe
 - `collections/` stores canonical documents and relationships.
 - The filename is the collection name (`users.json` becomes the `users` collection).
 - The backend seed script loads only its supported collection names, in dependency order.
+- These JSON files are fixtures, not runtime data. Editing or regenerating them
+  does not update MongoDB; the backend reads the database selected by its
+  configuration. To align a local database with the fixtures, run the seed
+  workflow in [SEEDING.md](../docs/SEEDING.md). It clears and reloads every
+  supported collection, so do not use it to update just one relationship.
 
 ## Files
 

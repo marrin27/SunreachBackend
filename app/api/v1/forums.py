@@ -13,19 +13,14 @@ from app.dependencies.auth import (
 )
 from app.dependencies.services import (
     get_forum_service,
-    get_post_repository,
     get_post_service,
-    get_subscriptions_repository,
 )
-from app.mappers.forum_mapper import build_forum_response
 from app.models.post import (
     ForumListResponse,
     ForumResponse,
     PostEntityType,
     PostResponse,
 )
-from app.repositories.post_repository import PostRepository
-from app.repositories.subscriptions_repository import SubscriptionsRepository
 from app.services.forum_service import ForumService
 from app.services.post_service import PostService
 
@@ -39,24 +34,10 @@ router = APIRouter(prefix="/forums", tags=["forums"])
 )
 async def list_joined_forums(
     current_user: dict = Depends(get_current_user_document),
-    subscriptions_repository: SubscriptionsRepository = Depends(get_subscriptions_repository),
-    post_repository: PostRepository = Depends(get_post_repository),
+    forum_service: ForumService = Depends(get_forum_service),
 ) -> ForumListResponse:
     """Return forums joined by the authenticated user."""
-    forum_ids = await subscriptions_repository.find_joined_forum_ids(
-        str(current_user["_id"])
-    )
-    forums_by_id = await post_repository.find_forums_by_ids(set(forum_ids))
-    forums = [
-        build_forum_response(forums_by_id[forum_id], is_member=True)
-        for forum_id in forum_ids
-        if forum_id in forums_by_id
-    ]
-
-    return ForumListResponse(
-        items=forums,
-        count=len(forums),
-    )
+    return await forum_service.list_joined_forums(current_user=current_user)
 
 
 @router.get(

@@ -50,6 +50,20 @@ async def get_my_lists(
     return await list_service.list_my_and_saved_lists(current_user=current_user)
 
 
+@router.get(
+    "/{listId}",
+    response_model=ListResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def get_list(
+    listId: str = Path(..., description="Identifier of the list."),
+    current_user: dict = Depends(get_current_user_document),
+    list_service: ListService = Depends(get_list_service),
+) -> ListResponse:
+    """Return the metadata of one list readable by the authenticated user."""
+    return await list_service.get_list(current_user=current_user, list_id=listId)
+
+
 @router.post(
     "/{listId}",
     status_code=status.HTTP_201_CREATED,

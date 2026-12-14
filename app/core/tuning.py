@@ -49,3 +49,10 @@ REPUTATION_SCORE_MAX = 120
 # Upper bounds of the "false" and "disputed" categories (placeholder values).
 REPUTATION_FALSE_MAX = 30
 REPUTATION_DISPUTED_MAX = 75
+
+# --- Forums ---------------------------------------------------------------
+
+# Members included in each forum of a list, discovery or search response.
+FORUM_MEMBER_PREVIEW_LIMIT = 5
+# Members included when one forum is opened in detail.
+FORUM_DETAIL_MEMBER_LIMIT = 100

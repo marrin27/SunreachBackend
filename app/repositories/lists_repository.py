@@ -28,6 +28,13 @@ class ListsRepository:
         cursor = self.lists_collection.find({"createdByUserId": owner_id})
         return [document async for document in cursor]
 
+    async def find_public_lists_by_owner(self, owner_id: str) -> list[dict[str, Any]]:
+        """Return the lists a user created that anyone can see, newest first."""
+        cursor = self.lists_collection.find(
+            {"createdByUserId": owner_id, "visibility": "public"}
+        ).sort("createdAt", -1)
+        return [document async for document in cursor]
+
     async def iter_all_lists(self) -> AsyncIterator[dict[str, Any]]:
         cursor = self.lists_collection.find({})
         async for document in cursor:
