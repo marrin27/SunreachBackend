@@ -21,6 +21,17 @@ class ListsRepository:
         await self.lists_collection.insert_one(document)
         return document
 
+    async def update_list_fields(
+        self,
+        list_id: str,
+        fields: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        return await self.lists_collection.find_one_and_update(
+            {"_id": list_id},
+            {"$set": fields},
+            return_document=True,
+        )
+
     async def find_list_by_id(self, list_id: str) -> dict[str, Any] | None:
         return await self.lists_collection.find_one({"_id": list_id})
 
@@ -149,4 +160,4 @@ class ListsRepository:
         await self.lists_collection.update_one(
             {"_id": list_id},
             {"$set": {"preview": preview, "newsCount": news_count}},
-        )
+        )

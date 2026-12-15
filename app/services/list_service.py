@@ -11,6 +11,7 @@ from app.mappers.user_mapper import build_listed_featured_source
 from app.models.list import (
     ListCreateRequest,
     ListPostPositionUpdateRequest,
+    ListUpdateRequest,
 )
 from app.repositories.lists_repository import ListsRepository
 from app.repositories.post_repository import PostRepository
@@ -99,6 +100,35 @@ class ListService:
 
         page = await self._assemble_list_page([list_document])
 
+        return page["items"][0]
+
+    async def update_list(
+        self,
+        *,
+        current_user: dict[str, Any],
+        list_id: str,
+        payload: ListUpdateRequest,
+    ) -> dict[str, Any]:
+        """Update name, description, visibility or default sort of a list the requester created."""
+        list_document = await self._get_list_or_404(list_id)
+        self._assert_write_permission(list_document, current_user)
+
+        fields: dict[str, Any] = {
+            key: value
+            for key, value in payload.model_dump(exclude_none=True).items()
+        }
+        if "visibility" in fields:
+            fields["visibility"] = payload.visibility.value
+        fields["updatedAt"] = datetime.now(UTC).isoformat()
+
+        updated = await self.lists_repository.update_list_fields(list_id, fields)
+        if updated is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="List not found.",
+            )
+
+        page = await self._assemble_list_page([updated])
         return page["items"][0]
 
     async def list_public_lists_by_user(

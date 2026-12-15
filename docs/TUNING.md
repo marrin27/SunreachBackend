@@ -12,6 +12,8 @@ Edit `app/core/tuning.py` to change limits without searching the code base.
 | `MAX_THREAD_DEPTH` | Nesting levels followed when climbing to a thread root. |
 | `TOPIC_KEYWORD_MIN_LENGTH`, `TOPIC_MAX_KEYWORDS`, `TOPIC_FILL_POOL_SIZE` | Topic extraction. |
 | `RECENT_NEWS_LIMIT` | Recent news in a user profile summary. |
+| `FORUM_MEMBER_PREVIEW_LIMIT` | Members included in each forum of a list, discovery or search response. |
+| `FORUM_DETAIL_MEMBER_LIMIT` | Members included when one forum is opened in detail. |
 | `REPUTATION_*` | News reputation score range and category boundaries. |
 
 Deployment settings (secrets, URLs, token lifetimes, rate limit) live in `.env`

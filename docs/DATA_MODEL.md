@@ -147,6 +147,11 @@ createdByUserId
 createdAt
 ```
 
+The API exposes every one of these fields: `createdByUserId` becomes `createdBy`
+(a user summary), `bannedProfiles` becomes `bannedHandles`, and the active
+`forum_memberships` of each forum become `members` (with their `role`) and the
+viewer's `myRole`.
+
 ## Trends
 
 ```txt

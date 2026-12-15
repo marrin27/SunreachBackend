@@ -14,6 +14,7 @@ from app.models.list import (
     ListPostPositionUpdateRequest,
     ListPostsPageResponse,
     ListResponse,
+    ListUpdateRequest,
 )
 from app.services.list_service import ListService
 
@@ -136,6 +137,25 @@ async def get_list_posts(
     )
 
 
+@router.patch(
+    "/{listId}",
+    response_model=ListResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def update_list(
+    payload: ListUpdateRequest,
+    listId: str = Path(..., description="Identifier of the list."),
+    current_user: dict = Depends(get_current_user_document),
+    list_service: ListService = Depends(get_list_service),
+) -> dict[str, Any]:
+    """Update the stored settings of a list the requester created."""
+    return await list_service.update_list(
+        current_user=current_user,
+        list_id=listId,
+        payload=payload,
+    )
+
+
 @router.post(
     "/{listId}/posts/{postId}",
     response_model=ListPostItemResponse,
@@ -193,4 +213,4 @@ async def delete_list_post(
         post_id=postId,
     )
 
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

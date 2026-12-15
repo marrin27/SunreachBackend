@@ -4,7 +4,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models.user import FeaturedSource
 
@@ -29,6 +29,38 @@ class ListCreateRequest(BaseModel):
     description: str = ""
     visibility: ListVisibility = ListVisibility.PRIVATE
     defaultSort: ListSortCriteria = "manual"
+
+
+class ListUpdateRequest(BaseModel):
+    """Partial update: only the fields sent are changed, and at least one is required."""
+
+    name: str | None = None
+    description: str | None = None
+    visibility: ListVisibility | None = None
+    defaultSort: ListSortCriteria | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _name_must_not_be_blank(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("name must not be blank")
+        return stripped
+
+    @field_validator("description")
+    @classmethod
+    def _strip_description(cls, value: str | None) -> str | None:
+        return value.strip() if value is not None else value
+
+    @model_validator(mode="after")
+    def _require_at_least_one_field(self) -> "ListUpdateRequest":
+        if not self.model_fields_set or all(
+            getattr(self, field) is None for field in self.model_fields_set
+        ):
+            raise ValueError("at least one field must be provided")
+        return self
 
 
 class ListResponse(BaseModel):
