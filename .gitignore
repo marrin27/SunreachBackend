@@ -31,7 +31,7 @@ venv.bak/
 # =========================
 
 *.log
-logs/
+/logs/
 gunicorn-access.log
 gunicorn-error.log
 uvicorn-access.log
