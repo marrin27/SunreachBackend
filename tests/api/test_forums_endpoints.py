@@ -10,6 +10,10 @@ class FakeSubscriptionsRepository:
         assert user_id == "user-1"
         return ["forum-2", "forum-missing", "forum-1"]
 
+    async def find_forum_memberships(self, forum_ids: list[str]):
+        assert forum_ids == ["forum-2", "forum-1"]
+        return []
+
 
 class FakePostRepository:
     async def find_forums_by_ids(self, forum_ids):
@@ -18,6 +22,9 @@ class FakePostRepository:
             "forum-1": {"_id": "forum-1", "title": "First Forum", "routeSlug": "first"},
             "forum-2": {"_id": "forum-2", "title": "Second Forum", "routeSlug": "second"},
         }
+
+    async def find_users_by_ids(self, user_ids: set[str]):
+        return {}
 
 
 class FakePostService:
@@ -55,6 +62,14 @@ def test_list_joined_forums_preserves_membership_order_and_filters_missing(clien
                 "description": "",
                 "memberCount": None,
                 "isMember": True,
+                "myRole": None,
+                "createdAt": None,
+                "createdBy": None,
+                "discussionCount": None,
+                "tabs": [],
+                "rules": [],
+                "bannedHandles": [],
+                "members": [],
             },
             {
                 "_id": "forum-1",
@@ -65,6 +80,14 @@ def test_list_joined_forums_preserves_membership_order_and_filters_missing(clien
                 "description": "",
                 "memberCount": None,
                 "isMember": True,
+                "myRole": None,
+                "createdAt": None,
+                "createdBy": None,
+                "discussionCount": None,
+                "tabs": [],
+                "rules": [],
+                "bannedHandles": [],
+                "members": [],
             },
         ],
         "count": 2,

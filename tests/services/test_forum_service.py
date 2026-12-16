@@ -5,8 +5,9 @@ from app.services.forum_service import ForumService
 
 
 class FakePostRepository:
-    def __init__(self, forums=None):
+    def __init__(self, forums=None, users=None):
         self.forums = forums or []
+        self.users = users or {}
         self.calls = []
 
     async def find_forum_by_id(self, forum_id):
@@ -32,16 +33,33 @@ class FakePostRepository:
             forum for forum in self.forums if query.lower() in forum["title"].lower()
         ][:limit]
 
+    async def find_users_by_ids(self, user_ids):
+        self.calls.append(("find_users_by_ids", user_ids))
+        return {
+            user_id: self.users[user_id]
+            for user_id in user_ids
+            if user_id in self.users
+        }
+
 
 class FakeSubscriptionsRepository:
-    def __init__(self, joined_ids=None):
+    def __init__(self, joined_ids=None, memberships=None):
         self.joined_ids = joined_ids or []
+        self.memberships = memberships or []
 
     async def find_joined_forum_ids(self, user_id):
         return list(self.joined_ids)
 
     async def is_forum_member(self, *, user_id, forum_id):
         return forum_id in self.joined_ids
+
+    async def find_forum_memberships(self, forum_ids):
+        target_ids = set(forum_ids)
+        return [
+            membership
+            for membership in self.memberships
+            if str(membership.get("forumId")) in target_ids
+        ]
 
 
 FORUMS = [
@@ -57,10 +75,12 @@ FORUMS = [
 CURRENT_USER = {"_id": "user-1"}
 
 
-def build_service(joined_ids=None):
+def build_service(joined_ids=None, *, forums=None, memberships=None, users=None):
     return ForumService(
-        post_repository=FakePostRepository(FORUMS),
-        subscriptions_repository=FakeSubscriptionsRepository(joined_ids),
+        post_repository=FakePostRepository(FORUMS if forums is None else forums, users=users),
+        subscriptions_repository=FakeSubscriptionsRepository(
+            joined_ids, memberships=memberships
+        ),
     )
 
 
@@ -117,3 +137,38 @@ async def test_search_forums_marks_membership_on_every_result():
         "forum-1": True,
         "forum-2": False,
     }
+
+
+async def test_get_forum_orders_members_by_role_and_resolves_viewer_role():
+    forums = [
+        {
+            "_id": "forum-1",
+            "title": "Urban alerts",
+            "routeSlug": "urban-alerts",
+            "createdByUserId": "user-admin",
+        }
+    ]
+    users = {
+        "user-admin": {"_id": "user-admin", "handle": "admin", "displayName": "Admin"},
+        "user-1": {"_id": "user-1", "handle": "reader", "displayName": "Reader"},
+        "user-mod": {"_id": "user-mod", "handle": "mod", "displayName": "Moderator"},
+    }
+    memberships = [
+        {"forumId": "forum-1", "userId": "user-1", "role": "member", "memberSince": "2026-01-03T00:00:00Z"},
+        {"forumId": "forum-1", "userId": "user-mod", "role": "moderator", "memberSince": "2026-01-02T00:00:00Z"},
+        {"forumId": "forum-1", "userId": "user-admin", "role": "admin", "memberSince": "2026-01-01T00:00:00Z"},
+    ]
+    service = build_service(
+        joined_ids=["forum-1"], forums=forums, memberships=memberships, users=users
+    )
+
+    forum = await service.get_forum(identifier="forum-1", current_user=CURRENT_USER)
+
+    assert forum.myRole == "member"
+    assert forum.createdBy is not None
+    assert forum.createdBy.id == "user-admin"
+    assert [(member.id, member.role) for member in forum.members] == [
+        ("user-admin", "admin"),
+        ("user-mod", "moderator"),
+        ("user-1", "member"),
+    ]

@@ -35,15 +35,13 @@ import os
 import re
 import secrets
 import sys
+from pathlib import Path
 
-from firebase_admin import credentials
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data_generators"))
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-from json_io import dumps, write_text  # noqa: E402
-from jsutil import JS_WS, console_error, console_log, setup_io  # noqa: E402
-from password_hash import hash_password, verify_password  # noqa: E402
+from scripts.data_generators.json_io import dumps, write_text  # noqa: E402
+from scripts.data_generators.jsutil import JS_WS, console_error, console_log, setup_io  # noqa: E402
+from scripts.hash_generator.password_hash import hash_password, verify_password  # noqa: E402
 
 
 def random_dev_password():

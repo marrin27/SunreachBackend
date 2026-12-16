@@ -55,7 +55,7 @@ class ListUpdateRequest(BaseModel):
         return value.strip() if value is not None else value
 
     @model_validator(mode="after")
-    def _require_at_least_one_field(self) -> "ListUpdateRequest":
+    def _require_at_least_one_field(self) -> ListUpdateRequest:
         if not self.model_fields_set or all(
             getattr(self, field) is None for field in self.model_fields_set
         ):
