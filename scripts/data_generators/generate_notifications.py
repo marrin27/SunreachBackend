@@ -193,8 +193,11 @@ lists_by_user = {}
 for user_list in user_lists:
     if user_list.get("createdByUserId"):
         lists_by_user.setdefault(user_list["createdByUserId"], set()).add(user_list["_id"])
+lists_by_id = {user_list["_id"]: user_list for user_list in user_lists if user_list.get("_id")}
 for saved in saved_lists:
-    lists_by_user.setdefault(saved.get("userId"), set()).add(saved.get("listId"))
+    # Same rule as the Node generator: a saved list only counts while it is public.
+    if (lists_by_id.get(saved.get("listId")) or {}).get("visibility") == "public":
+        lists_by_user.setdefault(saved.get("userId"), set()).add(saved.get("listId"))
 post_ids_by_list = {}
 for list_post in list_posts:
     post_ids_by_list.setdefault(list_post.get("listId"), set()).add(list_post.get("postId"))

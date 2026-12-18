@@ -339,6 +339,54 @@ def main():
         lambda notification, _item: forum_ok(notification),
     )
 
+    # data rules documented in collections/DATA_GUIDE.md
+    def is_active_user(user_id):
+        return (users_by_id.get(sid(user_id)) or {}).get("isActive") is not False and sid(user_id) in users_by_id
+
+    add(
+        "notifications.actorId -> active user (required)",
+        data["notifications"],
+        g("actorId"),
+        lambda v, i: bool(v) and is_active_user(v),
+    )
+    add(
+        "notifications.recipientId -> active user (required)",
+        data["notifications"],
+        g("recipientId"),
+        lambda v, i: bool(v) and is_active_user(v),
+    )
+    handle_counts = {}
+    for user in data["users"]:
+        handle = str(user.get("handle") or "").lstrip("@").lower()
+        if handle:
+            handle_counts[handle] = handle_counts.get(handle, 0) + 1
+    add(
+        "users.handle is unique (case-insensitive)",
+        data["users"],
+        g("handle"),
+        lambda v, i: not v or handle_counts.get(str(v).lstrip("@").lower()) == 1,
+    )
+    comments_by_id_all = {sid(c.get("_id")): c for c in data["post_comments"]}
+    add(
+        "post_comments.parentComment -> a comment of the SAME post",
+        data["post_comments"],
+        g("parentComment"),
+        lambda v, i: v is None
+        or sid((comments_by_id_all.get(sid(v)) or {}).get("postId")) == sid(i.get("postId")),
+    )
+    add(
+        "forum posts -> author is an active member and an active user",
+        [p for p in data["posts"] if (p.get("container") or {}).get("type") == "forum"],
+        g("authorId"),
+        lambda v, i: (sid(i["container"].get("id")), sid(v)) in active_members and is_active_user(v),
+    )
+    add(
+        "trends.voices -> real user handles",
+        data["trends"],
+        g("voices"),
+        lambda v, i: not isinstance(v, list) or all(str(h).lstrip("@").lower() in handle_counts for h in v),
+    )
+
     has_unresolved = False
     for c in checks:
         status = "FAIL" if c["unresolved"] else "OK"

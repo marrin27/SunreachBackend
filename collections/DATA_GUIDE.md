@@ -1,6 +1,6 @@
 # Collections Data Guide
 
-The `collections/` directory contains the canonical Mongo-style JSON datasets of Sunreach. When both backend and frontend repositories carry a copy, keep the collections and guides in sync when data is regenerated.
+The `collections/` directory contains the checked-in Mongo-style JSON seed datasets of Sunreach. They are fixtures, not runtime data: they describe the seed snapshot, not necessarily the currently running backend database, and editing or regenerating them does not update MongoDB. To align a local database with them, run the seed workflow in `docs/SEEDING.md` of the backend repository; it clears and reloads every supported collection, so do not use it to update just one relationship. When both backend and frontend repositories carry a copy, keep the collections and guides identical when data is regenerated.
 
 - **Backend:** `scripts/seed_database.py` loads supported files into MongoDB.
 - **Frontend:** the application never reads these files. UI code must not import collection JSON; it only sees the data through the backend API. The directory is kept here so the example data and its generators travel with both repositories.
@@ -13,14 +13,9 @@ This directory is data, not application documentation. General project documenta
 generators  ->  collections/*.json  ->  seed_database.py  ->  MongoDB  ->  backend API  ->  frontend
 ```
 
-- `collections/` stores canonical documents and relationships.
+- `collections/` stores seed documents and relationships.
 - The filename is the collection name (`users.json` becomes the `users` collection).
 - The backend seed script loads only its supported collection names, in dependency order.
-- These JSON files are fixtures, not runtime data. Editing or regenerating them
-  does not update MongoDB; the backend reads the database selected by its
-  configuration. To align a local database with the fixtures, run the seed
-  workflow in [SEEDING.md](../docs/SEEDING.md). It clears and reloads every
-  supported collection, so do not use it to update just one relationship.
 
 ## Files
 
@@ -29,7 +24,7 @@ generators  ->  collections/*.json  ->  seed_database.py  ->  MongoDB  ->  backe
 | `users.json` | 60 | User profiles and identity, with `passwordHash` (example data). |
 | `user_settings.json` | 60 | Per-user settings (`userId`). |
 | `forums.json` | 18 | Forum entities. |
-| `forum_memberships.json` | 128 | Memberships (`forumId`, `userId`, `role`, `status`). |
+| `forum_memberships.json` | 129 | Memberships (`forumId`, `userId`, `role`, `status`). |
 | `posts.json` | 49 | 35 news + 14 opinion posts. Forum posts are authored by active members. |
 | `post_comments.json` | 70 | Post comments and replies. |
 | `post_interactions.json` | 80 | Votes and reposts per post and user. |
@@ -55,7 +50,7 @@ backend seed workflow should load those media documents.
 ## Generation
 
 The checked-in seed files are generated from the scripts; the optional
-`generate_opinions.py` output must be merged into `posts.json` if it is used.
+`generate-opinions` output (Node and Python) must be merged into `posts.json` if it is used.
 Generators read their input collections through a strict JSON reader that
 accepts BOM, CRLF and UTF-16 files and **fails loudly**: no silent fallbacks
 and no invented ids.
@@ -88,7 +83,7 @@ generate-trends            -> trends.json                (needs users)
 generate-notifications     -> notifications.json         (needs posts, users, post_comments, forum_memberships, follows, user_lists, list_posts, saved_lists)
 ```
 
-Every script documents its arguments in its header. The Python port also has `generate_opinions.py`, an optional extra that creates more opinion posts.
+Every script documents its arguments in its header. `generate-opinions` is an optional extra in both toolchains that creates more opinion posts.
 
 After regenerating, check the references between collections and fix every reported problem before importing:
 
@@ -97,12 +92,12 @@ node scripts/check-collections-integrity.js [collections-dir]         (frontend 
 python scripts\check_collections_integrity.py                         (backend repository, reads ./collections)
 ```
 
-Both verify that post authors, user containers, forum containers, comments, follows and memberships reference existing documents. Exit code `1` means problems were found.
+Both verify that post authors, user containers, forum containers, comments, follows and memberships reference existing documents, and the rules above that can be checked on the data: unique handles, forum posts by active members, replies under a parent of the same post, notifications between active users and trend voices that are real handles. Exit code `1` means problems were found.
 
 Rules the generators guarantee:
 
-- A post whose `container.type` is `forum` belongs to that forum only: it is never listed on the author's public profile, the global feed or news search.
-- Posts inside a forum are authored by an active member of that forum. About 30% of posts are `opinion` posts (followers scope on a user timeline, forum scope inside a forum).
+- A post whose `container.type` is `forum` belongs to that forum only: it is never listed on the author's public profile, the global feed or news search. Lists are the exception: `list_posts` may reference any published post, forum posts included, and the list generators do not filter by container or scope.
+- Posts inside a forum are authored by an active member of that forum (active membership and active user). About 30% of posts are `opinion` posts (followers scope on a user timeline, forum scope inside a forum).
 - Trend `voices` are real user handles (the most-followed active users), never invented names.
 - Generated user handles are unique case-insensitively.
 - Notifications reference published posts and active users, and are generated only when the related follow, list, reply, mention or forum-membership relationship exists.
@@ -112,12 +107,13 @@ Rules the generators guarantee:
 
 ## Media
 
-`media.json` is the `media` collection: `id`, `object_key`, `original_filename`, `content_type`, `size_bytes`, `sha256`, `status`, `created_at` (no `_id`, no `url`: the backend resolves the URL on every read). Posts, users, forums and trends reference its 10 fixed assets (7 images and 3 videos); the generators write it on every run.
+`media.json` is the `media` collection: `id`, `object_key`, `original_filename`, `content_type`, `size_bytes`, `sha256`, `status`, `created_at` (no `_id`, no `url`: the backend resolves the URL on every read). It holds 17 documents: the 10 fixed assets (7 images and 3 videos) that posts, users, forums and trends reference, plus 7 sandbox assets owned by two generated users. The generators write it on every run.
 
 The asset files must also exist in the backend media directory, `MEDIA_FILES_DIR`. The Node generators default to `../../backend/.dev-media`; the Python generators default to `.dev-media` in the backend root. The generators write the placeholder PNGs; the 3 videos (`videos/seed/seed-video-{1..3}.mp4`) must be added by hand.
 
 ## Known Limitations
 
+- The checked-in follow relationships are not a live-state guarantee. In the authenticated local API check on 2026-12-14, Forumeggplant had five follow records here (four targeting active users and one targeting inactive Forumheartbeat), but both `GET /api/v1/users` and `GET /api/v1/users/following` returned `count: 1` with only Communitymidwife. The frontend consumes the API `items`; it does not read `follows.json`. Recheck the live database and backend follow query when this mismatch persists, and revisit this note after the backend data is reconciled or reseeded.
 - `users.stats` (`following`, `followers`, `posts`, `forumMemberships`) is a synthetic figure, not derived from follows, posts or memberships; likewise `posts.stats`. `stats.posts` is the total number of published posts (news and opinions).
 - Regenerating any collection gives new random `_id`s: regenerate and re-import the dependent collections together.
 - Argon2 salts are random, so `passwordHash` values change on every run, even with `SEED`.

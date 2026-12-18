@@ -24,7 +24,9 @@ from datetime import UTC, datetime, timedelta
 # Reproducible runs: SEED=42 python generate_posts.py ...
 _SEED = os.environ.get("SEED")
 if _SEED:
-    random.seed(_SEED)
+    # Salted with the script name: with a shared stream, two generators (posts
+    # and opinions) could emit the same _id.
+    random.seed(f"{_SEED}:{os.path.basename(sys.argv[0])}")
 
 NAN = float("nan")
 INF = float("inf")

@@ -1022,5 +1022,13 @@
     "status": "left",
     "forumId": "e97c964d9605da391abed955",
     "userId": "b71148cb8e6ba1be41440f57"
+  },
+  {
+    "_id": "584eae39566941cac54713c4",
+    "role": "member",
+    "memberSince": "2024-10-01T00:00:00.000Z",
+    "status": "active",
+    "forumId": "e97c964d9605da391abed955",
+    "userId": "d9f0cf2da336730bd4a75c56"
   }
 ]
