@@ -1,0 +1,152 @@
+[
+  {
+    "_id": "2b474b5e921231b848b9f259",
+    "name": "Read Later",
+    "description": "Private folder for long-form pieces I want to get back to when I have time.",
+    "visibility": "public",
+    "defaultSort": "addedRecent",
+    "createdAt": "2024-07-25T18:14:38.046Z",
+    "updatedAt": "2024-07-25T18:14:38.046Z",
+    "createdByUserId": "034f72697969dbb5e7a32b31"
+  },
+  {
+    "_id": "8fc6b99010b1a321c7fe5dae",
+    "name": "Daily Commute",
+    "description": "Transit, bike-share and traffic alerts collected so they’re handy every morning.",
+    "visibility": "private",
+    "defaultSort": "oldest",
+    "createdAt": "2023-11-07T07:39:15.693Z",
+    "updatedAt": "2023-11-07T07:39:15.693Z",
+    "createdByUserId": "062a0ec733381ec160dab90b"
+  },
+  {
+    "_id": "14d74186de5eb8ba2296bce7",
+    "name": "Weekend Culture",
+    "description": "Events, exhibitions and interviews to go through calmly before Saturday.",
+    "visibility": "public",
+    "defaultSort": "addedRecent",
+    "createdAt": "2024-11-03T14:18:34.605Z",
+    "updatedAt": "2024-11-03T14:18:34.605Z",
+    "createdByUserId": "162245653f90b62d3d4b148b"
+  },
+  {
+    "_id": "6cc4891219e51594a16ffd5f",
+    "name": "Local Emergencies",
+    "description": "Civil protection alerts and cross-checked reports from fire, police and verified neighbors.",
+    "visibility": "public",
+    "defaultSort": "addedRecent",
+    "createdAt": "2023-11-20T22:43:03.088Z",
+    "updatedAt": "2023-11-20T22:43:03.088Z",
+    "createdByUserId": "1a2f943c658032502540dbd5"
+  },
+  {
+    "_id": "d05cd6eebb667205a4452389",
+    "name": "Investigations Tracker",
+    "description": "Dossier of ongoing reporting I need to review and cross-reference with other sources.",
+    "visibility": "public",
+    "defaultSort": "addedRecent",
+    "createdAt": "2026-04-05T14:09:27.961Z",
+    "updatedAt": "2026-04-05T14:09:27.961Z",
+    "createdByUserId": "1a4f80459fd7e3d811405526"
+  },
+  {
+    "_id": "a3bbded14e688fcf59c3e266",
+    "name": "Energy & Climate",
+    "description": "News and analysis on the energy transition, pricing and climate policy.",
+    "visibility": "public",
+    "defaultSort": "recent",
+    "createdAt": "2025-02-07T02:07:46.299Z",
+    "updatedAt": "2025-02-07T02:07:46.299Z",
+    "createdByUserId": "1d9ea9304febbfc5c821ec1b"
+  },
+  {
+    "_id": "e7af6d2984379416d555f57e",
+    "name": "Active Forums",
+    "description": "Tracking list for the forums I’m actively participating in.",
+    "visibility": "private",
+    "defaultSort": "oldest",
+    "createdAt": "2024-08-02T20:15:22.468Z",
+    "updatedAt": "2024-08-02T20:15:22.468Z",
+    "createdByUserId": "1f83c1590c37c6d112e2871f"
+  },
+  {
+    "_id": "f3cbc1c1e228b50f9726189d",
+    "name": "Sports Highlights",
+    "description": "Competitions, analysis and standout sports stories.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2024-03-18T13:12:56.081Z",
+    "updatedAt": "2024-03-18T13:12:56.081Z",
+    "createdByUserId": "29d57996fcf3a652bc11eb6d"
+  },
+  {
+    "_id": "af91feaecda9848db0a509ea",
+    "name": "Civic Tech",
+    "description": "Local innovation, open government and citizen labs.",
+    "visibility": "private",
+    "defaultSort": "addedRecent",
+    "createdAt": "2026-01-14T15:37:54.795Z",
+    "updatedAt": "2026-01-14T15:37:54.795Z",
+    "createdByUserId": "2aa91a0ca5daf92678e43aaf"
+  },
+  {
+    "_id": "2f90fd770eb5a15efd5bbd5e",
+    "name": "Public Health",
+    "description": "Health alerts, studies and community wellbeing recommendations.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2026-04-11T03:14:09.810Z",
+    "updatedAt": "2026-05-07T12:04:34.138Z",
+    "createdByUserId": "2cbe4de8e5e53d2a10a16f6a"
+  },
+  {
+    "_id": "95658742ab6caa121b0c1a48",
+    "name": "Housing Watch",
+    "description": "Rent regulation, public housing programs and new development reports.",
+    "visibility": "public",
+    "defaultSort": "recent",
+    "createdAt": "2026-05-03T02:04:45.205Z",
+    "updatedAt": "2026-05-03T02:04:45.205Z",
+    "createdByUserId": "2f4f4a8d21a77d19f7be763e"
+  },
+  {
+    "_id": "8ca799dd69940e843e2ef189",
+    "name": "Deep Dives",
+    "description": "Longer explainers and data-driven stories worth a second read.",
+    "visibility": "private",
+    "defaultSort": "manual",
+    "createdAt": "2025-03-31T16:57:56.872Z",
+    "updatedAt": "2025-03-31T16:57:56.872Z",
+    "createdByUserId": "2fee2e30a51473472d90b3b8"
+  },
+  {
+    "_id": "4c00bce7be73e1b1c08b5144",
+    "name": "Weather Watch",
+    "description": "Storm tracking, forecasts and safety advisories for the region.",
+    "visibility": "public",
+    "defaultSort": "manual",
+    "createdAt": "2023-08-07T11:51:42.520Z",
+    "updatedAt": "2023-08-07T11:51:42.520Z",
+    "createdByUserId": "3f49b16cc761abd0366ff52a"
+  },
+  {
+    "_id": "9485166d231192f2a02d9c78",
+    "name": "Newsroom Notes",
+    "description": "Internal-style bookmarks for sourcing, verification threads and follow-ups.",
+    "visibility": "private",
+    "defaultSort": "manual",
+    "createdAt": "2024-11-15T14:34:07.739Z",
+    "updatedAt": "2024-11-15T14:34:07.739Z",
+    "createdByUserId": "414146b85935f2d0e83a7524"
+  },
+  {
+    "_id": "7866bd0ec4a94aa3f4c6409c",
+    "name": "Neighborhood Digest",
+    "description": "A rotating shortlist of block-level updates worth sharing with neighbors.",
+    "visibility": "public",
+    "defaultSort": "recent",
+    "createdAt": "2023-12-17T19:58:11.301Z",
+    "updatedAt": "2025-05-12T02:52:31.171Z",
+    "createdByUserId": "45ef8fabb38a8d06504191e4"
+  }
+]

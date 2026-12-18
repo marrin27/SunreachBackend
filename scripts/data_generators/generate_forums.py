@@ -19,6 +19,7 @@ import re
 from jsfaker import F
 from json_io import dumps, read_collection
 from jsutil import arg, js_parse_int, js_to_length, random_hex_id, setup_io, to_iso, write_stdout
+from media_registry import create_media_registry
 
 setup_io()
 
@@ -34,10 +35,14 @@ def load_user_ids():
 USER_IDS = load_user_ids()
 
 
+# Banners come from the registry's small FIXED image pool (same as users and
+# posts, see media_registry.py), so every bannerUrl resolves to a file that
+# really exists under simulated-media/images/seed/.
+media = create_media_registry()
+
+
 def random_image_url():
-    year = 2026
-    month = str(F.number.int(min=1, max=12)).zfill(2)
-    return f"http://localhost:8000/simulated-media/images/{year}/{month}/{random_hex_id(32)}.jpg"
+    return media.image()["url"]
 
 
 TAB_POOL = ["for-you", "national", "international", "society", "culture", "sports"]
