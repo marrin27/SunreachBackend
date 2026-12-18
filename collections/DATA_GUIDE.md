@@ -1,9 +1,11 @@
 # Collections Data Guide
 
-The `collections/` directory contains the checked-in Mongo-style JSON seed datasets of Sunreach. They are fixtures, not runtime data: they describe the seed snapshot, not necessarily the currently running backend database, and editing or regenerating them does not update MongoDB. To align a local database with them, run the seed workflow in `docs/SEEDING.md` of the backend repository; it clears and reloads every supported collection, so do not use it to update just one relationship. When both backend and frontend repositories carry a copy, keep the collections and guides identical when data is regenerated.
+The `collections/` directory contains the checked-in Mongo-style JSON seed datasets of Sunreach. They are fixtures, not runtime data: they describe the seed snapshot, not necessarily the currently running backend database, and editing or regenerating them does not update MongoDB. To align a local database with them, run the seed workflow in `docs/SEEDING.md` of the backend repository; it clears and reloads every supported collection, so do not use it to update just one relationship. The backend and frontend repositories carry an identical copy of this directory: keep the collections and guides identical when data is regenerated.
 
 - **Backend:** `scripts/seed_database.py` loads supported files into MongoDB.
 - **Frontend:** the application never reads these files. UI code must not import collection JSON; it only sees the data through the backend API. The directory is kept here so the example data and its generators travel with both repositories.
+
+Using this data is optional. The collections are a ready-made starting point so nobody has to run the whole generator chain before the first launch; the application does not require them. Anyone can load their own data instead (generated with these scripts and other arguments, imported, or created by hand), as long as it follows the backend `docs/DATA_MODEL.md`. `seed_database.py` replaces the collections it supports in the target database, so do not run it against data you want to keep.
 
 This directory is data, not application documentation. General project documentation lives under `docs/`.
 
@@ -19,24 +21,24 @@ generators  ->  collections/*.json  ->  seed_database.py  ->  MongoDB  ->  backe
 
 ## Files
 
-| File | Documents | Notes |
-| --- | ---: | --- |
-| `users.json` | 60 | User profiles and identity, with `passwordHash` (example data). |
-| `user_settings.json` | 60 | Per-user settings (`userId`). |
-| `forums.json` | 18 | Forum entities. |
-| `forum_memberships.json` | 129 | Memberships (`forumId`, `userId`, `role`, `status`). |
-| `posts.json` | 49 | 35 news + 14 opinion posts. Forum posts are authored by active members. |
-| `post_comments.json` | 70 | Post comments and replies. |
-| `post_interactions.json` | 80 | Votes and reposts per post and user. |
-| `user_lists.json` | 12 | User-created lists (`createdByUserId`, `name`, `visibility`, `defaultSort`). |
-| `list_posts.json` | 36 | Items in lists (`listId`, `postId`, `addedByUserId`, `position`, `addedAt`). |
-| `saved_lists.json` | 171 | Lists saved by users (`userId`, `listId`, `savedAt`). |
-| `follows.json` | 162 | Follow relationships (`followerId`, `followedId`, `createdAt`). |
-| `notifications.json` | 30 | User notifications. |
-| `trends.json` | 35 | Explore and trending topics. |
-| `reports.json` | 15 | User and content reports. |
+| File | Contents |
+| --- | --- |
+| `users.json` | User profiles and identity, with `passwordHash` (example data). |
+| `user_settings.json` | Per-user settings (`userId`). |
+| `forums.json` | Forum entities. |
+| `forum_memberships.json` | Memberships (`forumId`, `userId`, `role`, `status`). |
+| `posts.json` | News and opinion posts. Forum posts are authored by active members. |
+| `post_comments.json` | Post comments and replies. |
+| `post_interactions.json` | Votes and reposts per post and user. |
+| `user_lists.json` | User-created lists (`createdByUserId`, `name`, `visibility`, `defaultSort`). |
+| `list_posts.json` | Items in lists (`listId`, `postId`, `addedByUserId`, `position`, `addedAt`). |
+| `saved_lists.json` | Lists saved by users (`userId`, `listId`, `savedAt`). |
+| `follows.json` | Follow relationships (`followerId`, `followedId`, `createdAt`). |
+| `notifications.json` | User notifications. |
+| `trends.json` | Explore and trending topics. |
+| `reports.json` | User and content reports. |
 
-Document counts reflect the checked-in files; update them when collections are regenerated.
+Document counts are intentionally not listed here, so this guide does not go stale when the data is regenerated: the length of each JSON array is the source of truth, and the integrity check prints the total of each relation.
 Not every file is imported by `seed_database.py`: `user_settings.json` and
 `reports.json` are not currently in its seed order. There is no
 `credentials.json`: every user shares the single example password documented
@@ -107,7 +109,7 @@ Rules the generators guarantee:
 
 ## Media
 
-`media.json` is the `media` collection: `id`, `object_key`, `original_filename`, `content_type`, `size_bytes`, `sha256`, `status`, `created_at` (no `_id`, no `url`: the backend resolves the URL on every read). It holds 17 documents: the 10 fixed assets (7 images and 3 videos) that posts, users, forums and trends reference, plus 7 sandbox assets owned by two generated users. The generators write it on every run.
+`media.json` is the `media` collection: `id`, `object_key`, `original_filename`, `content_type`, `size_bytes`, `sha256`, `status`, `created_at` (no `_id`, no `url`: the backend resolves the URL on every read). It holds the 10 fixed assets (7 images and 3 videos) that posts, users, forums and trends reference, plus the sandbox assets owned by two generated users. The generators write it on every run.
 
 The asset files must also exist in the backend media directory, `MEDIA_FILES_DIR`. The Node generators default to `../../backend/.dev-media`; the Python generators default to `.dev-media` in the backend root. The generators write the placeholder PNGs; the 3 videos (`videos/seed/seed-video-{1..3}.mp4`) must be added by hand.
 

@@ -124,8 +124,8 @@ role
 status
 ```
 
-Forum memberships carry a `status` field. Seed values are `active` (87),
-`pending` (15), `left` (14), and `banned` (12). Only documents whose status is
+Forum memberships carry a `status` field. Seed values are `active`,
+`pending`, `left`, and `banned`. Only documents whose status is
 in `ACTIVE_MEMBERSHIP_STATUSES` (`active`, `accepted`, `member`, `joined`) are
 treated as active.
 

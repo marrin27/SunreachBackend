@@ -64,6 +64,8 @@ Health: GET /api/v1/healthz  (process alive)
         GET /api/v1/readyz   (MongoDB reachable)
 ```
 
+Seeding is optional: `collections/` only saves you from generating the data from scratch, and the API runs against your own data as long as it follows [docs/DATA_MODEL.md](docs/DATA_MODEL.md). `seed_database.py` clears and reloads the collections it supports, so do not run it against a database whose data you want to keep.
+
 The seeded users share the example password `DevPassword123!`; it exists only for local development.
 
 ## 📚 Documentation

@@ -2,6 +2,16 @@
 
 The repository ships example collections under `collections/`, the generators that produce them, and the scripts that load and maintain them. A corresponding collection/generator set is also maintained in the frontend repository; this guide describes the backend workflow.
 
+## Using the example data (optional)
+
+The example collections are a ready-made starting point so you do not have to
+run the generators from scratch. Neither the API nor the frontend requires
+them: you can seed your own data instead (generated with these scripts and
+other arguments, imported, or created by hand), as long as it follows
+[DATA_MODEL.md](DATA_MODEL.md). Each developer can keep a different dataset.
+`seed_database.py` clears and reloads the collections it supports, so do not
+run it against a database whose data you want to keep.
+
 ## Data generators
 
 The example collections are produced by the Python scripts
@@ -96,14 +106,15 @@ Notes:
   can log in on any machine with the example password. No `credentials.json`
   is generated: the only password is the one above.
 - **Media.** Images and videos come from a fixed pool of 10 assets recorded in
-  `media.json`. The placeholder PNGs are written under `MEDIA_FILES_DIR`
+  `media.json`, which also lists the sandbox assets owned by two generated users. The placeholder PNGs are written under `MEDIA_FILES_DIR`
   (default `.dev-media/`); the three videos
   (`videos/seed/seed-video-{1..3}.mp4`) must be added by hand, and the script
   lists the ones that are missing.
 - **Reproducibility.** The deterministic generators (`follows`, `user_lists`,
   `list_posts`, `saved_lists`) always give the same output for the same input.
   For the random ones, set `SEED` (for example `$env:SEED = "42"`) to repeat a
-  run; Argon2 salts stay random, so `passwordHash` values still change.
+  run (each generator derives its own random stream from `SEED` and its script
+  name, so two generators never repeat ids); Argon2 salts stay random, so `passwordHash` values still change.
 - **Environment variables.** `PUBLIC_BASE_URL` (default `http://localhost:8000`),
   `LOCAL_MEDIA_ROUTE` (default `/simulated-media`), `MEDIA_JSON` (default
   `media.json`), `MEDIA_FILES_DIR` and `MEDIA_EXTENDED_JSON=1` (writes dates as
