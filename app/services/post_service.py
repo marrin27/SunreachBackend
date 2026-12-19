@@ -1371,25 +1371,34 @@ class PostService:
         if cursor_payload is None:
             return
 
-        published_at = PostService._parse_cursor_datetime(cursor_payload["publishedAt"])
-        entity_id = cursor_payload["_id"]
+        raw_published_at = cursor_payload["publishedAt"]
+        published_at = PostService._parse_cursor_datetime(raw_published_at)
 
         if published_at is None:
             return
 
-        # Use the same descending (publishedAt, _id) pair as POST_SORT so
-        # adjacent pages neither repeat nor skip posts with equal timestamps.
+        # MongoDB only compares values of the same BSON type. Documents imported
+        # from JSON keep `publishedAt` and `_id` as strings, while documents
+        # written by the API use dates and ObjectIds. The cursor is matched in
+        # both forms so a string-typed collection still returns its next page.
+        entity_id = cursor_payload["_id"]
+        id_variants: list[Any] = [entity_id]
+        if ObjectId.is_valid(entity_id):
+            id_variants.append(ObjectId(entity_id))
+
+        alternatives: list[dict[str, Any]] = []
+        for published_at_value in (published_at, raw_published_at):
+            alternatives.append({"publishedAt": {"$lt": published_at_value}})
+            # Use the same descending (publishedAt, _id) pair as POST_SORT so
+            # adjacent pages neither repeat nor skip posts with equal timestamps.
+            alternatives.extend(
+                {"publishedAt": published_at_value, "_id": {"$lt": id_value}}
+                for id_value in id_variants
+            )
+
         query["$and"] = [
             *query.get("$and", []),
-            {
-                "$or": [
-                    {"publishedAt": {"$lt": published_at}},
-                    {
-                        "publishedAt": published_at,
-                        "_id": {"$lt": entity_id},
-                    },
-                ]
-            },
+            {"$or": alternatives},
         ]
 
     @staticmethod

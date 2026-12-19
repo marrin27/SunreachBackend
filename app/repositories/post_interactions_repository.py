@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any, Literal
 
+from bson import ObjectId
+
 InteractionKind = Literal["vote", "repost"]
 
 
@@ -201,19 +203,27 @@ class PostInteractionsRepository:
         }
 
         if cursor_payload is not None:
-            created_at = self._parse_cursor_datetime(cursor_payload["publishedAt"])
+            raw_created_at = cursor_payload["publishedAt"]
+            created_at = self._parse_cursor_datetime(raw_created_at)
             post_id = cursor_payload["_id"]
 
             if created_at is not None:
-                query["$or"] = [
-                    {
-                        "createdAt": {"$lt": created_at},
-                    },
-                    {
-                        "createdAt": created_at,
-                        "postId": {"$lt": post_id},
-                    },
-                ]
+                # Match the cursor as a date and as the stored string: MongoDB
+                # does not compare values of different BSON types, so documents
+                # imported from JSON would otherwise return an empty next page.
+                post_id_variants: list[Any] = [post_id]
+                if ObjectId.is_valid(post_id):
+                    post_id_variants.append(ObjectId(post_id))
+
+                alternatives: list[dict[str, Any]] = []
+                for created_at_value in (created_at, raw_created_at):
+                    alternatives.append({"createdAt": {"$lt": created_at_value}})
+                    alternatives.extend(
+                        {"createdAt": created_at_value, "postId": {"$lt": post_id_value}}
+                        for post_id_value in post_id_variants
+                    )
+
+                query["$or"] = alternatives
 
         cursor = (
             self.post_interactions_collection.find(query)
