@@ -404,9 +404,10 @@ They use cursor-based pagination (`limit` `1`–`50`, default `10`).
 
 Both lists are ordered newest first (`createdAt` descending, then `_id`
 descending). Each parent comment in the first list embeds a preview of its
-replies: `replies` (up to 3, newest first), `repliesLimit`, `repliesNextCursor`
-and `hasMoreReplies`. Use the `/replies` endpoint with `repliesNextCursor` to
-load the rest. Replies are single-level: a reply's `parentComment` is its parent
+replies: `replies` (up to 3, newest first), `repliesLimit`, `repliesCount` (the
+total number of replies of the thread, loaded or not), `repliesNextCursor` and
+`hasMoreReplies`. Use the `/replies` endpoint with `repliesNextCursor` to load
+the rest. Replies are single-level: a reply's `parentComment` is its parent
 comment id.
 
 Open one comment thread directly, without paging through the lists, for example
