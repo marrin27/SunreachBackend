@@ -51,6 +51,51 @@ class PostCommentsRepository:
         list of replies, so replies to replies are returned here too, each
         keeping its direct `parentComment`.
         """
+        query: dict[str, Any] = {
+            "postId": post_id,
+            "parentComment": {
+                "$in": await self._thread_parent_variants(
+                    post_id=post_id,
+                    parent_comment=parent_comment,
+                )
+            },
+        }
+        self._apply_cursor_filter(query=query, cursor_payload=cursor_payload)
+
+        cursor = self.post_comments_collection.find(query).sort(COMMENT_SORT).limit(limit)
+
+        return [document async for document in cursor]
+
+    async def count_replies(
+        self,
+        *,
+        post_id: str,
+        parent_comment: str,
+    ) -> int:
+        """Return how many replies a thread has, replies to replies included.
+
+        It counts the same set that `find_replies` pages through, so the total
+        shown on a comment matches what "show more" eventually loads.
+        """
+        return await self.post_comments_collection.count_documents(
+            {
+                "postId": post_id,
+                "parentComment": {
+                    "$in": await self._thread_parent_variants(
+                        post_id=post_id,
+                        parent_comment=parent_comment,
+                    )
+                },
+            }
+        )
+
+    async def _thread_parent_variants(
+        self,
+        *,
+        post_id: str,
+        parent_comment: str,
+    ) -> list[Any]:
+        """Return every id form a reply of this thread may use as `parentComment`."""
         direct = await self.find_comments(
             post_id=post_id,
             parent_comment=parent_comment,
@@ -61,15 +106,7 @@ class PostCommentsRepository:
         for parent_id in parents:
             variants.extend(self._id_variants(parent_id))
 
-        query: dict[str, Any] = {
-            "postId": post_id,
-            "parentComment": {"$in": variants},
-        }
-        self._apply_cursor_filter(query=query, cursor_payload=cursor_payload)
-
-        cursor = self.post_comments_collection.find(query).sort(COMMENT_SORT).limit(limit)
-
-        return [document async for document in cursor]
+        return variants
 
     async def find_comments(
         self,
@@ -135,24 +172,32 @@ class PostCommentsRepository:
         if cursor_payload is None:
             return
 
-        created_at = cls._parse_cursor_datetime(cursor_payload["createdAt"])
-        comment_id = cursor_payload["_id"]
+        raw_created_at = cursor_payload["createdAt"]
+        created_at = cls._parse_cursor_datetime(raw_created_at)
 
         if created_at is None:
             return
 
+        # MongoDB only compares values of the same BSON type. Documents imported
+        # from JSON keep `createdAt` and `_id` as strings, while documents written
+        # by the API use dates and ObjectIds. The cursor is matched in both forms
+        # so a string-typed collection still returns its next page instead of an
+        # empty one, which would hide the "show more" control.
+        created_at_variants = [created_at, raw_created_at]
+        id_variants = cls._id_variants(cursor_payload["_id"])
+
+        alternatives: list[dict[str, Any]] = []
+        for created_at_value in created_at_variants:
+            alternatives.append({"createdAt": {"$lt": created_at_value}})
+            alternatives.extend(
+                {"createdAt": created_at_value, "_id": {"$lt": id_value}}
+                for id_value in id_variants
+            )
+
         # Keep the cursor alternatives conjunctive with the post and parent scope.
         query["$and"] = [
             *query.get("$and", []),
-            {
-                "$or": [
-                    {"createdAt": {"$lt": created_at}},
-                    {
-                        "createdAt": created_at,
-                        "_id": {"$lt": cls._id_for_sort_comparison(comment_id)},
-                    },
-                ]
-            },
+            {"$or": alternatives},
         ]
 
     @staticmethod
@@ -170,10 +215,3 @@ class PostCommentsRepository:
             variants.append(ObjectId(value))
 
         return variants
-
-    @staticmethod
-    def _id_for_sort_comparison(value: str) -> Any:
-        if ObjectId.is_valid(value):
-            return ObjectId(value)
-
-        return value

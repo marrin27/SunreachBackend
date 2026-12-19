@@ -165,6 +165,9 @@ class PostComment(BaseModel):
     # cursor to fetch the rest from the comment replies endpoint.
     replies: list[PostComment] = Field(default_factory=list)
     repliesLimit: int = 0
+    # Total replies of the thread, so clients can show the real count while only
+    # the first page of replies is loaded.
+    repliesCount: int = 0
     repliesNextCursor: str | None = None
     hasMoreReplies: bool = False
 

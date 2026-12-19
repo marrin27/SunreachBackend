@@ -14,7 +14,7 @@ MAX_PAGE_LIMIT = 50
 # --- Comments -------------------------------------------------------------
 
 # Parent comments included in a post detail response.
-PARENT_COMMENTS_PREVIEW_LIMIT = 10
+PARENT_COMMENTS_PREVIEW_LIMIT = 3
 # Replies included under each parent comment in a preview.
 REPLIES_PREVIEW_LIMIT = 3
 # Most replies returned when a thread is opened on a specific reply

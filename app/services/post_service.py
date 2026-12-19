@@ -361,6 +361,10 @@ class PostService:
                 visible = replies[: position + 1]
 
         has_more = len(replies) > len(visible)
+        replies_count = await self.post_comments_repository.count_replies(
+            post_id=internal_post_id,
+            parent_comment=str(comment["_id"]),
+        )
         authors_by_id = await self._hydrate_comment_authors(
             self.post_repository,
             [comment, *visible],
@@ -377,6 +381,7 @@ class PostService:
             comment,
             replies=[build(reply) for reply in visible],
             replies_limit=max(REPLIES_PREVIEW_LIMIT, len(visible)),
+            replies_count=replies_count,
             replies_next_cursor=(
                 self._build_comment_next_cursor(visible) if has_more else None
             ),
@@ -1160,15 +1165,26 @@ class PostService:
         Without this the client would only learn about replies after opening a
         single comment thread, so sub-comments never showed in the comment list.
         """
-        reply_pages = await asyncio.gather(
-            *[
-                self.post_comments_repository.find_replies(
-                    post_id=post_id,
-                    parent_comment=str(parent["_id"]),
-                    limit=REPLIES_PREVIEW_LIMIT + 1,
-                )
-                for parent in parent_comments
-            ]
+        reply_pages, reply_counts = await asyncio.gather(
+            asyncio.gather(
+                *[
+                    self.post_comments_repository.find_replies(
+                        post_id=post_id,
+                        parent_comment=str(parent["_id"]),
+                        limit=REPLIES_PREVIEW_LIMIT + 1,
+                    )
+                    for parent in parent_comments
+                ]
+            ),
+            asyncio.gather(
+                *[
+                    self.post_comments_repository.count_replies(
+                        post_id=post_id,
+                        parent_comment=str(parent["_id"]),
+                    )
+                    for parent in parent_comments
+                ]
+            ),
         )
         all_comments = [
             *parent_comments,
@@ -1188,7 +1204,9 @@ class PostService:
 
         responses: list[PostComment] = []
 
-        for parent, page in zip(parent_comments, reply_pages, strict=True):
+        for parent, page, replies_count in zip(
+            parent_comments, reply_pages, reply_counts, strict=True
+        ):
             visible = page[:REPLIES_PREVIEW_LIMIT]
             has_more = len(page) > REPLIES_PREVIEW_LIMIT
             responses.append(
@@ -1196,6 +1214,7 @@ class PostService:
                     parent,
                     replies=[build(reply) for reply in visible],
                     replies_limit=REPLIES_PREVIEW_LIMIT,
+                    replies_count=replies_count,
                     replies_next_cursor=(
                         self._build_comment_next_cursor(visible) if has_more else None
                     ),
@@ -1264,6 +1283,7 @@ class PostService:
         *,
         replies: list[PostComment] | None = None,
         replies_limit: int = 0,
+        replies_count: int = 0,
         replies_next_cursor: str | None = None,
         has_more_replies: bool = False,
     ) -> PostComment:
@@ -1295,6 +1315,7 @@ class PostService:
                 "updatedAt": jsonable_document["updatedAt"],
                 "replies": replies or [],
                 "repliesLimit": replies_limit,
+                "repliesCount": replies_count,
                 "repliesNextCursor": replies_next_cursor,
                 "hasMoreReplies": has_more_replies,
             }
