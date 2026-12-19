@@ -26,8 +26,8 @@ class FakeExploreService:
     def __init__(self):
         self.calls = []
 
-    async def list_trend_posts(self, *, trend_id, current_user, limit):
-        self.calls.append((trend_id, limit))
+    async def list_trend_posts(self, *, trend_id, current_user, limit, cursor=None):
+        self.calls.append((trend_id, limit, cursor))
         return PostResponse(
             items=[], nextCursor=None, hasMore=False, limit=limit, source="global", types=["news"]
         )
@@ -66,7 +66,18 @@ def test_trend_posts_endpoint_forwards_trend_id_and_limit():
     response = client.get("/explore/trends/trend-1/posts?limit=5")
 
     assert response.status_code == 200
-    assert service.calls == [("trend-1", 5)]
+    assert service.calls == [("trend-1", 5, None)]
+
+
+def test_trend_posts_endpoint_forwards_cursor():
+    service = FakeExploreService()
+    client = build_client()
+    client.app.dependency_overrides[get_explore_service] = lambda: service
+
+    response = client.get("/explore/trends/trend-1/posts?limit=5&cursor=abc")
+
+    assert response.status_code == 200
+    assert service.calls == [("trend-1", 5, "abc")]
 
 
 def test_followed_user_summary_skips_documents_without_handle():

@@ -91,9 +91,18 @@ async def test_topic_posts_put_keyword_matches_before_filler():
 
     response = await list_topic(build_service(repository), limit=2)
 
-    assert [item.entityId for item in response.items][0] == "b"
-    assert len(response.items) == 2
-    assert response.hasMore is False
+    page_one_ids = [item.entityId for item in response.items]
+    assert page_one_ids[0] == "b"
+    assert len(page_one_ids) == 2
+    assert response.hasMore is True
+    assert response.nextCursor == "2"
+
+    second_page = await list_topic(build_service(repository), limit=2, cursor="2")
+    second_ids = [item.entityId for item in second_page.items]
+    assert second_ids == [item for item in ("a", "b", "c") if item not in page_one_ids]
+    assert second_page.hasMore is False
+    assert set(page_one_ids) | set(second_ids) == {"a", "b", "c"}
+    assert not (set(page_one_ids) & set(second_ids))
 
 
 async def test_topic_posts_are_never_empty_when_no_keyword_matches():

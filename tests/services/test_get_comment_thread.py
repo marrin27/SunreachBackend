@@ -46,6 +46,14 @@ class FakeCommentsRepository:
         replies.sort(key=lambda c: (c["createdAt"], c["_id"]), reverse=True)
         return replies[:limit]
 
+    async def count_replies(self, *, post_id: str, parent_comment: str) -> int:
+        direct = {c["_id"] for c in self.comments.values() if c["parentComment"] == parent_comment}
+        return sum(
+            1
+            for c in self.comments.values()
+            if c["parentComment"] == parent_comment or c["parentComment"] in direct
+        )
+
 
 class FakePostRepository:
     async def find_users_by_ids(self, ids):

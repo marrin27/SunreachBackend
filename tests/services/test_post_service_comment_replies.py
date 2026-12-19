@@ -30,6 +30,9 @@ class FakeCommentsRepository:
         self.calls.append((parent_comment, limit))
         return self.replies_by_parent.get(parent_comment, [])[:limit]
 
+    async def count_replies(self, *, post_id: str, parent_comment: str) -> int:
+        return len(self.replies_by_parent.get(parent_comment, []))
+
 
 class FakePostRepository:
     async def find_users_by_ids(self, user_ids):
