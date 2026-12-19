@@ -65,6 +65,10 @@ async def list_trend_posts(
         int,
         Query(ge=1, le=MAX_PAGE_LIMIT, description="Maximum number of elements."),
     ] = 20,
+    cursor: Annotated[
+        str | None,
+        Query(description="Pagination cursor returned by the previous response."),
+    ] = None,
     current_user: dict = Depends(get_current_user_document),
     explore_service: ExploreService = Depends(get_explore_service),
 ) -> PostResponse:
@@ -78,4 +82,5 @@ async def list_trend_posts(
         trend_id=trendId,
         current_user=current_user,
         limit=limit,
+        cursor=cursor,
     )

@@ -36,6 +36,7 @@ class ExploreService:
         trend_id: str,
         current_user: dict[str, Any],
         limit: int,
+        cursor: str | None = None,
     ) -> PostResponse:
         """Return the posts shown in a trend detail (never empty if posts exist)."""
         document = await self.trends_repository.find_trend_by_id(trend_id)
@@ -56,6 +57,7 @@ class ExploreService:
             else [],
             current_user=current_user,
             limit=limit,
+            cursor=cursor,
         )
 
     async def list_timelines(

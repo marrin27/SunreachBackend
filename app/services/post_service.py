@@ -514,8 +514,14 @@ class PostService:
         pinned_post_ids: list[str],
         current_user: dict[str, Any],
         limit: int,
+        cursor: str | None = None,
     ) -> PostResponse:
         """Return public news to show under a trend (temporary algorithm).
+
+        The selection is deterministic for a trend, so pagination is an offset:
+        `cursor` is the number of posts already returned, and `nextCursor` is the
+        offset of the following page. One extra post is selected to know whether
+        another page exists.
 
         Trends do not store their posts yet (they will be AI-generated), so a
         trend detail must never be empty. Order of preference:
@@ -528,6 +534,8 @@ class PostService:
         Only global news outside forums with an active author are returned.
         When trends get real associations, only steps 2 and 3 need replacing.
         """
+        skip = self._parse_offset_cursor(cursor)
+        target = skip + limit + 1
         base_filter: dict[str, Any] = {
             "type": "news",
             "status": "published",
@@ -543,7 +551,7 @@ class PostService:
             )
 
             for document in documents:
-                if len(selected) >= limit:
+                if len(selected) >= target:
                     return
 
                 document_id = str(document["_id"])
@@ -567,13 +575,13 @@ class PostService:
             await add_visible(
                 await self.post_repository.find_posts(
                     query={**base_filter, "_id": {"$in": id_variants}},
-                    limit=limit,
+                    limit=target,
                 )
             )
 
         keywords = self._topic_keywords(topic)
 
-        if keywords and len(selected) < limit:
+        if keywords and len(selected) < target:
             pattern = "|".join(re.escape(keyword) for keyword in keywords)
             await add_visible(
                 await self.post_repository.find_posts(
@@ -581,11 +589,11 @@ class PostService:
                         **base_filter,
                         "text": {"$regex": pattern, "$options": "i"},
                     },
-                    limit=limit * 2,
+                    limit=target * 2,
                 )
             )
 
-        if len(selected) < limit:
+        if len(selected) < target:
             pool = [
                 document
                 for document in await self.post_repository.find_posts(
@@ -601,13 +609,32 @@ class PostService:
 
             await add_visible(pool)
 
-        return await self._build_post_response(
-            documents=selected,
-            has_more=False,
+        has_more = len(selected) > skip + limit
+        response = await self._build_post_response(
+            documents=selected[skip : skip + limit],
+            has_more=has_more,
             limit=limit,
             source="global",
             selected_types=["news"],
         )
+        # The topic selection is not ordered by date, so the cursor is an offset.
+        response.nextCursor = str(skip + limit) if has_more else None
+        return response
+
+    @staticmethod
+    def _parse_offset_cursor(cursor: str | None) -> int:
+        """Decode an offset cursor produced by `list_topic_posts`."""
+        if not cursor:
+            return 0
+
+        if not cursor.isdigit():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid cursor.",
+            )
+
+        # Cap the offset so a crafted cursor cannot force huge queries.
+        return min(int(cursor), 1000)
 
     @staticmethod
     def _topic_keywords(topic: str) -> list[str]:
