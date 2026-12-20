@@ -1,0 +1,10 @@
+# Development dependencies: tests and linting. Runtime dependencies live in requirements.txt.
+-r requirements.txt
+
+# Testing
+pytest>=8.3.0,<9.0.0
+pytest-asyncio>=1.4.0,<2.0.0
+httpx>=0.28.0,<1.0.0
+
+# Linting and formatting
+ruff
