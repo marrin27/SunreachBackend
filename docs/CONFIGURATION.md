@@ -71,11 +71,18 @@ your local setup. Never commit real credentials.
 `ACCESS_TOKEN_EXPIRE_MINUTES` controls the lifetime of access JWTs; its default
 is 15 minutes. Keep the variable if you need a different lifetime.
 
-`ENVIRONMENT`, `DEBUG`, and `API_V1_PREFIX` are declared in `app/core/config.py`
-but are not currently applied by the running app: `ENVIRONMENT` only feeds an
-unused helper, `DEBUG` is not passed to FastAPI, and `app/main.py` mounts the
-router at the fixed `/api/v1` prefix. They are omitted from `.env.example`
-until those settings are wired into application startup.
+`ENVIRONMENT` selects the startup safety checks. With `ENVIRONMENT=production`
+the app refuses to start if `DEBUG` is true, if `JWT_SECRET_KEY` has fewer than
+32 characters, or if `CORS_ALLOWED_ORIGINS` contains `*`. Any other value
+(`development` by default) skips those checks, so set it explicitly on a real
+deployment. The placeholder JWT secret (`JWT_secret_key`) is rejected in every
+environment.
+
+`DEBUG` and `API_V1_PREFIX` are declared in `app/core/config.py` but are not
+applied by the running app beyond that check: `DEBUG` is not passed to FastAPI,
+and `app/main.py` mounts the router at the fixed `/api/v1` prefix. They are
+omitted from `.env.example` until those settings are wired into application
+startup.
 
 Generate a local JWT secret:
 

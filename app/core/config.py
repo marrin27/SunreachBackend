@@ -3,10 +3,18 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Annotated, Any
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 """Application settings and configuration helpers."""
+
+# Shortest JWT secret accepted when `ENVIRONMENT` is production (32 hex chars =
+# 128 bits; `secrets.token_hex(32)` produces 64).
+MIN_PRODUCTION_JWT_SECRET_LENGTH = 32
+
+# Placeholder copied from the documentation and `.env.example`. It is public, so
+# it is rejected as a signing secret in every environment.
+PLACEHOLDER_JWT_SECRETS = frozenset({"jwt_secret_key"})
 
 class Settings(BaseSettings):
     """
@@ -180,6 +188,44 @@ class Settings(BaseSettings):
     @property
     def is_development(self) -> bool:
         return self.environment.lower() in {"dev", "development", "local"}
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment.lower() in {"prod", "production"}
+
+    @model_validator(mode="after")
+    def reject_unsafe_settings(self) -> Settings:
+        """Refuse to start with a public secret or, in production, dev settings.
+
+        `ENVIRONMENT=production` turns on the stricter checks; the example JWT
+        secrets are rejected everywhere because anyone can read them.
+        """
+        secret = self.jwt_secret
+        problems: list[str] = []
+
+        if secret.strip().lower() in PLACEHOLDER_JWT_SECRETS:
+            problems.append(
+                "JWT_SECRET_KEY is an example value; generate one with "
+                '`python -c "import secrets; print(secrets.token_hex(32))"`'
+            )
+
+        if self.is_production:
+            if self.debug:
+                problems.append("DEBUG must be false in production")
+            if len(secret) < MIN_PRODUCTION_JWT_SECRET_LENGTH:
+                problems.append(
+                    "JWT_SECRET_KEY must have at least "
+                    f"{MIN_PRODUCTION_JWT_SECRET_LENGTH} characters in production"
+                )
+            if "*" in self.cors_allowed_origins:
+                problems.append(
+                    "CORS_ALLOWED_ORIGINS must not contain '*' in production"
+                )
+
+        if problems:
+            raise ValueError("Unsafe configuration: " + "; ".join(problems) + ".")
+
+        return self
 
     @property
     def jwt_secret(self) -> str:
