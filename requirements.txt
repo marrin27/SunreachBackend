@@ -20,7 +20,7 @@ structlog>=24.1.0,<25.0.0
 firebase-admin>=7.5.0,<8.0.0
 
 # Useful API extras
-email-validator>=2.2.0,<3.0.0
+email-validator>=2.4.0,<3.0.0
 python-multipart>=0.0.20,<1.0.0
 orjson>=3.10.0,<4.0.0
 
