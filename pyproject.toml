@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+python_classes = ["Test*"]
+asyncio_mode = "auto"
+
+[project]
+name = "sunreach-backend"
+version = "0.1.0"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]

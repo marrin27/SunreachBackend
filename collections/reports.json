@@ -1,0 +1,152 @@
+[
+  {
+    "_id": "903c46b49d47732b95973824",
+    "userId": "45ef8fabb38a8d06504191e4",
+    "reason": "other",
+    "details": "Possible duplicate account impersonating a verified outlet.",
+    "status": "pending",
+    "createdAt": "2026-03-01T02:34:12.349Z",
+    "updatedAt": "2026-03-01T02:34:12.349Z",
+    "postId": "817028813a20f4426a1e64e9"
+  },
+  {
+    "_id": "66f516e059094f49d1889842",
+    "userId": "1f83c1590c37c6d112e2871f",
+    "reason": "misinformation",
+    "details": "The post attributes traffic data to a source that isn’t linked anywhere.",
+    "status": "reviewing",
+    "createdAt": "2026-07-30T08:04:15.752Z",
+    "updatedAt": "2026-08-01T02:23:15.752Z",
+    "postId": "edbdb255b793be8657cc6f7b"
+  },
+  {
+    "_id": "9cd18957e0ad35524f44a607",
+    "userId": "3f49b16cc761abd0366ff52a",
+    "reason": "misinformation",
+    "details": "Figures don’t match the linked report — looks like a decimal error.",
+    "status": "actioned",
+    "createdAt": "2026-07-25T13:02:09.199Z",
+    "updatedAt": "2026-07-27T10:08:09.199Z",
+    "postId": "c430af6a94329e71b3efd8e0"
+  },
+  {
+    "_id": "8d841608809067565137d2fc",
+    "userId": "bb1559408d228a7ce15c7072",
+    "reason": "harassment",
+    "details": "Reads as targeted harassment rather than criticism of the story.",
+    "status": "pending",
+    "createdAt": "2026-08-26T05:59:19.147Z",
+    "updatedAt": "2026-08-26T05:59:19.147Z",
+    "postId": "edbdb255b793be8657cc6f7b"
+  },
+  {
+    "_id": "b5e3c3c6248bfe730f42bc6d",
+    "userId": "2f4f4a8d21a77d19f7be763e",
+    "reason": "misinformation",
+    "details": "The post attributes traffic data to a source that isn’t linked anywhere.",
+    "status": "dismissed",
+    "createdAt": "2026-06-11T04:54:36.439Z",
+    "updatedAt": "2026-06-12T06:42:36.439Z",
+    "postId": "b96ffdd2d503d47583a0232d"
+  },
+  {
+    "_id": "14556bd076e33a5c8d2789bf",
+    "userId": "034f72697969dbb5e7a32b31",
+    "reason": "violence",
+    "details": "Post appears to encourage confrontation at tomorrow’s gathering.",
+    "status": "dismissed",
+    "createdAt": "2026-09-02T18:02:43.408Z",
+    "updatedAt": "2026-09-03T22:11:43.408Z",
+    "postId": "50529a5e652d3e0ac34f65f2"
+  },
+  {
+    "_id": "a36f02cebbe645547eed3742",
+    "userId": "6720901acce0b3c8391d134d",
+    "reason": "harassment",
+    "details": "Reads as targeted harassment rather than criticism of the story.",
+    "status": "dismissed",
+    "createdAt": "2026-05-15T22:15:50.399Z",
+    "updatedAt": "2026-05-17T17:08:50.399Z",
+    "postId": "4001b778ff57ee0eb54ef071"
+  },
+  {
+    "_id": "ca645ca3aad0cfd34d3b1885",
+    "userId": "984014cce7ee0cd63c46fe7d",
+    "reason": "misinformation",
+    "details": "The post attributes traffic data to a source that isn’t linked anywhere.",
+    "status": "reviewing",
+    "createdAt": "2026-03-13T05:04:34.453Z",
+    "updatedAt": "2026-03-13T18:19:34.453Z",
+    "postId": "623ffc8b46bd89bd6eb4d73c"
+  },
+  {
+    "_id": "0fa1c68fce0a470437bc6a49",
+    "userId": "d2bcef9e104a3696c0a44fe6",
+    "reason": "other",
+    "details": "Not sure this fits another category, but something feels off about the sourcing.",
+    "status": "pending",
+    "createdAt": "2026-07-30T22:29:33.740Z",
+    "updatedAt": "2026-07-30T22:29:33.740Z",
+    "postId": "1823076be750a7e4d57eaf98"
+  },
+  {
+    "_id": "a01b0646a830d40532bbd049",
+    "userId": "89c95d8cedc6b353f91567a0",
+    "reason": "harassment",
+    "details": "The text makes personal accusations with no verifiable evidence.",
+    "status": "pending",
+    "createdAt": "2026-07-18T23:56:14.351Z",
+    "updatedAt": "2026-07-18T23:56:14.351Z",
+    "postId": "b08ccccf2d17d7020ffad245"
+  },
+  {
+    "_id": "eb7d1f2a137a575848ee8652",
+    "userId": "b7ff066da200b4ea55a0d65a",
+    "reason": "violence",
+    "details": "Post appears to encourage confrontation at tomorrow’s gathering.",
+    "status": "pending",
+    "createdAt": "2026-04-23T09:46:18.460Z",
+    "updatedAt": "2026-04-23T09:46:18.460Z",
+    "postId": "9f3bfbc1a4ddd01ee0bb47db"
+  },
+  {
+    "_id": "cd5b9f073c3e5313e1000b48",
+    "userId": "8d0d245e5b2ab3ab506bc0f4",
+    "reason": "hate_speech",
+    "details": "Generalizes about a group in a way that crosses into hate speech.",
+    "status": "pending",
+    "createdAt": "2026-04-24T06:07:19.626Z",
+    "updatedAt": "2026-04-24T06:07:19.626Z",
+    "postId": "e794253bc22e93e25e990e90"
+  },
+  {
+    "_id": "b3f90862631a389f13cf5e0f",
+    "userId": "062a0ec733381ec160dab90b",
+    "reason": "hate_speech",
+    "details": "Uses a slur in the caption that wasn’t flagged by moderation.",
+    "status": "reviewing",
+    "createdAt": "2026-08-30T21:45:57.673Z",
+    "updatedAt": "2026-08-31T19:19:57.673Z",
+    "postId": "6879893690c50f3a6765f7ac"
+  },
+  {
+    "_id": "24b44f9e0bb861e756444834",
+    "userId": "983a5ff99d927fe93866095e",
+    "reason": "harassment",
+    "details": "The text makes personal accusations with no verifiable evidence.",
+    "status": "pending",
+    "createdAt": "2026-06-17T02:27:03.276Z",
+    "updatedAt": "2026-06-17T02:27:03.276Z",
+    "postId": "a9dd572443d539cacedd6e50"
+  },
+  {
+    "_id": "f712f1148368861ee9bd5094",
+    "userId": "6349913d06c38e926dd60e08",
+    "reason": "misinformation",
+    "details": "Figures don’t match the linked report — looks like a decimal error.",
+    "status": "actioned",
+    "createdAt": "2026-06-27T02:27:33.544Z",
+    "updatedAt": "2026-06-29T02:42:33.544Z",
+    "postId": "53dcbd0eed487efe7e2caa24"
+  }
+]

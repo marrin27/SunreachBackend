@@ -1,0 +1,24 @@
+name: Project Question
+description: Ask a question about using or contributing to this repository.
+title: "[Question]: "
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions are public. Do not include passwords, personal information,
+        security vulnerability details, or other sensitive information.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What would you like to know?
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Include relevant details, steps, or links that help explain your question.

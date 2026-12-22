@@ -1,0 +1,180 @@
+[
+  {
+    "id": "b96cd06ffcb24f506c313613561be30d",
+    "object_key": "images/seed/seed-image-1.png",
+    "original_filename": "seed-image-1.png",
+    "content_type": "image/png",
+    "size_bytes": 1482,
+    "sha256": "12cc6303414999bd2bd3febfafeeb1e82725ed59e21cc287228a55bc577bf495",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "023d2858149bdf70542e63cc0118966d",
+    "object_key": "images/seed/seed-image-2.png",
+    "original_filename": "seed-image-2.png",
+    "content_type": "image/png",
+    "size_bytes": 1484,
+    "sha256": "4f04c4d9b181c270e18244932d3c2e3680619175ecf270627a6b216db53b34cd",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "ba24651cb49b85af8556daaba246f7dd",
+    "object_key": "images/seed/seed-image-3.png",
+    "original_filename": "seed-image-3.png",
+    "content_type": "image/png",
+    "size_bytes": 1484,
+    "sha256": "0a339279018671eaf7f15a4676ae3d2acf8a763e1ebb37ff3be71b69a57d2e56",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "4ef2ae159bc23d889587a495c4be5f75",
+    "object_key": "images/seed/seed-image-4.png",
+    "original_filename": "seed-image-4.png",
+    "content_type": "image/png",
+    "size_bytes": 1484,
+    "sha256": "a4230187ab551cba9abe146edfb6d5a184b9036974a44a97dea4a023bf97cd34",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "5f4c5ba0b374351160305a0af1adf0e3",
+    "object_key": "images/seed/seed-image-5.png",
+    "original_filename": "seed-image-5.png",
+    "content_type": "image/png",
+    "size_bytes": 1484,
+    "sha256": "f238495e2c6ecd3cd449fae3d313f05d91227cf1ef1e1e310378e31c876e2721",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "e8b7c8bf40f1ca11b835f78694645892",
+    "object_key": "images/seed/seed-image-6.png",
+    "original_filename": "seed-image-6.png",
+    "content_type": "image/png",
+    "size_bytes": 1483,
+    "sha256": "c0d0fdddaa7e6da1b0732ba3fd0f2fda368d4e9c1ef21b033d5fff36262b667d",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "25b998695b06eb5f01f12ac75a0a0f96",
+    "object_key": "images/seed/seed-image-7.png",
+    "original_filename": "seed-image-7.png",
+    "content_type": "image/png",
+    "size_bytes": 1479,
+    "sha256": "910174a2cb0cdc615d529844b7596ef5d4ec9ad747d965487446d82e109ae22c",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "8ada2dd756b273759087c1e1ed24801e",
+    "object_key": "videos/seed/seed-video-1.mp4",
+    "original_filename": "seed-video-1.mp4",
+    "content_type": "video/mp4",
+    "size_bytes": 548290,
+    "sha256": "f9b47c659c0709fb2ccd83028b29b7165cdb49cc08a30fb700f5019fcdabbe83",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "9b9925fc8bde3e625c15e95bb5f353b5",
+    "object_key": "videos/seed/seed-video-2.mp4",
+    "original_filename": "seed-video-2.mp4",
+    "content_type": "video/mp4",
+    "size_bytes": 671166,
+    "sha256": "5da4ff927a308e914df8b112124125e05b89cab07f0e559def872b6099f875e3",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "4e2dcd388b241c8efd1f7da6f4d5f7ee",
+    "object_key": "videos/seed/seed-video-3.mp4",
+    "original_filename": "seed-video-3.mp4",
+    "content_type": "video/mp4",
+    "size_bytes": 671166,
+    "sha256": "5da4ff927a308e914df8b112124125e05b89cab07f0e559def872b6099f875e3",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z"
+  },
+  {
+    "id": "a447dae6dd2d0992855d2100274daf1c",
+    "object_key": "images/sandbox/sandbox-image-1.png",
+    "original_filename": "sandbox-image-1.png",
+    "content_type": "image/png",
+    "size_bytes": 1484,
+    "sha256": "e13d4484db66590983d4cae0ccd5bef9d0b986275ae558f83d928b4714d6b522",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z",
+    "created_by": "687992603792bdec4ab7ff6f"
+  },
+  {
+    "id": "1b32b2e9d5efde3b9a0cc850ff4637b6",
+    "object_key": "images/sandbox/sandbox-image-2.png",
+    "original_filename": "sandbox-image-2.png",
+    "content_type": "image/png",
+    "size_bytes": 1484,
+    "sha256": "e907006f8c0562aed1db24e4c7d574c39cc9fca12678fc0ad1c63e091dec6a7d",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z",
+    "created_by": "687992603792bdec4ab7ff6f"
+  },
+  {
+    "id": "af63d16a205c6fa708b3d7760148734a",
+    "object_key": "videos/sandbox/sandbox-video-1.mp4",
+    "original_filename": "sandbox-video-1.mp4",
+    "content_type": "video/mp4",
+    "size_bytes": 6000000,
+    "sha256": "abfefb1a908214c4c0b8f80f17e1f1f41f40f88b5235e71c8307f57c15df382b",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z",
+    "created_by": "687992603792bdec4ab7ff6f"
+  },
+  {
+    "id": "cfc5b1581f52d124c91f798d8dc7fce2",
+    "object_key": "images/sandbox/sandbox-image-deleted.png",
+    "original_filename": "sandbox-image-deleted.png",
+    "content_type": "image/png",
+    "size_bytes": 1480,
+    "sha256": "c91681ca18d4d829ecca6d6cfa2d701ef450f641523339a24a4f227aad18179b",
+    "status": "deleted",
+    "created_at": "2024-08-01T00:00:00.000Z",
+    "created_by": "687992603792bdec4ab7ff6f",
+    "deleted_at": "2024-08-02T00:00:00.000Z"
+  },
+  {
+    "id": "3f61cff63683bfd2a29f5641829e3d7b",
+    "object_key": "images/sandbox/sandbox-image-3.png",
+    "original_filename": "sandbox-image-3.png",
+    "content_type": "image/png",
+    "size_bytes": 1484,
+    "sha256": "4e66d67859652b1a41644dd567d6205d1bbab688c4e2a0b55898eff50c435046",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z",
+    "created_by": "2fee2e30a51473472d90b3b8"
+  },
+  {
+    "id": "e0d274177b23ba66fcbd7d1cf33b3e0d",
+    "object_key": "images/sandbox/sandbox-image-4.png",
+    "original_filename": "sandbox-image-4.png",
+    "content_type": "image/png",
+    "size_bytes": 1484,
+    "sha256": "fe3b93d652fd9cb9bab372a048951923af729c21872b7adf9aa793280cb41517",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z",
+    "created_by": "2fee2e30a51473472d90b3b8"
+  },
+  {
+    "id": "37ce80ac346b9bcc084156c573d59c04",
+    "object_key": "videos/sandbox/sandbox-video-2.mp4",
+    "original_filename": "sandbox-video-2.mp4",
+    "content_type": "video/mp4",
+    "size_bytes": 7000000,
+    "sha256": "62cf91f68c7cd131bacfe64e780026f2884a22aca2c9ffa2e828af1b3f00e4ec",
+    "status": "ready",
+    "created_at": "2024-08-01T00:00:00.000Z",
+    "created_by": "2fee2e30a51473472d90b3b8"
+  }
+]

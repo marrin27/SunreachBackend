@@ -1,0 +1,46 @@
+name: Auto-Update Authors File
+
+on:
+  push:
+    branches:
+      - main
+
+  schedule:
+    - cron: "0 0 * * 0"
+
+  workflow_dispatch:
+
+jobs:
+  update-contributors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Generate Contributors List
+        uses: minicli/action-contributors@20ec03af008cb51110a3137fbf77f59a4fd7ff5a # v3.3
+        env:
+          CONTRIB_REPOSITORY: ${{ github.repository }}
+          CONTRIB_OUTPUT_FILE: AUTHORS.md
+          CONTRIB_IGNORE: github-actions[bot],dependabot[bot]
+
+      - name: Commit and Push Changes
+        uses: test-room-7/action-update-file@6b8249d09d5926fbae288c0bb640757f09ec7ce0 # v2
+        with:
+          file-path: AUTHORS.md
+          commit-msg: "docs(authors): update contributors list [skip ci]"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+  
+    concurrency:
+      group: authors-update
+      cancel-in-progress: true
+      
+      

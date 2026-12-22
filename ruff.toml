@@ -1,0 +1,29 @@
+target-version = "py313"
+line-length = 120
+
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    "build",
+    "dist",
+]
+
+[lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # import sorting
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+
+ignore = []
+
+[lint.per-file-ignores]
+"app/dependencies/*.py" = ["B008"]
+"app/api/*.py" = ["B008"]
+# Keep long sample post text intact; it is fixture content, not executable logic.
+"scripts/data_generators/generate_posts.py" = ["E501"]
