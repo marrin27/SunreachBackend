@@ -1,12 +1,12 @@
 # Security Policy
 
-The security of SunreachBackend and its users is a priority.
+The security of Sunreach and its users is a priority.
 
 If you discover a potential security vulnerability, please report it responsibly by following the guidelines below. We appreciate responsible disclosure and will make every reasonable effort to investigate and address valid security reports in a timely manner.
 
 ## Supported Versions
 
-SunreachBackend is currently under active development.
+Sunreach is currently in alpha and under active development.
 
 Only the latest version available on the `main` branch is supported.
 
@@ -16,15 +16,16 @@ Older commits, forks, and unofficial builds are not supported.
 
 If you believe you have discovered a security vulnerability, please report it
 privately through the repository's **Security** tab using **Report a
-vulnerability**. This GitHub feature must be enabled in the repository's
-security settings by its maintainers; enable it before announcing the
-repository publicly. Do not disclose a vulnerability in a public issue,
-discussion, or pull request before it has been reviewed.
+vulnerability**.
 
-If GitHub's private vulnerability reporting form is unavailable, contact
-[GitHub Support](https://support.github.com/contact) rather than posting
-details publicly. This project does not use a personal or Sunreach-specific
-email address for security reports.
+Do not disclose a vulnerability in a public issue, discussion, or pull request
+before it has been reviewed.
+
+If the private reporting form is unavailable, open a public issue or discussion
+titled "Security contact request" **without any technical details** (no
+description of the vulnerability, no affected component, no proof of concept).
+A maintainer will reply with a private way to continue. This project does not
+publish a personal or Sunreach-specific email address for security reports.
 
 ## What to Include
 
@@ -46,31 +47,32 @@ Coordinated disclosure helps protect users while a fix is being prepared.
 
 After receiving your report, the maintainers will:
 
-1. Acknowledge receipt of the report.
+1. Acknowledge receipt of the report, on a best-effort basis within 7 days.
 2. Investigate the issue.
 3. Determine its impact.
 4. Prepare a fix if necessary.
 5. Credit the reporter when appropriate, unless they prefer to remain anonymous.
 
+Sunreach is maintained in spare time and does not offer a bug bounty.
+
 ## Security Best Practices
 
-When contributing to SunreachBackend:
+When contributing to Sunreach:
 
-- Never commit secrets, passwords, API keys, private keys, or authentication tokens.
+- Never commit secrets, passwords, API keys, or authentication tokens.
 - Never commit real personal or sensitive user data.
-- Store configuration and credentials using environment variables.
-- Validate and sanitize all external input.
-- Apply authentication and authorization checks consistently.
-- Follow the principle of least privilege when introducing permissions or roles.
-- Never expose sensitive information, stack traces, or internal implementation details through API responses.
-- Prefer secure defaults when designing new API endpoints and configuration options.
+- Never include real personal information in mock or demonstration data.
+- Store configuration using environment variables whenever possible.
+- Validate and sanitize user input appropriately.
+- Do not introduce dependencies from untrusted sources.
 - Keep third-party dependencies up to date whenever possible.
-- Protect database operations against unauthorized access and unintended data exposure.
+- Do not expose sensitive information through the user interface or browser console.
 - Report security concerns responsibly.
-  
+
 ## Scope
 
-This policy applies to the SunreachBackend repository and its source code, documentation, configuration files, and development resources.
+This policy applies to the Sunreach backend repository and its source code, documentation, configuration files, and development resources
+
+Vulnerabilities in the user interface or browser code belong to the [Sunreach frontend repository](https://github.com/marrin27/SunreachFrontend), which has its own security policy. If you are not sure where an issue belongs, report it in either repository and the maintainers will redirect it.
 
 Third-party services, dependencies, and external infrastructure are subject to their own security policies.
-  
