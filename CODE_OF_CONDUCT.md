@@ -38,13 +38,14 @@ This Code of Conduct applies within all community spaces, and also applies when 
 ## Enforcement
 
 Use this repository's [issue forms](https://github.com/marrin27/SunreachBackend/issues/new/choose)
-for non-sensitive project questions, bug reports, feature requests, and
-documentation feedback. Use the relevant issue or pull request conversation for
-follow-up and code review. These conversations are public; do not post private
-or sensitive information there.
+for bug reports, feature requests, and documentation feedback, and
+[Discussions](https://github.com/marrin27/SunreachBackend/discussions) for non-sensitive project
+questions and conversation. Use the relevant issue, discussion, or pull request
+thread for follow-up and code review. These conversations are public; do not
+post private or sensitive information there.
 
 To report conduct that violates this Code of Conduct on a specific GitHub issue,
-pull request, comment, or account, use GitHub's
+discussion, pull request, comment, or account, use GitHub's
 [report abuse process](https://github.com/contact/report-abuse) on that item or
 account. Do not create a public issue to disclose a private incident. This
 repository does not currently have a private reporting channel for conduct

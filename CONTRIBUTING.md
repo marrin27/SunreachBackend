@@ -73,7 +73,7 @@ Before opening a bug report, please:
 * Include clear reproduction steps (request, response and status code).
 * Include your Python and MongoDB versions and operating system when relevant.
 
-Use the repository's [issue forms](https://github.com/marrin27/SunreachBackend/issues/new/choose). GitHub Discussions are not currently enabled for this repository.
+Use the repository's [issue forms](https://github.com/marrin27/SunreachBackend/issues/new/choose) for reproducible bugs.
 
 ## 💡 Suggesting New Features
 
@@ -86,6 +86,14 @@ When suggesting a feature, please:
 * Keep proposals focused on a single feature.
 
 Open or comment on an issue before substantial changes.
+
+---
+
+## 💬 Questions & Conversation
+
+Use [GitHub Discussions](https://github.com/marrin27/SunreachBackend/discussions) for questions, ideas, and open-ended conversation about the project. Use issues for reproducible bugs and concrete feature requests.
+
+Discussions are public: do not post private or sensitive information, and follow the `CODE_OF_CONDUCT.md` in every space.
 
 ---
 
