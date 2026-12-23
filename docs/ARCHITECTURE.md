@@ -1,7 +1,7 @@
 # Architecture
 
 The [SunreachBackend](https://github.com/marrin27/SunreachBackend) backend and
-the [Sunreach](https://github.com/marrin27/Sunreach) frontend live in separate
+the [Sunreach](https://github.com/marrin27/SunreachFrontend) frontend live in separate
 repositories; the frontend reads all of its data from this API.
 
 Below is a directory-focused architecture overview showing how parts of the backend interact at runtime.

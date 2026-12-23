@@ -3,6 +3,7 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 ![Status](https://img.shields.io/badge/status-early%20alpha-orange)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Frontend](https://img.shields.io/badge/frontend-SunreachFrontend-61dafb)](https://github.com/marrin27/SunreachFrontend)
 
 **SunreachBackend** is the backend API powering the **Sunreach** social news platform.
 
@@ -28,12 +29,18 @@ Built with **FastAPI**, **MongoDB**, and modern Python technologies, it provides
 - SlowAPI rate limiting
 - Cursor-based pagination for posts, forums, and user posts
 
-## 🗺️ Ecosystem
+## 🔗 Ecosystem
 
-The project is split in two repositories:
+Sunreach is split in two repositories that are developed together:
 
-1. **Backend:** [SunreachBackend](https://github.com/marrin27/SunreachBackend), database orchestration, persistent authentication, media handling and core business logic.
-2. **Frontend:** [Sunreach](https://github.com/marrin27/Sunreach), the user interface; it reads all of its data from this API.
+| Repository | Role | Stack |
+| :--- | :--- | :--- |
+| [SunreachFrontend](https://github.com/marrin27/SunreachFrontend) | User interface: routing, views and client-side state. | React 19, Vite |
+| [SunreachBackend](https://github.com/marrin27/SunreachBackend) (this repository) | REST API: authentication, business logic, persistence and media. | FastAPI, MongoDB |
+
+To run the full application, start the backend first (see its Quick Start) and then the frontend. Both repositories are in early alpha: use the `main` branch of each one, and matching release tags once they are published.
+
+Two settings must match across them: the backend's `PUBLIC_BASE_URL` and the frontend's `VITE_MEDIA_ORIGIN`. The `collections/` directory is identical in both (see `collections/DATA_GUIDE.md`).
 
 Requests hit `api/`, dependency providers wire `services/`, which call `repositories/` to persist data. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram and the project structure.
 
